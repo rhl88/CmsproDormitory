@@ -48,8 +48,9 @@ class RoomController extends AdminBaseController
         return $this->listJson($result);
     }
 
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.room.view')) {
             return $this->deny();
         }
@@ -95,8 +96,9 @@ class RoomController extends AdminBaseController
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.room.update')) {
             return $this->deny();
         }
@@ -127,8 +129,9 @@ class RoomController extends AdminBaseController
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.room.delete')) {
             return $this->deny();
         }

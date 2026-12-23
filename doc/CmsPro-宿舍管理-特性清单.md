@@ -67,6 +67,8 @@
 | `app_cmspro_dormitory_change_logs` | 业务变动日志（模块、动作、目标、描述、操作人） | `..._000011_...` |
 | `app_cmspro_dormitory_api_tokens` | 开放 API 令牌（管理员 ID、名称、SHA256 哈希、过期时间、最近使用时间、状态） | `..._000012_...` |
 
+> 基础字段补齐（迁移 `2026_12_23_000013_add_status_and_update_time_for_dormitory_tables.php`，幂等）：三张表补充统一规范字段——`room_items.status`（1 启用 / 0 停用，默认 1）；`item_movements.status`（1 正常 / 0 作废，默认 1）与 `update_time`；`change_logs.status`（1 正常 / 0 隐藏，默认 1）与 `update_time`（对应模型 `UPDATED_AT='update_time'`）。对应模型常量：`RoomItem::STATUS_ENABLED/STATUS_DISABLED`、`ItemMovement::STATUS_NORMAL/STATUS_VOID`、`ChangeLog::STATUS_NORMAL/STATUS_HIDDEN`。
+
 ### 4.2 业务模块与 Service
 
 | 模块 | Service | 核心能力 |
@@ -161,8 +163,9 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），5 个 Feature 测试文件 20 个用例 | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），6 个 Feature 测试文件 29 个用例（889 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
+| 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -171,3 +174,4 @@
 | 版本 | 日期 | 说明 |
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本：楼层、房型、房间、人员资料、入住/退宿、押金租金、物品仓库与房间配置、出入库/调拨台账、变动日志、应用设置、开放 API |
+| 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |

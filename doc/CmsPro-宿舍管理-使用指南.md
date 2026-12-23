@@ -211,18 +211,21 @@ app/Apps/CmsproDormitory/
 ├── Install.php                   # 安装 / 升级 / 卸载（迁移兜底 + 配置三向同步）
 ├── helpers.php                   # cmspro_dormitory_config / forget_config_cache / per_page
 ├── Config/dormitory.php          # 默认配置
-├── Middleware/DormitoryApiAuth.php
+├── Middleware/
+│   ├── DormitoryApiAuth.php      # 开放 API Bearer Token 鉴权
+│   └── ForceJsonResponse.php     # 开放 API 强制 JSON 响应
 ├── Models/                       # 12 个模型
 ├── Services/                     # 10 个业务服务
 ├── Controllers/
 │   ├── Admin/                    # 11 个后台控制器 + AdminBaseController
-│   └── Api/                      # 13 个开放 API 控制器 + BaseApiController
+│   └── Api/                      # 开放 API 控制器 + BaseApiController
 ├── Routes/
 │   ├── admin.php                 # 后台页面 + 数据接口
 │   └── api.php                   # 开放 API
-├── Views/Admin/                  # 20 个 Blade 视图
-├── Migrations/                   # 12 个迁移文件
-├── Tests/                        # DormitoryTestCase + 5 个 Feature 测试
+├── Views/Admin/                  # 19 个 Blade 视图
+├── Migrations/                   # 13 个迁移文件（12 张表 + 基础字段补齐）
+├── Tests/                        # DormitoryTestCase + 6 个 Feature 测试
+├── README.md                     # 应用说明
 └── doc/                          # 特性清单 / 使用指南 / 扩展指南
 ```
 
@@ -252,3 +255,4 @@ A：账号或密码错误、或管理员账号被停用；令牌失效请重新�
 | 版本 | 日期 | 说明 |
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本 |
+| 1.0.0 验收整改 | 2026-12-23 | 开放 API 强制 JSON；迁移 000013 补齐基础字段；后台视图与交互按验收报告全量修复；新增验收回归测试与 README |

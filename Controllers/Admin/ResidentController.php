@@ -46,8 +46,9 @@ class ResidentController extends AdminBaseController
         return $this->listJson($result);
     }
 
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.resident.view')) {
             return $this->deny();
         }
@@ -88,8 +89,9 @@ class ResidentController extends AdminBaseController
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.resident.update')) {
             return $this->deny();
         }
@@ -117,8 +119,9 @@ class ResidentController extends AdminBaseController
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.resident.delete')) {
             return $this->deny();
         }

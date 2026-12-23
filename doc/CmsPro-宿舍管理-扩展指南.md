@@ -152,9 +152,9 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | `FeeRecord` | `app_cmspro_dormitory_fee_records` | `resident()`、`room()`、`checkin()`；`TYPE_*`、`STATUS_*` |
 | `ItemCategory` | `app_cmspro_dormitory_item_categories` | `items()` |
 | `Item` | `app_cmspro_dormitory_items` | `category()`、`roomItems()`；`STATUS_ENABLED/DISABLED` |
-| `RoomItem` | `app_cmspro_dormitory_room_items` | `room()`、`item()` |
-| `ItemMovement` | `app_cmspro_dormitory_item_movements` | `item()`、`room()`；`TYPE_*` |
-| `ChangeLog` | `app_cmspro_dormitory_change_logs` | `moduleOptions()`、`actionName()` |
+| `RoomItem` | `app_cmspro_dormitory_room_items` | `room()`、`item()`；`STATUS_ENABLED=1`、`STATUS_DISABLED=0`（`status` 字段，默认 1） |
+| `ItemMovement` | `app_cmspro_dormitory_item_movements` | `item()`、`room()`；`TYPE_*`；`STATUS_NORMAL=1`、`STATUS_VOID=0`（`status` 字段，默认 1）；`update_time` 为更新时间字段 |
+| `ChangeLog` | `app_cmspro_dormitory_change_logs` | `moduleOptions()`、`actionName()`；`STATUS_NORMAL=1`、`STATUS_HIDDEN=0`（`status` 字段，默认 1）；`update_time` 为更新时间字段 |
 | `ApiToken` | `app_cmspro_dormitory_api_tokens` | `admin()`；`generateToken()`、`findValidToken()` |
 
 ---
@@ -175,3 +175,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | 版本 | 日期 | 更新人 | 说明 |
 |------|------|--------|------|
 | 1.0.0 | 2026-12-23 | 开发团队 | 初始版本 |
+| 1.0.0 验收整改 | 2026-12-23 | 开发团队 | 迁移 000013 为 `room_items` / `item_movements` / `change_logs` 补齐 `status`（及后两者 `update_time`）并补充模型常量；开放 API 增加强制 JSON 中间件；新增验收回归测试与 README |

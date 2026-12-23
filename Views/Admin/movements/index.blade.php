@@ -16,42 +16,44 @@
     <div class="layui-card">
         <div class="layui-card-body">
             <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <input type="text" name="keyword" placeholder="物品名称 / 编码 / 备注" class="layui-input" autocomplete="off">
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <input type="text" name="keyword" placeholder="物品名称 / 编码 / 备注" class="layui-input" autocomplete="off">
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="item_id" id="searchItem" lay-ignore>
-                            <option value="">全部物品</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="item_id" id="searchItem" lay-ignore>
+                                <option value="">全部物品</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="room_id" id="searchRoom" lay-ignore>
-                            <option value="">全部房间</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="room_id" id="searchRoom" lay-ignore>
+                                <option value="">全部房间</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="type">
-                            <option value="">全部变动类型</option>
-                            <option value="in">入库</option>
-                            <option value="assign">调入房间</option>
-                            <option value="return">退回仓库</option>
-                            <option value="repair">报修</option>
-                            <option value="scrap">报废</option>
-                            <option value="lost">丢失</option>
-                            <option value="adjust">盘点调整</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="type">
+                                <option value="">全部变动类型</option>
+                                <option value="in">入库</option>
+                                <option value="assign">调入房间</option>
+                                <option value="return">退回仓库</option>
+                                <option value="repair">报修</option>
+                                <option value="scrap">报废</option>
+                                <option value="lost">丢失</option>
+                                <option value="adjust">盘点调整</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
-                    <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
+                        <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -80,7 +82,7 @@ layui.use(['table', 'form', 'layer'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }

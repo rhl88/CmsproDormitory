@@ -40,8 +40,9 @@ class FloorController extends BaseApiController
     /**
      * GET /api/dormitory/floors/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->floorService->find($id)->toArray());
         }, '开放 API 楼层详情异常');

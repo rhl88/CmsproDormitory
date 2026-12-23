@@ -44,8 +44,9 @@ class RoomController extends BaseApiController
      *
      * 详情包含房间信息、当前在住人员（含联系方式）与房间物品清单
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->roomService->detail($id));
         }, '开放 API 房间详情异常');

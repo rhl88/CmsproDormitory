@@ -16,23 +16,25 @@
     <div class="layui-card">
         <div class="layui-card-body">
             <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <input type="text" name="keyword" placeholder="分类名称，如 电器" class="layui-input" autocomplete="off">
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <input type="text" name="keyword" placeholder="分类名称，如 电器" class="layui-input" autocomplete="off">
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="status">
-                            <option value="">全部状态</option>
-                            <option value="1">启用</option>
-                            <option value="0">停用</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="status">
+                                <option value="">全部状态</option>
+                                <option value="1">启用</option>
+                                <option value="0">停用</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
-                    <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
+                        <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -58,13 +60,6 @@
 @endverbatim
 </script>
 
-<script type="text/html" id="operationTpl">
-@verbatim
-<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
-<a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
-@endverbatim
-</script>
-
 <script src="{{ asset('CmsProUi/component/layui/layui.js') }}"></script>
 <script src="{{ asset('CmsProUi/component/pear/pear.js') }}"></script>
 <script>
@@ -81,7 +76,7 @@ layui.use(['table', 'form', 'layer'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -139,7 +134,19 @@ layui.use(['table', 'form', 'layer'], function () {
             },
             { field: 'remark', title: '备注', minWidth: 150 },
             { field: 'create_time', title: '创建时间', width: 170, sort: true },
-            { title: '操作', width: 140, toolbar: '#operationTpl', fixed: 'right' }
+            {
+                title: '操作', width: 140, fixed: 'right',
+                templet: function (d) {
+                    var html = '';
+                    if (hasPermission('cmspro.dormitory.itemcategory.update')) {
+                        html += '<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>';
+                    }
+                    if (hasPermission('cmspro.dormitory.itemcategory.delete')) {
+                        html += '<a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>';
+                    }
+                    return html;
+                }
+            }
         ]]
     });
 
@@ -164,6 +171,9 @@ layui.use(['table', 'form', 'layer'], function () {
         if (id && !hasPermission('cmspro.dormitory.itemcategory.update')) { layer.msg('无编辑权限', { icon: 2 }); return; }
         if (!id && !hasPermission('cmspro.dormitory.itemcategory.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
+            end: function () {
+                table.reload('#itemCategoryTable');
+            },
             type: 2,
             title: id ? '编辑物品分类' : '新增物品分类',
             area: ['520px', '520px'],
@@ -182,12 +192,14 @@ layui.use(['table', 'form', 'layer'], function () {
             var checked = table.checkStatus(obj.config.id).data;
             if (checked.length === 0) { layer.msg('请选择要删除的分类', { icon: 2 }); return; }
             layer.confirm('确定删除选中的 ' + checked.length + ' 个分类吗？分类下存在物品时不可删除。', { icon: 3, title: '确认删除' }, function (index) {
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory/api/item-categories/batch-delete',
                     method: 'POST',
                     traditional: true,
                     data: { ids: checked.map(function (item) { return item.id; }) },
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg(res.message || '删除成功', { icon: 1, time: 1500 }, function () {
                                 table.reload('itemCategoryTable');
@@ -197,6 +209,8 @@ layui.use(['table', 'form', 'layer'], function () {
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
@@ -213,10 +227,12 @@ layui.use(['table', 'form', 'layer'], function () {
         } else if (obj.event === 'del') {
             if (!hasPermission('cmspro.dormitory.itemcategory.delete')) { layer.msg('无删除权限', { icon: 2 }); return; }
             layer.confirm('确定删除物品分类【' + row.name + '】吗？', { icon: 3, title: '确认删除' }, function (index) {
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory/api/item-categories/' + row.id,
                     method: 'DELETE',
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg('删除成功', { icon: 1, time: 1500 }, function () {
                                 table.reload('itemCategoryTable');
@@ -226,6 +242,8 @@ layui.use(['table', 'form', 'layer'], function () {
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }

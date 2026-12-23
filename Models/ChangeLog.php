@@ -8,23 +8,34 @@ use App\Models\BaseModel;
  * 宿舍管理变动日志模型
  *
  * 记录入住/退宿/房态/物品等关键动作的摘要，供后台「变动日志」检索。
- * 仅记录写入时间（create_time），无更新时间。
+ * 基础字段：status（1正常 0隐藏）、create_time、update_time（日志写入后不更新）。
  */
 class ChangeLog extends BaseModel
 {
     protected $table = 'app_cmspro_dormitory_change_logs';
 
     public const CREATED_AT = 'create_time';
-    public const UPDATED_AT = null;
+    public const UPDATED_AT = 'update_time';
+
+    /** 状态：正常 */
+    public const STATUS_NORMAL = 1;
+    /** 状态：隐藏 */
+    public const STATUS_HIDDEN = 0;
+
+    protected $attributes = [
+        'status' => self::STATUS_NORMAL,
+    ];
 
     protected $fillable = [
-        'module', 'action', 'target_id', 'summary', 'operator_id', 'operator_name',
+        'module', 'action', 'target_id', 'summary', 'operator_id', 'operator_name', 'status',
     ];
 
     protected $casts = [
         'target_id' => 'integer',
         'operator_id' => 'integer',
+        'status' => 'integer',
         'create_time' => 'datetime:Y-m-d H:i:s',
+        'update_time' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**

@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
-    @include('admin.partials.permission-script')
     <style>
         .action-box { padding: 20px 25px 10px; }
         .action-box .layui-form-item { margin-bottom: 15px; }
@@ -22,44 +21,47 @@
         .mv-wrap { padding: 15px; max-height: 520px; overflow-y: auto; }
         .mv-empty { color: #999; padding: 20px 0; text-align: center; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
             <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <input type="text" name="keyword" placeholder="物品名称 / 编码 / 规格" class="layui-input" autocomplete="off">
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <input type="text" name="keyword" placeholder="物品名称 / 编码 / 规格" class="layui-input" autocomplete="off">
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="category_id" id="searchCategory" lay-ignore>
-                            <option value="">全部物品分类</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="category_id" id="searchCategory" lay-ignore>
+                                <option value="">全部物品分类</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="low_stock">
-                            <option value="">全部库存</option>
-                            <option value="1">仅看低库存预警</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="low_stock">
+                                <option value="">全部库存</option>
+                                <option value="1">仅看低库存预警</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="status">
-                            <option value="">全部状态</option>
-                            <option value="1">启用</option>
-                            <option value="0">停用</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="status">
+                                <option value="">全部状态</option>
+                                <option value="1">启用</option>
+                                <option value="0">停用</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
-                    <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
+                        <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -101,7 +103,7 @@ layui.use(['table', 'form', 'layer'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -231,6 +233,9 @@ layui.use(['table', 'form', 'layer'], function () {
         if (id && !hasPermission('cmspro.dormitory.item.update')) { layer.msg('无编辑权限', { icon: 2 }); return; }
         if (!id && !hasPermission('cmspro.dormitory.item.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
+            end: function () {
+                table.reload('#itemTable');
+            },
             type: 2,
             title: id ? '编辑物品' : '新增物品',
             area: ['620px', '720px'],
@@ -268,6 +273,9 @@ layui.use(['table', 'form', 'layer'], function () {
         html += '</form></div>';
 
         layer.open({
+            end: function () {
+                table.reload('#itemTable');
+            },
             type: 1,
             title: meta.title,
             area: ['500px', action === 'assign' || action === 'roomAction' ? '440px' : '400px'],
@@ -302,21 +310,24 @@ layui.use(['table', 'form', 'layer'], function () {
                 }
                 if (!data.quantity || parseInt(data.quantity, 10) === 0) { layer.msg('请填写正确的数量', { icon: 2 }); return; }
 
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory' + meta.url,
                     method: 'POST',
                     data: data,
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg(res.message || '操作成功', { icon: 1, time: 1500 }, function () {
                                 layer.close(index);
-                                table.reload('itemTable');
                             });
                         } else {
                             layer.msg(res.message || res.msg || '操作失败', { icon: 2, time: 2500 });
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '操作失败', { icon: 2, time: 2500 });
                     }
@@ -347,6 +358,9 @@ layui.use(['table', 'form', 'layer'], function () {
             }
             html += '</div>';
             layer.open({
+                end: function () {
+                    table.reload('#itemTable');
+                },
                 type: 1,
                 title: '出入库流水 - ' + escapeHtml(row.name),
                 area: ['860px', '560px'],
@@ -355,8 +369,9 @@ layui.use(['table', 'form', 'layer'], function () {
                 closeBtn: 1,
                 content: html
             });
-        }).fail(function () {
+        }).fail(function (xhr) {
             layer.close(loadIdx);
+            if (xhr && xhr.status === 401) { return; }
             layer.msg('加载失败', { icon: 2 });
         });
     }
@@ -378,6 +393,9 @@ layui.use(['table', 'form', 'layer'], function () {
         if (items.length === 0) { layer.msg('暂无可执行操作', { icon: 0 }); return; }
         var html = '<div style="padding:15px;display:flex;flex-direction:column;gap:10px;">' + items.join('') + '</div>';
         layer.open({
+            end: function () {
+                table.reload('#itemTable');
+            },
             type: 1,
             title: '更多操作 - ' + escapeHtml(row.name),
             area: ['360px', (items.length * 52 + 80) + 'px'],
@@ -403,10 +421,12 @@ layui.use(['table', 'form', 'layer'], function () {
 
     function confirmDelete(row) {
         layer.confirm('确定删除物品【' + row.name + '】吗？仓库有库存或房间正在使用时不可删除。', { icon: 3, title: '确认删除' }, function (index) {
-            $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                 url: '/admin/cmspro/dormitory/api/items/' + row.id,
                 method: 'DELETE',
                 success: function (res) {
+                    layer.close(loadIdx);
                     if (res.code === 0) {
                         layer.msg('删除成功', { icon: 1, time: 1500 }, function () {
                             table.reload('itemTable');
@@ -416,6 +436,8 @@ layui.use(['table', 'form', 'layer'], function () {
                     }
                 },
                 error: function (xhr) {
+                    layer.close(loadIdx);
+                    if (xhr.status === 401) { return; }
                     var res = xhr.responseJSON || {};
                     layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                 }
@@ -432,12 +454,14 @@ layui.use(['table', 'form', 'layer'], function () {
             var checked = table.checkStatus(obj.config.id).data;
             if (checked.length === 0) { layer.msg('请选择要删除的物品', { icon: 2 }); return; }
             layer.confirm('确定删除选中的 ' + checked.length + ' 种物品吗？', { icon: 3, title: '确认删除' }, function (index) {
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory/api/items/batch-delete',
                     method: 'POST',
                     traditional: true,
                     data: { ids: checked.map(function (item) { return item.id; }) },
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg(res.message || '删除成功', { icon: 1, time: 1500 }, function () {
                                 table.reload('itemTable');
@@ -447,6 +471,8 @@ layui.use(['table', 'form', 'layer'], function () {
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }

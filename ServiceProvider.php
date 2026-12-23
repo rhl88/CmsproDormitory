@@ -69,6 +69,7 @@ class ServiceProvider extends BaseServiceProvider
      * 注册开放 API 认证中间件别名
      *
      * dormitory.auth：验证 Bearer Token（绑定后台管理员），注入 dormitory_admin_id
+     * dormitory.json：开放 API 强制 JSON 请求（校验失败返回 422 JSON，而非 302 重定向）
      */
     protected function registerMiddlewareAlias(): void
     {
@@ -76,6 +77,10 @@ class ServiceProvider extends BaseServiceProvider
         $router->aliasMiddleware(
             'dormitory.auth',
             \App\Apps\CmsproDormitory\Middleware\DormitoryApiAuth::class
+        );
+        $router->aliasMiddleware(
+            'dormitory.json',
+            \App\Apps\CmsproDormitory\Middleware\ForceJsonResponse::class
         );
     }
 
@@ -94,6 +99,7 @@ class ServiceProvider extends BaseServiceProvider
 
         Route::prefix('api/dormitory')
             ->namespace('App\Apps\CmsproDormitory\Controllers\Api')
+            ->middleware(['dormitory.json'])
             ->group(base_path(self::APP_PATH . '/Routes/api.php'));
     }
 

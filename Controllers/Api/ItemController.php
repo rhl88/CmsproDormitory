@@ -41,8 +41,9 @@ class ItemController extends BaseApiController
     /**
      * GET /api/dormitory/items/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->itemService->find($id)->toArray());
         }, '开放 API 物品详情异常');
@@ -51,8 +52,9 @@ class ItemController extends BaseApiController
     /**
      * POST /api/dormitory/items/{id}/stock-in 物品入库
      */
-    public function stockIn(Request $request, int $id): JsonResponse
+    public function stockIn(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
             'remark' => ['nullable', 'string', 'max:255'],
@@ -71,8 +73,9 @@ class ItemController extends BaseApiController
     /**
      * POST /api/dormitory/items/{id}/assign 调入房间
      */
-    public function assign(Request $request, int $id): JsonResponse
+    public function assign(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'room_id' => ['required', 'integer'],
             'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
@@ -93,8 +96,9 @@ class ItemController extends BaseApiController
     /**
      * POST /api/dormitory/items/{id}/room-action 房间物品处理（退回/报修/报废/丢失）
      */
-    public function roomAction(Request $request, int $id): JsonResponse
+    public function roomAction(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'room_id' => ['required', 'integer'],
             'quantity' => ['required', 'integer', 'min:1', 'max:999999'],
@@ -122,8 +126,9 @@ class ItemController extends BaseApiController
     /**
      * POST /api/dormitory/items/{id}/adjust 盘点调整仓库库存
      */
-    public function adjust(Request $request, int $id): JsonResponse
+    public function adjust(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'quantity' => ['required', 'integer', 'not_in:0', 'min:-999999', 'max:999999'],
             'remark' => ['nullable', 'string', 'max:255'],
@@ -142,8 +147,9 @@ class ItemController extends BaseApiController
     /**
      * GET /api/dormitory/items/{id}/movements 单个物品的出入库流水
      */
-    public function movements(Request $request, int $id): JsonResponse
+    public function movements(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         [$page, $perPage] = $this->pageParams($request);
 
         $result = $this->itemService->movements(['item_id' => $id], $page, $perPage);

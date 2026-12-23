@@ -9,9 +9,9 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
-    @include('admin.partials.permission-script')
     <style>
-        .layui-form-label { white-space: nowrap; }
+        .layui-form-label { width: 130px; margin-right: 15px; box-sizing: border-box; text-align: left; white-space: nowrap; }
+        .layui-input-block { margin-left: 145px; }
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         /* 底部固定保存栏：始终贴底，内容区留出底部间距（U57） */
@@ -22,8 +22,10 @@
             box-shadow: 0 -2px 8px rgba(0, 0, 0, .04);
         }
         .bottom-bar .layui-btn { margin-left: 10px; }
+        .bottom-bar .save-scope-tip { float: left; margin-left: 20px; color: #999; font-size: 13px; }
         .pear-container { padding-bottom: 70px; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 <div class="pear-container">
@@ -41,36 +43,50 @@
 
                         {{-- Tab 1：基础设置 --}}
                         <div class="layui-tab-item layui-show">
-                            <div class="layui-form-item">
-                                <label class="layui-form-label">每页条数<i class="layui-icon layui-icon-tips field-tips" data-tips="后台列表每页显示的记录条数，建议 10-50，接口未指定每页条数时按此值分页"></i></label>
-                                <div class="layui-input-block">
-                                    <input type="number" name="per_page" min="1" max="100" placeholder="1-100" class="layui-input" autocomplete="off" style="width:150px;">
+                            <div class="layui-row layui-col-space10">
+                                <div class="layui-col-md6 layui-col-sm12">
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">每页条数<i class="layui-icon layui-icon-tips field-tips" data-tips="后台列表每页显示的记录条数，建议 10-50，接口未指定每页条数时按此值分页"></i></label>
+                                        <div class="layui-input-block">
+                                            <input type="number" name="per_page" min="1" max="100" placeholder="1-100" class="layui-input" autocomplete="off" style="width:150px;">
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="layui-form-item">
-                                <label class="layui-form-label">令牌有效期<i class="layui-icon layui-icon-tips field-tips" data-tips="开放 API 登录令牌的有效时长（小时），默认 168 小时（7 天），0 表示永不过期"></i></label>
-                                <div class="layui-input-block">
-                                    <input type="number" name="token_expire_hours" min="0" max="87600" placeholder="小时" class="layui-input" autocomplete="off" style="width:150px;">
+                                <div class="layui-col-md6 layui-col-sm12">
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">令牌有效期<i class="layui-icon layui-icon-tips field-tips" data-tips="开放 API 登录令牌的有效时长（小时），默认 168 小时（7 天），0 表示永不过期"></i></label>
+                                        <div class="layui-input-block">
+                                            <input type="number" name="token_expire_hours" min="0" max="87600" placeholder="小时" class="layui-input" autocomplete="off" style="width:150px;">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         {{-- Tab 2：入住设置 --}}
                         <div class="layui-tab-item">
-                            <div class="layui-form-item">
-                                <label class="layui-form-label">联动房态<i class="layui-icon layui-icon-tips field-tips" data-tips="开启后入住登记自动把房间置为在住、退宿后无在住人员自动置为空闲；关闭后房态仅手工维护"></i></label>
-                                <div class="layui-input-block">
-                                    <input type="checkbox" name="auto_room_status" lay-skin="switch" lay-text="开启|关闭">
+                            <div class="layui-row layui-col-space10">
+                                <div class="layui-col-md6 layui-col-sm12">
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">联动房态<i class="layui-icon layui-icon-tips field-tips" data-tips="开启后入住登记自动把房间置为在住、退宿后无在住人员自动置为空闲；关闭后房态仅手工维护"></i></label>
+                                        <div class="layui-input-block">
+                                            <input type="checkbox" name="auto_room_status" lay-skin="switch" lay-text="开启|关闭">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         {{-- Tab 3：物品设置 --}}
                         <div class="layui-tab-item">
-                            <div class="layui-form-item">
-                                <label class="layui-form-label">库存预警值<i class="layui-icon layui-icon-tips field-tips" data-tips="仓库库存低于该值时列表标红预警，0 表示不预警"></i></label>
-                                <div class="layui-input-block">
-                                    <input type="number" name="low_stock_warn" min="0" max="999999" placeholder="0 表示不预警" class="layui-input" autocomplete="off" style="width:150px;">
+                            <div class="layui-row layui-col-space10">
+                                <div class="layui-col-md6 layui-col-sm12">
+                                    <div class="layui-form-item">
+                                        <label class="layui-form-label">库存预警值<i class="layui-icon layui-icon-tips field-tips" data-tips="仓库库存低于该值时列表标红预警，0 表示不预警"></i></label>
+                                        <div class="layui-input-block">
+                                            <input type="number" name="low_stock_warn" min="0" max="999999" placeholder="0 表示不预警" class="layui-input" autocomplete="off" style="width:150px;">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -84,6 +100,7 @@
 
 {{-- 固定底部保存栏 --}}
 <div class="bottom-bar">
+    <span class="save-scope-tip">提示：保存将对「基础设置 / 入住设置 / 物品设置」全部分页的配置统一生效</span>
     <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="saveBtn">
         <i class="layui-icon layui-icon-ok"></i> 保存设置
     </button>
@@ -114,7 +131,7 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -163,6 +180,8 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
         if (isNaN(expire) || expire < 0) { layer.msg('令牌有效期不能为负数', { icon: 2 }); return; }
         if (isNaN(warn) || warn < 0) { layer.msg('库存预警值不能为负数', { icon: 2 }); return; }
 
+        var $btn = $(this);
+        $btn.addClass('layui-btn-disabled').prop('disabled', true);
         var loadIdx = layer.load(1);
         $.ajax({
             url: '/admin/cmspro/dormitory/api/settings',
@@ -175,6 +194,7 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
             },
             success: function (res) {
                 layer.close(loadIdx);
+                $btn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (res.code === 0) {
                     layer.msg('保存成功', { icon: 1, time: 1200 }, function () {
                         loadSettings();
@@ -185,6 +205,8 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
             },
             error: function (xhr) {
                 layer.close(loadIdx);
+                $btn.removeClass('layui-btn-disabled').prop('disabled', false);
+                if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
                 var err = res.message || res.msg || '保存失败';
                 if (res.errors) {

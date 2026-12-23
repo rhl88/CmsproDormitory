@@ -42,8 +42,9 @@ class CheckinController extends BaseApiController
     /**
      * GET /api/dormitory/checkins/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->checkinService->find($id)->toArray());
         }, '开放 API 入住记录详情异常');
@@ -81,8 +82,9 @@ class CheckinController extends BaseApiController
     /**
      * POST /api/dormitory/checkins/{id}/checkout 办理退宿
      */
-    public function checkout(Request $request, int $id): JsonResponse
+    public function checkout(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'checkout_date' => ['nullable', 'date_format:Y-m-d'],
             'deposit_status' => ['nullable', 'integer', 'in:0,1,2'],

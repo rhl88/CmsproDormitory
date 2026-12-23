@@ -47,8 +47,9 @@ class ItemController extends AdminBaseController
         return $this->listJson($result);
     }
 
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.view')) {
             return $this->deny();
         }
@@ -92,8 +93,9 @@ class ItemController extends AdminBaseController
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.update')) {
             return $this->deny();
         }
@@ -121,8 +123,9 @@ class ItemController extends AdminBaseController
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.delete')) {
             return $this->deny();
         }
@@ -171,8 +174,9 @@ class ItemController extends AdminBaseController
     /**
      * 物品入库
      */
-    public function stockIn(Request $request, int $id): JsonResponse
+    public function stockIn(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.stock')) {
             return $this->deny();
         }
@@ -197,8 +201,9 @@ class ItemController extends AdminBaseController
     /**
      * 调入房间
      */
-    public function assign(Request $request, int $id): JsonResponse
+    public function assign(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.stock')) {
             return $this->deny();
         }
@@ -225,8 +230,9 @@ class ItemController extends AdminBaseController
     /**
      * 房间物品处理：退回仓库 / 报修 / 报废 / 丢失
      */
-    public function roomAction(Request $request, int $id): JsonResponse
+    public function roomAction(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.stock')) {
             return $this->deny();
         }
@@ -260,8 +266,9 @@ class ItemController extends AdminBaseController
     /**
      * 盘点调整仓库库存
      */
-    public function adjust(Request $request, int $id): JsonResponse
+    public function adjust(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.item.stock')) {
             return $this->deny();
         }
@@ -286,8 +293,9 @@ class ItemController extends AdminBaseController
     /**
      * 单个物品的出入库流水
      */
-    public function movements(Request $request, int $id): JsonResponse
+    public function movements(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.movement.view')) {
             return $this->deny();
         }

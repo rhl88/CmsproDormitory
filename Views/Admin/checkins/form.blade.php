@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
-    @include('admin.partials.permission-script')
     <style>
         html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; }
         *, *::before, *::after { box-sizing: border-box; }
@@ -18,78 +17,98 @@
         .bottom { height: 52px; background: #fff; border-top: 1px solid #e6e6e6; text-align: right; }
         .bottom .button-container { display: inline-block; line-height: 52px; padding-right: 15px; }
         .bottom .button-container button { margin-left: 10px; }
-        .layui-form-label { white-space: nowrap; }
+        .layui-form-label { width: 130px; margin-right: 15px; box-sizing: border-box; text-align: left; white-space: nowrap; }
+        .layui-input-block { margin-left: 145px; }
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
         .form-select { width: 320px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
         .form-select[disabled] { background: #f8f8f8; color: #666; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 @php $id = $id ?? 0; @endphp
 <form class="layui-form" lay-filter="checkinForm" id="checkinForm">
     <div class="layui-row">
-        <div class="layui-form-item">
-            <label class="layui-form-label"><span class="required-mark">*</span>入住人员<i class="layui-icon layui-icon-tips field-tips" data-tips="从人员资料中选择入住人；需先维护好人员资料，状态停用或已在住的人员不可重复办理"></i></label>
-            <div class="layui-input-block">
-                <select name="resident_id" id="residentSelect" class="form-select" lay-ignore>
-                    <option value="">请选择入住人员</option>
-                </select>
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label"><span class="required-mark">*</span>入住人员<i class="layui-icon layui-icon-tips field-tips" data-tips="从人员资料中选择入住人；需先维护好人员资料，状态停用或已在住的人员不可重复办理"></i></label>
+                <div class="layui-input-block">
+                    <select name="resident_id" id="residentSelect" class="form-select" lay-ignore>
+                        <option value="">请选择入住人员</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><span class="required-mark">*</span>入住房间<i class="layui-icon layui-icon-tips field-tips" data-tips="仅列出空闲或在住且未满员的房间；维修/停用、已满或性别限制不匹配的房间不可办理入住"></i></label>
-            <div class="layui-input-block">
-                <select name="room_id" id="roomSelect" class="form-select" lay-ignore>
-                    <option value="">请选择入住房间</option>
-                </select>
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label"><span class="required-mark">*</span>入住房间<i class="layui-icon layui-icon-tips field-tips" data-tips="仅列出空闲或在住且未满员的房间；维修/停用、已满或性别限制不匹配的房间不可办理入住"></i></label>
+                <div class="layui-input-block">
+                    <select name="room_id" id="roomSelect" class="form-select" lay-ignore>
+                        <option value="">请选择入住房间</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">床位号<i class="layui-icon layui-icon-tips field-tips" data-tips="床位标识（选填），如 1号床、上铺、A 床"></i></label>
-            <div class="layui-input-block">
-                <input type="text" name="bed_no" class="layui-input" placeholder="如 1号床" autocomplete="off" maxlength="20" style="width:200px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">床位号<i class="layui-icon layui-icon-tips field-tips" data-tips="床位标识（选填），如 1号床、上铺、A 床"></i></label>
+                <div class="layui-input-block">
+                    <input type="text" name="bed_no" class="layui-input" placeholder="如 1号床" autocomplete="off" maxlength="20" style="width:200px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label"><span class="required-mark">*</span>入住日期<i class="layui-icon layui-icon-tips field-tips" data-tips="实际入住日期，格式 YYYY-MM-DD，默认今天"></i></label>
-            <div class="layui-input-block">
-                <input type="text" name="checkin_date" id="checkinDate" class="layui-input" lay-verify="required" placeholder="请选择入住日期" readonly autocomplete="off" style="width:200px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label"><span class="required-mark">*</span>入住日期<i class="layui-icon layui-icon-tips field-tips" data-tips="实际入住日期，格式 YYYY-MM-DD，默认今天"></i></label>
+                <div class="layui-input-block">
+                    <input type="text" name="checkin_date" id="checkinDate" class="layui-input" lay-verify="required" placeholder="请选择入住日期" readonly autocomplete="off" style="width:200px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">预计退宿<i class="layui-icon layui-icon-tips field-tips" data-tips="预计退宿日期（选填），用于提前提醒与查询，到期不会自动退宿"></i></label>
-            <div class="layui-input-block">
-                <input type="text" name="expected_checkout_date" id="expectedCheckoutDate" class="layui-input" placeholder="请选择预计退宿日期" readonly autocomplete="off" style="width:200px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">预计退宿<i class="layui-icon layui-icon-tips field-tips" data-tips="预计退宿日期（选填），用于提前提醒与查询，到期不会自动退宿"></i></label>
+                <div class="layui-input-block">
+                    <input type="text" name="expected_checkout_date" id="expectedCheckoutDate" class="layui-input" placeholder="请选择预计退宿日期" readonly autocomplete="off" style="width:200px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">租金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的租金金额（元），默认带出所选房间的租金，可手工调整"></i></label>
-            <div class="layui-input-block">
-                <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">租金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的租金金额（元），默认带出所选房间的租金，可手工调整"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">押金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的押金金额（元），默认带出所选房间的押金，可手工调整"></i></label>
-            <div class="layui-input-block">
-                <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">押金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的押金金额（元），默认带出所选房间的押金，可手工调整"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">押金状态<i class="layui-icon layui-icon-tips field-tips" data-tips="押金是否已收取，退宿时可将状态改为已退"></i></label>
-            <div class="layui-input-block">
-                <select name="deposit_status">
-                    <option value="0">未收</option>
-                    <option value="1">已收</option>
-                    <option value="2">已退</option>
-                </select>
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">押金状态<i class="layui-icon layui-icon-tips field-tips" data-tips="押金是否已收取，退宿时可将状态改为已退"></i></label>
+                <div class="layui-input-block">
+                    <select name="deposit_status">
+                        <option value="0">未收</option>
+                        <option value="1">已收</option>
+                        <option value="2">已退</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">备注<i class="layui-icon layui-icon-tips field-tips" data-tips="入住补充说明，如随行物品、特殊约定等"></i></label>
-            <div class="layui-input-block">
-                <textarea name="remark" class="layui-textarea" placeholder="请输入备注" rows="3" maxlength="255" style="max-width:560px;"></textarea>
+        <div class="layui-col-md12 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注<i class="layui-icon layui-icon-tips field-tips" data-tips="入住补充说明，如随行物品、特殊约定等"></i></label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea" placeholder="请输入备注" rows="3" maxlength="255" style="width:100%;max-width:560px;"></textarea>
+                </div>
             </div>
         </div>
     </div>
@@ -143,7 +162,7 @@ layui.use(['form', 'layer', 'laydate'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -232,6 +251,8 @@ layui.use(['form', 'layer', 'laydate'], function () {
     });
 
     form.on('submit(submitForm)', function (data) {
+        var $submitBtn = $('#btnSubmit');
+        if ($submitBtn.hasClass('layui-btn-disabled')) { return false; }
         var f = data.field;
         if (recordId <= 0) {
             if (!f.resident_id) { layer.msg('请选择入住人员', { icon: 2 }); return false; }
@@ -248,21 +269,28 @@ layui.use(['form', 'layer', 'laydate'], function () {
             method = 'PUT';
         }
 
+        $submitBtn.addClass('layui-btn-disabled').prop('disabled', true);
+        var loadIdx = layer.load(1);
         $.ajax({
             url: url,
             method: method,
             data: f,
             success: function (res) {
+                layer.close(loadIdx);
                 if (res.code === 0) {
                     layer.msg('保存成功', { icon: 1, time: 1500 }, function () {
                         if (parent.layui && parent.layui.table) { parent.layui.table.reload('checkinTable'); }
                         parent.layer.close(parent.layer.getFrameIndex(window.name));
                     });
                 } else {
+                    $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                     layer.msg(res.message || res.msg || '保存失败', { icon: 2, time: 2500 });
                 }
             },
             error: function (xhr) {
+                layer.close(loadIdx);
+                $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
+                if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2, time: 2500 });
             }

@@ -42,8 +42,9 @@ class FeeController extends BaseApiController
     /**
      * GET /api/dormitory/fees/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->feeService->find($id)->toArray());
         }, '开放 API 费用记录详情异常');
@@ -81,8 +82,9 @@ class FeeController extends BaseApiController
     /**
      * POST /api/dormitory/fees/{id}/status 更新收款状态
      */
-    public function updateStatus(Request $request, int $id): JsonResponse
+    public function updateStatus(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         $validated = $request->validate([
             'status' => ['required', 'integer', 'in:0,1,2'],
             'paid_date' => ['nullable', 'date_format:Y-m-d'],

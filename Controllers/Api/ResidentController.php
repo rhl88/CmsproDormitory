@@ -40,8 +40,9 @@ class ResidentController extends BaseApiController
     /**
      * GET /api/dormitory/residents/{id}
      */
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         return $this->handle(function () use ($id): JsonResponse {
             return $this->ok($this->residentService->find($id)->toArray());
         }, '开放 API 人员详情异常');

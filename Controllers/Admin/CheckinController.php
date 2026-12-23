@@ -48,8 +48,9 @@ class CheckinController extends AdminBaseController
         return $this->listJson($result);
     }
 
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.checkin.view')) {
             return $this->deny();
         }
@@ -93,8 +94,9 @@ class CheckinController extends AdminBaseController
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.checkin.update')) {
             return $this->deny();
         }
@@ -121,8 +123,9 @@ class CheckinController extends AdminBaseController
     /**
      * 办理退宿
      */
-    public function checkout(Request $request, int $id): JsonResponse
+    public function checkout(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.checkin.update')) {
             return $this->deny();
         }
@@ -144,8 +147,9 @@ class CheckinController extends AdminBaseController
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.checkin.delete')) {
             return $this->deny();
         }

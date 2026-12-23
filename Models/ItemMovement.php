@@ -8,14 +8,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * 宿舍物品出入库 / 调拨流水模型
  *
- * 仅记录写入时间（create_time），无更新时间。
+ * 基础字段：status（1正常 0作废）、create_time、update_time（流水写入后不更新）。
  */
 class ItemMovement extends BaseModel
 {
     protected $table = 'app_cmspro_dormitory_item_movements';
 
     public const CREATED_AT = 'create_time';
-    public const UPDATED_AT = null;
+    public const UPDATED_AT = 'update_time';
+
+    /** 状态：正常 */
+    public const STATUS_NORMAL = 1;
+    /** 状态：作废 */
+    public const STATUS_VOID = 0;
+
+    protected $attributes = [
+        'status' => self::STATUS_NORMAL,
+    ];
 
     /** 变动类型：入库（仓库 +N） */
     public const TYPE_IN = 'in';
@@ -33,7 +42,7 @@ class ItemMovement extends BaseModel
     public const TYPE_ADJUST = 'adjust';
 
     protected $fillable = [
-        'item_id', 'room_id', 'type', 'quantity',
+        'item_id', 'room_id', 'type', 'quantity', 'status',
         'before_stock', 'after_stock', 'operator_id', 'operator_name', 'remark',
     ];
 
@@ -41,10 +50,12 @@ class ItemMovement extends BaseModel
         'item_id' => 'integer',
         'room_id' => 'integer',
         'quantity' => 'integer',
+        'status' => 'integer',
         'before_stock' => 'integer',
         'after_stock' => 'integer',
         'operator_id' => 'integer',
         'create_time' => 'datetime:Y-m-d H:i:s',
+        'update_time' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**

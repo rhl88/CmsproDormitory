@@ -46,8 +46,9 @@ class FloorController extends AdminBaseController
         return $this->listJson($result);
     }
 
-    public function show(int $id): JsonResponse
+    public function show($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.floor.view')) {
             return $this->deny();
         }
@@ -86,8 +87,9 @@ class FloorController extends AdminBaseController
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.floor.update')) {
             return $this->deny();
         }
@@ -112,8 +114,9 @@ class FloorController extends AdminBaseController
         }
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy($id): JsonResponse
     {
+        $id = (int) $id;
         if (! $this->hasPermission('cmspro.dormitory.floor.delete')) {
             return $this->deny();
         }
@@ -166,14 +169,5 @@ class FloorController extends AdminBaseController
         }
 
         return $this->ok($this->floorService->options());
-    }
-
-    public function buildings(): JsonResponse
-    {
-        if (! $this->hasPermission('cmspro.dormitory.floor.view')) {
-            return $this->deny();
-        }
-
-        return $this->ok($this->floorService->buildings());
     }
 }

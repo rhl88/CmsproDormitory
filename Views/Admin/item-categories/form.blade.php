@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
-    @include('admin.partials.permission-script')
     <style>
         html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; }
         *, *::before, *::after { box-sizing: border-box; }
@@ -18,38 +17,48 @@
         .bottom { height: 52px; background: #fff; border-top: 1px solid #e6e6e6; text-align: right; }
         .bottom .button-container { display: inline-block; line-height: 52px; padding-right: 15px; }
         .bottom .button-container button { margin-left: 10px; }
-        .layui-form-label { white-space: nowrap; }
+        .layui-form-label { width: 130px; margin-right: 15px; box-sizing: border-box; text-align: left; white-space: nowrap; }
+        .layui-input-block { margin-left: 145px; }
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 @php $id = $id ?? 0; @endphp
 <form class="layui-form" lay-filter="itemCategoryForm" id="itemCategoryForm">
     <div class="layui-row">
-        <div class="layui-form-item">
-            <label class="layui-form-label"><span class="required-mark">*</span>分类名称<i class="layui-icon layui-icon-tips field-tips" data-tips="物品分类名称，如电器、家具、布草、遥控器等，名称不可重复"></i></label>
-            <div class="layui-input-block">
-                <input type="text" name="name" class="layui-input" lay-verify="required" placeholder="请输入分类名称，如 电器" autocomplete="off" maxlength="50" style="width:320px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label"><span class="required-mark">*</span>分类名称<i class="layui-icon layui-icon-tips field-tips" data-tips="物品分类名称，如电器、家具、布草、遥控器等，名称不可重复"></i></label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" class="layui-input" lay-verify="required" placeholder="请输入分类名称，如 电器" autocomplete="off" maxlength="50" style="width:100%;max-width:320px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">排序<i class="layui-icon layui-icon-tips field-tips" data-tips="数值越小越靠前，影响物品分类下拉与列表的展示顺序"></i></label>
-            <div class="layui-input-block">
-                <input type="number" name="sort" class="layui-input" value="0" min="0" placeholder="数值越小越靠前" autocomplete="off" style="width:150px;">
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">排序<i class="layui-icon layui-icon-tips field-tips" data-tips="数值越小越靠前，影响物品分类下拉与列表的展示顺序"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="sort" class="layui-input" value="0" min="0" placeholder="数值越小越靠前" autocomplete="off" style="width:150px;">
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">状态<i class="layui-icon layui-icon-tips field-tips" data-tips="停用后该分类不再出现在新增物品的分类选项中，已有物品数据保留"></i></label>
-            <div class="layui-input-block">
-                <input type="checkbox" name="status" lay-skin="switch" lay-text="启用|停用" value="1" checked>
+        <div class="layui-col-md6 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">状态<i class="layui-icon layui-icon-tips field-tips" data-tips="停用后该分类不再出现在新增物品的分类选项中，已有物品数据保留"></i></label>
+                <div class="layui-input-block">
+                    <input type="checkbox" name="status" lay-skin="switch" lay-text="启用|停用" value="1" checked>
+                </div>
             </div>
         </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">备注<i class="layui-icon layui-icon-tips field-tips" data-tips="分类补充说明，如包含哪些具体物品"></i></label>
-            <div class="layui-input-block">
-                <textarea name="remark" class="layui-textarea" placeholder="请输入备注" rows="3" maxlength="255" style="max-width:560px;"></textarea>
+        <div class="layui-col-md12 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">备注<i class="layui-icon layui-icon-tips field-tips" data-tips="分类补充说明，如包含哪些具体物品"></i></label>
+                <div class="layui-input-block">
+                    <textarea name="remark" class="layui-textarea" placeholder="请输入备注" rows="3" maxlength="255" style="width:100%;max-width:560px;"></textarea>
+                </div>
             </div>
         </div>
     </div>
@@ -88,7 +97,7 @@ layui.use(['form', 'layer'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -116,6 +125,8 @@ layui.use(['form', 'layer'], function () {
     }
 
     form.on('submit(submitForm)', function (data) {
+        var $submitBtn = $('#btnSubmit');
+        if ($submitBtn.hasClass('layui-btn-disabled')) { return false; }
         var f = data.field;
         f.status = f.status ? 1 : 0;
         f.sort = parseInt(f.sort || 0, 10);
@@ -127,21 +138,28 @@ layui.use(['form', 'layer'], function () {
             method = 'PUT';
         }
 
+        $submitBtn.addClass('layui-btn-disabled').prop('disabled', true);
+        var loadIdx = layer.load(1);
         $.ajax({
             url: url,
             method: method,
             data: f,
             success: function (res) {
+                layer.close(loadIdx);
                 if (res.code === 0) {
                     layer.msg('保存成功', { icon: 1, time: 1500 }, function () {
                         if (parent.layui && parent.layui.table) { parent.layui.table.reload('itemCategoryTable'); }
                         parent.layer.close(parent.layer.getFrameIndex(window.name));
                     });
                 } else {
+                    $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                     layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
                 }
             },
             error: function (xhr) {
+                layer.close(loadIdx);
+                $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
+                if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }

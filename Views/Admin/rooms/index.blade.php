@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
-    @include('admin.partials.permission-script')
     <style>
         .room-detail { padding: 15px 20px; }
         .room-detail h3 { font-size: 16px; margin: 15px 0 10px; color: #333; }
@@ -19,55 +18,58 @@
         .room-detail th { background: #fafafa; font-weight: 500; }
         .room-detail .empty-tip { color: #999; padding: 10px 0; font-size: 13px; }
     </style>
+    @include('admin.partials.permission-script')
 </head>
 <body>
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
             <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <input type="text" name="keyword" placeholder="房间号 / 房间名称" class="layui-input" autocomplete="off">
+                <div class="layui-row layui-col-space10">
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <input type="text" name="keyword" placeholder="房间号 / 房间名称" class="layui-input" autocomplete="off">
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="floor_id" id="searchFloor" lay-ignore>
-                            <option value="">全部楼层</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="floor_id" id="searchFloor" lay-ignore>
+                                <option value="">全部楼层</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="room_type_id" id="searchRoomType" lay-ignore>
-                            <option value="">全部房型</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="room_type_id" id="searchRoomType" lay-ignore>
+                                <option value="">全部房型</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="status">
-                            <option value="">全部房态</option>
-                            <option value="0">空闲</option>
-                            <option value="1">在住</option>
-                            <option value="2">维修</option>
-                            <option value="3">停用</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="status">
+                                <option value="">全部房态</option>
+                                <option value="0">空闲</option>
+                                <option value="1">在住</option>
+                                <option value="2">维修</option>
+                                <option value="3">停用</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <div class="layui-input-inline">
-                        <select name="gender">
-                            <option value="">全部性别</option>
-                            <option value="0">不限</option>
-                            <option value="1">男生</option>
-                            <option value="2">女生</option>
-                        </select>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <div class="layui-input-inline" style="width:100%;">
+                            <select name="gender">
+                                <option value="">全部性别</option>
+                                <option value="0">不限</option>
+                                <option value="1">男生</option>
+                                <option value="2">女生</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
-                <div class="layui-inline">
-                    <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
-                    <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                        <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
+                        <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -93,14 +95,6 @@
 @endverbatim
 </script>
 
-<script type="text/html" id="operationTpl">
-@verbatim
-<a class="layui-btn layui-btn-xs" lay-event="detail">详情</a>
-<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
-<a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>
-@endverbatim
-</script>
-
 <script src="{{ asset('CmsProUi/component/layui/layui.js') }}"></script>
 <script src="{{ asset('CmsProUi/component/pear/pear.js') }}"></script>
 <script>
@@ -117,7 +111,7 @@ layui.use(['table', 'form', 'layer'], function () {
         statusCode: {
             401: function () {
                 layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
-                    top.location.href = '/admin/login';
+                    top.location.href = '/admin/login?redirect=' + encodeURIComponent(top.location.pathname + top.location.search);
                 });
             }
         }
@@ -222,7 +216,22 @@ layui.use(['table', 'form', 'layer'], function () {
                 }
             },
             { field: 'create_time', title: '创建时间', width: 170, sort: true },
-            { title: '操作', width: 180, toolbar: '#operationTpl', fixed: 'right' }
+            {
+                title: '操作', width: 180, fixed: 'right',
+                templet: function (d) {
+                    var html = '';
+                    if (hasPermission('cmspro.dormitory.room.view')) {
+                        html += '<a class="layui-btn layui-btn-xs" lay-event="detail">详情</a>';
+                    }
+                    if (hasPermission('cmspro.dormitory.room.update')) {
+                        html += '<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>';
+                    }
+                    if (hasPermission('cmspro.dormitory.room.delete')) {
+                        html += '<a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</a>';
+                    }
+                    return html;
+                }
+            }
         ]]
     });
 
@@ -250,6 +259,9 @@ layui.use(['table', 'form', 'layer'], function () {
         if (id && !hasPermission('cmspro.dormitory.room.update')) { layer.msg('无编辑权限', { icon: 2 }); return; }
         if (!id && !hasPermission('cmspro.dormitory.room.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
+            end: function () {
+                table.reload('#roomTable');
+            },
             type: 2,
             title: id ? '编辑房间' : '新增房间',
             area: ['680px', '760px'],
@@ -312,6 +324,9 @@ layui.use(['table', 'form', 'layer'], function () {
             html += '</div>';
 
             layer.open({
+                end: function () {
+                    table.reload('#roomTable');
+                },
                 type: 1,
                 title: '房间详情 - ' + escapeHtml(d.room_no),
                 area: ['760px', '620px'],
@@ -320,8 +335,9 @@ layui.use(['table', 'form', 'layer'], function () {
                 closeBtn: 1,
                 content: html
             });
-        }).fail(function () {
+        }).fail(function (xhr) {
             layer.close(loadIdx);
+            if (xhr && xhr.status === 401) { return; }
             layer.msg('加载失败', { icon: 2 });
         });
     }
@@ -334,12 +350,14 @@ layui.use(['table', 'form', 'layer'], function () {
             var checked = table.checkStatus(obj.config.id).data;
             if (checked.length === 0) { layer.msg('请选择要删除的房间', { icon: 2 }); return; }
             layer.confirm('确定删除选中的 ' + checked.length + ' 个房间吗？', { icon: 3, title: '确认删除' }, function (index) {
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory/api/rooms/batch-delete',
                     method: 'POST',
                     traditional: true,
                     data: { ids: checked.map(function (item) { return item.id; }) },
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg(res.message || '删除成功', { icon: 1, time: 1500 }, function () {
                                 table.reload('roomTable');
@@ -349,6 +367,8 @@ layui.use(['table', 'form', 'layer'], function () {
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
@@ -367,10 +387,12 @@ layui.use(['table', 'form', 'layer'], function () {
         } else if (obj.event === 'del') {
             if (!hasPermission('cmspro.dormitory.room.delete')) { layer.msg('无删除权限', { icon: 2 }); return; }
             layer.confirm('确定删除房间【' + row.room_no + '】吗？', { icon: 3, title: '确认删除' }, function (index) {
-                $.ajax({
+        var loadIdx = layer.load(1);
+        $.ajax({
                     url: '/admin/cmspro/dormitory/api/rooms/' + row.id,
                     method: 'DELETE',
                     success: function (res) {
+                        layer.close(loadIdx);
                         if (res.code === 0) {
                             layer.msg('删除成功', { icon: 1, time: 1500 }, function () {
                                 table.reload('roomTable');
@@ -380,6 +402,8 @@ layui.use(['table', 'form', 'layer'], function () {
                         }
                     },
                     error: function (xhr) {
+                        layer.close(loadIdx);
+                        if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
