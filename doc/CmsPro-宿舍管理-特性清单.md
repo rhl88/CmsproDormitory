@@ -155,6 +155,7 @@
 | 38.1 | 房间表单分组布局 | 顶部区块标题「房间信息」（16px 左侧色条）；所在楼层/所属房型/房间号、房间名称/可住人数/性别限制、面积/租金/押金三列同行（`layui-col-md4`），房态/排序两列同行（`layui-col-md4`），备注整行；房间表单弹窗 `area: ['1020px', '720px']` 保证三列不挤压 | `Views/Admin/rooms/form.blade.php` / `Views/Admin/rooms/index.blade.php` |
 | 38.2 | 人员表单布局 | 姓名与性别两列同行（`layui-col-md6`，弹窗宽 1020px 时生效），其余字段两列、备注整行；人员新增/编辑弹窗 `area` 1020px × 490px | `Views/Admin/residents/form.blade.php` / `Views/Admin/residents/index.blade.php` |
 | 38.3 | 入住列表列宽对齐 | 入住登记表「房间」列使用 `minWidth: 160`（不固定 `width`），由 Layui 按容器宽度分配剩余宽度，避免宽屏下表头被拉伸而数据列保持固定宽导致错位 | `Views/Admin/checkins/index.blade.php` |
+| 38.4 | 入住表单布局 | 办理入住/编辑弹窗 1020px × 490px；入住人员/入住房间两列，床位号/入住日期/预计退宿三列同行，租金/押金/押金状态三列同行，备注整行 | `Views/Admin/checkins/form.blade.php` / `Views/Admin/checkins/index.blade.php` |
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
 
@@ -170,7 +171,7 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 36 个用例（1041 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 37 个用例（1063 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
@@ -182,6 +183,7 @@
 | 版本 | 日期 | 说明 |
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本：楼层、房型、房间、人员资料、入住/退宿、押金租金、物品仓库与房间配置、出入库/调拨台账、变动日志、应用设置、开放 API |
+| 1.0.0 入住表单布局 | 2026-12-23 | 办理入住/编辑弹窗调整为 1020px × 490px；租金/押金/押金状态同一行显示（三列 md4），床位号/入住日期/预计退宿同排三列；PageSettingLogTest 增加入住表单布局断言 |
 | 1.0.0 入住列表列对齐 | 2026-12-23 | 修复入住登记列表宽屏下表头与数据列错位：房间列改为 `minWidth: 160` 自适应列，PageSettingLogTest 增加列配置断言 |
 | 1.0.0 人员表单布局 | 2026-12-23 | 人员新增/编辑弹窗高度调整为 490px、宽度 1020px，姓名与性别同一行显示；PageSettingLogTest 增加人员表单布局断言 |
 | 1.0.0 房间表单布局 | 2026-12-23 | 房间表单新增「房间信息」区块标题：所在楼层/房型/房间号、房间名称/可住人数/性别限制、面积/租金/押金三列同行，房态/排序两列同行；房间表单弹窗加宽至 1020px；PageSettingLogTest 增加布局结构断言 |

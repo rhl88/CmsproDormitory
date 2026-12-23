@@ -239,7 +239,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
             },
             type: 2,
             title: id ? '编辑入住记录' : '办理入住',
-            area: ['620px', '740px'],
+            area: ['1020px', '490px'],
             shade: [0.5, '#000'],
             shadeClose: false,
             closeBtn: 1,

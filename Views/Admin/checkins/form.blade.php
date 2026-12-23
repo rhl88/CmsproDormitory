@@ -22,7 +22,7 @@
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
-        .form-select { width: 320px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
+        .form-select { width: 100%; max-width: 320px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
         .form-select[disabled] { background: #f8f8f8; color: #666; }
     </style>
     @include('admin.partials.permission-script')
@@ -51,47 +51,47 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">床位号<i class="layui-icon layui-icon-tips field-tips" data-tips="床位标识（选填），如 1号床、上铺、A 床"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="bed_no" class="layui-input" placeholder="如 1号床" autocomplete="off" maxlength="20" style="width:200px;">
+                    <input type="text" name="bed_no" class="layui-input" placeholder="如 1号床" autocomplete="off" maxlength="20" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>入住日期<i class="layui-icon layui-icon-tips field-tips" data-tips="实际入住日期，格式 YYYY-MM-DD，默认今天"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="checkin_date" id="checkinDate" class="layui-input" lay-verify="required" placeholder="请选择入住日期" readonly autocomplete="off" style="width:200px;">
+                    <input type="text" name="checkin_date" id="checkinDate" class="layui-input" lay-verify="required" placeholder="请选择入住日期" readonly autocomplete="off" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">预计退宿<i class="layui-icon layui-icon-tips field-tips" data-tips="预计退宿日期（选填），用于提前提醒与查询，到期不会自动退宿"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="expected_checkout_date" id="expectedCheckoutDate" class="layui-input" placeholder="请选择预计退宿日期" readonly autocomplete="off" style="width:200px;">
+                    <input type="text" name="expected_checkout_date" id="expectedCheckoutDate" class="layui-input" placeholder="请选择预计退宿日期" readonly autocomplete="off" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">租金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的租金金额（元），默认带出所选房间的租金，可手工调整"></i></label>
                 <div class="layui-input-block">
-                    <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+                    <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:100%;max-width:150px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">押金<i class="layui-icon layui-icon-tips field-tips" data-tips="本次入住的押金金额（元），默认带出所选房间的押金，可手工调整"></i></label>
                 <div class="layui-input-block">
-                    <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
+                    <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:100%;max-width:150px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">押金状态<i class="layui-icon layui-icon-tips field-tips" data-tips="押金是否已收取，退宿时可将状态改为已退"></i></label>
                 <div class="layui-input-block">

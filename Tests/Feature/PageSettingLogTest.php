@@ -133,6 +133,31 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
+    public function test_checkin_form_groups_rent_deposit_status_in_one_row(): void
+    {
+        $form = (string) $this->get('/admin/cmspro/dormitory/checkins/form')->assertOk()->getContent();
+        $indexHtml = (string) $this->get('/admin/cmspro/dormitory/checkins')->assertOk()->getContent();
+
+        // 办理入住/编辑弹窗宽 1020px 方可触发 md 栅格，高度 490px
+        $this->assertStringContainsString("area: ['1020px', '490px']", $indexHtml);
+
+        // 床位号/入住日期/预计退宿、租金/押金/押金状态各为三列同行（md4）
+        $this->assertSame(6, substr_count($form, 'layui-col-md4 layui-col-sm12'));
+
+        $order = [
+            'name="resident_id"', 'name="room_id"',
+            'name="bed_no"', 'name="checkin_date"', 'name="expected_checkout_date"',
+            'name="rent"', 'name="deposit"', 'name="deposit_status"', 'name="remark"',
+        ];
+        $last = -1;
+        foreach ($order as $token) {
+            $pos = strpos($form, $token);
+            $this->assertNotFalse($pos, '缺少字段 ' . $token);
+            $this->assertGreaterThan($last, $pos, '字段顺序不符：' . $token);
+            $last = $pos;
+        }
+    }
+
     public function test_checkin_table_uses_flexible_room_column(): void
     {
         $html = (string) $this->get('/admin/cmspro/dormitory/checkins')->assertOk()->getContent();
