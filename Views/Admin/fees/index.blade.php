@@ -216,7 +216,7 @@ layui.use(['table', 'form', 'layer'], function () {
             },
             type: 2,
             title: id ? '编辑费用记录' : '新增费用记录',
-            area: ['620px', '720px'],
+            area: ['1020px', '490px'],
             shade: [0.5, '#000'],
             shadeClose: false,
             closeBtn: 1,

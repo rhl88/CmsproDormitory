@@ -22,7 +22,6 @@
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
-        .form-select { width: 340px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -30,37 +29,37 @@
 @php $id = $id ?? 0; @endphp
 <form class="layui-form" lay-filter="feeForm" id="feeForm">
     <div class="layui-row">
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">入住记录<i class="layui-icon layui-icon-tips field-tips" data-tips="关联一条入住记录后，自动补全人员与房间；关联后优先以入住记录为准"></i></label>
                 <div class="layui-input-block">
-                    <select name="checkin_id" id="checkinSelect" class="form-select" lay-ignore>
+                    <select name="checkin_id" id="checkinSelect" lay-search>
                         <option value="">不关联入住记录（选填）</option>
                     </select>
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">入住人员<i class="layui-icon layui-icon-tips field-tips" data-tips="未关联入住记录时，选择费用所属人员；关联入住记录后可不填"></i></label>
                 <div class="layui-input-block">
-                    <select name="resident_id" id="residentSelect" class="form-select" lay-ignore>
+                    <select name="resident_id" id="residentSelect" lay-search>
                         <option value="">请选择人员（选填）</option>
                     </select>
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">房间<i class="layui-icon layui-icon-tips field-tips" data-tips="未关联入住记录时，选择费用所属房间（选填，与人员至少填一项）"></i></label>
                 <div class="layui-input-block">
-                    <select name="room_id" id="roomSelect" class="form-select" lay-ignore>
+                    <select name="room_id" id="roomSelect" lay-search>
                         <option value="">请选择房间（选填）</option>
                     </select>
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>费用类型<i class="layui-icon layui-icon-tips field-tips" data-tips="押金、租金、水电或其他费用"></i></label>
                 <div class="layui-input-block">
@@ -73,39 +72,39 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>金额<i class="layui-icon layui-icon-tips field-tips" data-tips="费用金额，单位元，支持两位小数"></i></label>
                 <div class="layui-input-block">
-                    <input type="number" name="amount" class="layui-input" lay-verify="required|number" min="0" step="0.01" placeholder="请输入金额（元）" autocomplete="off" style="width:200px;">
+                    <input type="number" name="amount" class="layui-input" lay-verify="required|number" min="0" step="0.01" placeholder="请输入金额（元）" autocomplete="off" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">周期<i class="layui-icon layui-icon-tips field-tips" data-tips="费用所属周期（选填），如 2026-12 或 2026年12月，便于按月统计"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="period" class="layui-input" placeholder="如 2026-12" autocomplete="off" maxlength="20" style="width:200px;">
+                    <input type="text" name="period" class="layui-input" placeholder="如 2026-12" autocomplete="off" maxlength="20" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">应缴日期<i class="layui-icon layui-icon-tips field-tips" data-tips="应缴费用的截止日期（选填），格式 YYYY-MM-DD"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="due_date" id="dueDate" class="layui-input" placeholder="请选择应缴日期" readonly autocomplete="off" style="width:200px;">
+                    <input type="text" name="due_date" id="dueDate" class="layui-input" placeholder="请选择应缴日期" readonly autocomplete="off" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">实缴日期<i class="layui-icon layui-icon-tips field-tips" data-tips="实际收款日期（选填），状态为已缴时建议填写，格式 YYYY-MM-DD"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="paid_date" id="paidDate" class="layui-input" placeholder="请选择实缴日期" readonly autocomplete="off" style="width:200px;">
+                    <input type="text" name="paid_date" id="paidDate" class="layui-input" placeholder="请选择实缴日期" readonly autocomplete="off" style="width:100%;max-width:200px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">缴费状态<i class="layui-icon layui-icon-tips field-tips" data-tips="未缴：尚未收款；已缴：已收款；已退：押金等已退还"></i></label>
                 <div class="layui-input-block">
@@ -181,6 +180,7 @@ layui.use(['form', 'layer', 'laydate'], function () {
             html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>';
         });
         $(selector).html(html);
+        form.render('select');
     }
 
     var loaded = 0;

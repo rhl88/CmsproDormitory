@@ -133,6 +133,40 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
+    public function test_fee_form_layout_and_searchable_selects(): void
+    {
+        $form = (string) $this->get('/admin/cmspro/dormitory/fees/form')->assertOk()->getContent();
+        $indexHtml = (string) $this->get('/admin/cmspro/dormitory/fees')->assertOk()->getContent();
+
+        // 新增/编辑费用记录弹窗宽 1020px 方可触发 md 栅格，高度 490px
+        $this->assertStringContainsString("area: ['1020px', '490px']", $indexHtml);
+
+        // 入住记录/入住人员/房间 为可搜索下拉（lay-search），且动态填充选项后重新渲染
+        $this->assertSame(3, substr_count($form, 'lay-search'));
+        $this->assertStringNotContainsString('lay-ignore', $form);
+        $this->assertStringContainsString("form.render('select')", $form);
+        $this->assertStringContainsString('<select name="checkin_id" id="checkinSelect" lay-search>', $form);
+        $this->assertStringContainsString('<select name="resident_id" id="residentSelect" lay-search>', $form);
+        $this->assertStringContainsString('<select name="room_id" id="roomSelect" lay-search>', $form);
+
+        // 三列同行（md4）：入住记录/入住人员/房间，费用类型/金额/周期，应缴日期/实缴日期/缴费状态
+        $this->assertSame(9, substr_count($form, 'layui-col-md4 layui-col-sm12'));
+
+        $order = [
+            'name="checkin_id"', 'name="resident_id"', 'name="room_id"',
+            'name="type"', 'name="amount"', 'name="period"',
+            'name="due_date"', 'name="paid_date"', 'name="status"',
+            'name="remark"',
+        ];
+        $last = -1;
+        foreach ($order as $token) {
+            $pos = strpos($form, $token);
+            $this->assertNotFalse($pos, '缺少字段 ' . $token);
+            $this->assertGreaterThan($last, $pos, '字段顺序不符：' . $token);
+            $last = $pos;
+        }
+    }
+
     public function test_checkin_form_groups_rent_deposit_status_in_one_row(): void
     {
         $form = (string) $this->get('/admin/cmspro/dormitory/checkins/form')->assertOk()->getContent();
