@@ -133,6 +133,13 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
+    public function test_item_form_modal_height(): void
+    {
+        $html = (string) $this->get('/admin/cmspro/dormitory/items')->assertOk()->getContent();
+        // 新增/编辑物品弹窗高度 490px（宽度保持 620px）
+        $this->assertStringContainsString("area: ['620px', '490px']", $html);
+    }
+
     public function test_fee_form_layout_and_searchable_selects(): void
     {
         $form = (string) $this->get('/admin/cmspro/dormitory/fees/form')->assertOk()->getContent();

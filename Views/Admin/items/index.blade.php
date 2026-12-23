@@ -238,7 +238,7 @@ layui.use(['table', 'form', 'layer'], function () {
             },
             type: 2,
             title: id ? '编辑物品' : '新增物品',
-            area: ['620px', '720px'],
+            area: ['620px', '490px'],
             shade: [0.5, '#000'],
             shadeClose: false,
             closeBtn: 1,
