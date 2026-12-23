@@ -3,8 +3,11 @@
 namespace App\Apps\CmsproDormitory\Tests\Feature;
 
 use App\Apps\CmsproDormitory\Models\Floor;
+use App\Apps\CmsproDormitory\Models\Item;
+use App\Apps\CmsproDormitory\Models\ItemMovement;
 use App\Apps\CmsproDormitory\Models\Resident;
 use App\Apps\CmsproDormitory\Models\Room;
+use App\Apps\CmsproDormitory\Models\RoomItem;
 use App\Apps\CmsproDormitory\Models\RoomType;
 use App\Apps\CmsproDormitory\Tests\DormitoryTestCase;
 
@@ -238,5 +241,104 @@ class FloorRoomResidentTest extends DormitoryTestCase
             'status' => 1,
         ])->assertOk()->assertJsonPath('code', 0);
         $this->assertSame('13900000009', Resident::find($residentId)->phone);
+    }
+
+    public function test_room_form_syncs_checked_items_with_stock(): void
+    {
+        $floor = $this->makeFloor();
+        $type = $this->makeRoomType();
+        $ac = $this->makeItem('空调', 3);
+        $fridge = $this->makeItem('冰箱', 1);
+        $empty = $this->makeItem('洗衣机', 0);
+
+        // 房间表单物品勾选列表（房间权限接口，带分类与规格）
+        $opt = $this->getJson('/admin/cmspro/dormitory/api/rooms/item-options')->assertOk()->assertJsonPath('code', 0);
+        $acOpt = collect($opt->json('data'))->firstWhere('id', $ac->id);
+        $this->assertNotNull($acOpt);
+        $this->assertSame('空调', $acOpt['name']);
+        $this->assertSame(3, $acOpt['stock_qty']);
+        $this->assertArrayHasKey('category_name', $acOpt);
+        $this->assertArrayHasKey('spec', $acOpt);
+
+        // 新增房间并勾选空调、冰箱：仓库库存扣减、房间物品各 1、写入调拨流水
+        $create = $this->postJson('/admin/cmspro/dormitory/api/rooms', [
+            'floor_id' => $floor->id,
+            'room_type_id' => $type->id,
+            'room_no' => 'R301',
+            'capacity' => 2,
+            'item_ids' => [$ac->id, $fridge->id],
+            'sync_items' => 1,
+        ])->assertOk()->assertJsonPath('code', 0);
+        $roomId = (int) $create->json('data.id');
+
+        $this->assertDatabaseHas('app_cmspro_dormitory_room_items', ['room_id' => $roomId, 'item_id' => $ac->id, 'quantity' => 1]);
+        $this->assertDatabaseHas('app_cmspro_dormitory_room_items', ['room_id' => $roomId, 'item_id' => $fridge->id, 'quantity' => 1]);
+        $this->assertSame(2, (int) $ac->fresh()->stock_qty);
+        $this->assertSame(0, (int) $fridge->fresh()->stock_qty);
+        $this->assertSame(2, ItemMovement::where('room_id', $roomId)->where('type', ItemMovement::TYPE_ASSIGN)->count());
+
+        $detail = $this->getJson('/admin/cmspro/dormitory/api/rooms/' . $roomId)->assertOk();
+        $this->assertCount(2, $detail->json('data.room_items'));
+
+        // 普通编辑房间（不传 sync_items）不改动已配置物品
+        $this->putJson('/admin/cmspro/dormitory/api/rooms/' . $roomId, [
+            'room_no' => 'R301',
+            'name' => '向阳间',
+        ])->assertOk()->assertJsonPath('code', 0);
+        $this->assertSame(2, RoomItem::where('room_id', $roomId)->count());
+
+        // 取消勾选空调、保留冰箱：空调全部退回仓库并回补库存与流水
+        $this->putJson('/admin/cmspro/dormitory/api/rooms/' . $roomId, [
+            'room_no' => 'R301',
+            'sync_items' => 1,
+            'item_ids' => [$fridge->id],
+        ])->assertOk()->assertJsonPath('code', 0);
+        $this->assertDatabaseMissing('app_cmspro_dormitory_room_items', ['room_id' => $roomId, 'item_id' => $ac->id]);
+        $this->assertSame(1, RoomItem::where('room_id', $roomId)->count());
+        $this->assertSame(3, (int) $ac->fresh()->stock_qty);
+        $this->assertSame(1, ItemMovement::where('item_id', $ac->id)->where('room_id', $roomId)->where('type', ItemMovement::TYPE_RETURN)->count());
+
+        // 全部取消勾选：房间物品清空，冰箱退回仓库
+        $this->putJson('/admin/cmspro/dormitory/api/rooms/' . $roomId, [
+            'room_no' => 'R301',
+            'sync_items' => 1,
+            'item_ids' => [],
+        ])->assertOk()->assertJsonPath('code', 0);
+        $this->assertSame(0, RoomItem::where('room_id', $roomId)->count());
+        $this->assertSame(1, (int) $fridge->fresh()->stock_qty);
+
+        // 仓库无库存的物品不可勾选：返回 422 且房间新增整体回滚（不落库、不扣已勾选物品库存）
+        $beforeRooms = Room::count();
+        $this->postJson('/admin/cmspro/dormitory/api/rooms', [
+            'floor_id' => $floor->id,
+            'room_type_id' => $type->id,
+            'room_no' => 'R302',
+            'sync_items' => 1,
+            'item_ids' => [$empty->id],
+        ])->assertStatus(422)->assertJsonPath('code', 40001);
+        $this->assertSame($beforeRooms, Room::count());
+
+        // 勾选不存在的物品：422 且回滚
+        $this->postJson('/admin/cmspro/dormitory/api/rooms', [
+            'floor_id' => $floor->id,
+            'room_type_id' => $type->id,
+            'room_no' => 'R303',
+            'sync_items' => 1,
+            'item_ids' => [999999],
+        ])->assertStatus(422);
+        $this->assertSame($beforeRooms, Room::count());
+
+        // 已停用物品不可新配置到房间，且不出现在物品勾选列表
+        $disabled = $this->makeItem('旧式门锁', 2, ['status' => Item::STATUS_DISABLED]);
+        $opt2 = $this->getJson('/admin/cmspro/dormitory/api/rooms/item-options')->assertOk();
+        $this->assertNull(collect($opt2->json('data'))->firstWhere('id', $disabled->id));
+        $this->postJson('/admin/cmspro/dormitory/api/rooms', [
+            'floor_id' => $floor->id,
+            'room_type_id' => $type->id,
+            'room_no' => 'R304',
+            'sync_items' => 1,
+            'item_ids' => [$disabled->id],
+        ])->assertStatus(422);
+        $this->assertSame($beforeRooms, Room::count());
     }
 }

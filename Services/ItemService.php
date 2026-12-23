@@ -92,9 +92,12 @@ class ItemService
                 'label' => $i->name . ($i->spec ? '（' . $i->spec . '）' : ''),
                 'name' => $i->name,
                 'code' => $i->code,
+                'spec' => $i->spec,
                 'unit' => $i->unit,
                 'stock_qty' => $i->stock_qty,
                 'category_id' => $i->category_id,
+                'category_name' => $i->category ? $i->category->name : '未分类',
+                'status' => $i->status,
             ])
             ->all();
     }

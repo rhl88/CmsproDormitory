@@ -79,12 +79,12 @@
 | 楼栋 | `BuildingService` | 分页/筛选（含使用楼层数 `floors_count`）、启用选项、增删改；名称唯一校验；改名同步更新楼层 `building`；存在楼层引用时拒绝删除；`ensureExists()` 兜底建档 |
 | 楼层 | `FloorService` | 分页/筛选、下拉选项、增删改；楼层下存在房间时拒绝删除；保存楼层时兜底确保楼栋记录存在 |
 | 房型 | `RoomTypeService` | 自定义房型（容量、默认租金押金）、下拉选项（含默认值）、增删改 |
-| 房间 | `RoomService` | 分页/筛选、详情（在住人员+房间物品）、`refreshOccupancy()` 联动房态、同楼层房间号唯一、删除保护 |
+| 房间 | `RoomService` | 分页/筛选、详情（在住人员+房间物品）、`refreshOccupancy()` 联动房态、同楼层房间号唯一、删除保护；`create` / `update` 支持 `syncRoomItems()` 按 `item_ids` 同步房间物品（新勾选从仓库调入 1 件、取消勾选全部退回仓库并写流水） |
 | 人员资料 | `ResidentService` | 分页/筛选（含在住/未入住）、下拉选项、增删改；有入住记录拒绝删除 |
 | 入住登记 | `CheckinService` | 入住校验（人员正常/无在住记录、房间非维修停用、未满员、性别限制）、入住/退宿/删除联动房态与人数 |
 | 费用记录 | `FeeService` | 关联入住记录自动补全人员与房间、金额校验、增删改 |
 | 物品分类 | `ItemCategoryService` | 增删改与下拉选项 |
-| 物品台账 | `ItemService` | 档案管理、入库 `stockIn`、调拨 `assign`、房间处理 `roomAction`（退回/报修/报废/丢失）、盘点 `adjust`、流水查询、房间物品查询；库存不足/房间在用时保护 |
+| 物品台账 | `ItemService` | 档案管理、入库 `stockIn`、调拨 `assign`、房间处理 `roomAction`（退回/报修/报废/丢失）、盘点 `adjust`、流水查询、房间物品查询；`options()` 返回含库存、单位、规格、分类、状态；库存不足/房间在用时保护 |
 | 变动日志 | `LogService` | 统一记录模块动作日志、分页查询、日期区间解析（`date_range`） |
 | API 认证 | `AuthService` | 管理员账号密码换取 Bearer Token、令牌注销、管理员资料 |
 
@@ -154,7 +154,7 @@
 | 36 | 弹窗规范 | `shade:[0.5,'#000']`、`shadeClose:false`、`closeBtn:1`、显式 `area` | `Views/Admin/*/index.blade.php` |
 | 37 | 表单页模式 A | 完整 HTML + 固定底部保存栏 + 标签 ≤5 汉字 + 字段说明仅通过 `field-tips` 悬停 `layer.tips` 承载 | `Views/Admin/*/form.blade.php` |
 | 38 | 设置页 | 顶部三 Tab（基础/入住/物品）+ 固定底栏 + `.pear-container{padding-bottom:70px}` | `Views/Admin/settings/index.blade.php` |
-| 38.1 | 房间表单分组布局 | 顶部区块标题「房间信息」（16px 左侧色条）；所在楼层/所属房型/房间号、房间名称/可住人数/性别限制、面积/租金/押金三列同行（`layui-col-md4`），房态/排序两列同行（`layui-col-md4`），备注整行；房间表单弹窗 `area: ['1020px', '720px']` 保证三列不挤压 | `Views/Admin/rooms/form.blade.php` / `Views/Admin/rooms/index.blade.php` |
+| 38.1 | 房间表单双 Tab 布局 | 顶部「房间信息」「房间物品」两个 Tab，房间新增/编辑弹窗 `area: ['1020px', '500px']`；房间信息 Tab 保持所在楼层/所属房型/房间号、房间名称/可住人数/性别限制、房态/排序、面积/租金/押金分组同行（`layui-col-md4`）与备注整行；房间物品 Tab 按物品分类分组卡片勾选（显示房间在用/在库库存徽标，仓库无库存或已停用不可选，编辑时回显已配置物品），保存时按勾选差异同步 `room_items`：新勾选从仓库调入 1 件并写 `assign` 流水，取消勾选将房间内该物品全部退回仓库并写 `return` 流水（接口 `/admin/cmspro/dormitory/api/rooms/item-options`，提交带 `sync_items=1` 与 `item_ids[]`，库存不足整单回滚） | `Views/Admin/rooms/form.blade.php` / `Views/Admin/rooms/index.blade.php` / `Controllers/Admin/RoomController.php` / `Services/RoomService.php` |
 | 38.2 | 人员表单布局 | 姓名与性别两列同行（`layui-col-md6`，弹窗宽 1020px 时生效），其余字段两列、备注整行；人员新增/编辑弹窗 `area` 1020px × 490px | `Views/Admin/residents/form.blade.php` / `Views/Admin/residents/index.blade.php` |
 | 38.3 | 入住列表列宽对齐 | 入住登记表「房间」列使用 `minWidth: 160`（不固定 `width`），由 Layui 按容器宽度分配剩余宽度，避免宽屏下表头被拉伸而数据列保持固定宽导致错位 | `Views/Admin/checkins/index.blade.php` |
 | 38.4 | 入住表单布局 | 办理入住/编辑弹窗 1020px × 490px；入住人员/入住房间两列，床位号/入住日期/预计退宿三列同行，租金/押金/押金状态三列同行，备注整行 | `Views/Admin/checkins/form.blade.php` / `Views/Admin/checkins/index.blade.php` |
@@ -177,11 +177,12 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），8 个 Feature 测试文件 44 个用例（1159 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
-| 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 45 个用例（1206 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、房间表单物品勾选与库存联动、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载、H5 移动端闭环 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
 | 46.1 | H5 移动端 | H5 页面公开访问与移动端结构渲染；开放 API `POST /residents` 现场新增人员、未登录 401、校验 422；「新增人员 → 入住 → 人员筛选变化 → 概览/房间详情 → 记录查询 → 退宿」闭环；费用创建/标记已缴/按状态与关键词查询、房间列表与详情 | `Tests/Feature/H5Test.php` |
+| 46.2 | 房间物品勾选同步 | 房间表单双 Tab 与弹层 1020px × 500px 渲染断言；`rooms/item-options` 返回物品规格/分类/状态；新增房间勾选物品扣减仓库库存并写入调拨流水、普通编辑不改动物品、取消勾选退回仓库与流水、全部取消清空；库存不足 / 不存在 / 停用物品 422 且房间新增整体回滚 | `Tests/Feature/FloorRoomResidentTest.php` / `Tests/Feature/PageSettingLogTest.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -200,3 +201,4 @@
 | 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（表 `app_cmspro_dormitory_buildings`，迁移 000014）：楼层列表页搜索行右侧「楼栋管理」弹出层完成楼栋增删改查；楼层表单所属楼栋由文本输入改为下拉选择；楼栋改名同步楼层、有楼层引用时禁止删除；变动日志增加 `building` 模块；新增 `BuildingTest` |
 | 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`）：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `Tests/Feature/H5Test.php` 4 个用例 |
+| 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，房间物品按分类分组卡片勾选并展示库存徽标；新增 `rooms/item-options` 接口与 `RoomService::syncRoomItems()`，保存时勾选差异与 `room_items`、仓库库存及出入库流水联动；`ItemService::options()` 增补 `spec` / `category_name` / `status`；`FloorRoomResidentTest` 新增库存联动用例 |

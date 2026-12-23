@@ -42,7 +42,7 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 | `BuildingService` | 楼栋分页（含使用楼层数）、启用选项、全部楼栋、增删改、`ensureExists()` 兜底建楼栋 |
 | `FloorService` | 楼层分页、选项、增删改（保存时兜底确保楼栋记录存在） |
 | `RoomTypeService` | 房型分页、选项（含 `default_rent` / `default_deposit`）、增删改 |
-| `RoomService` | 房间分页、详情（在住人员 + 房间物品）、选项、增删改、`refreshOccupancy()` |
+| `RoomService` | 房间分页、详情（在住人员 + 房间物品）、选项、增删改（支持 `item_ids` 同步房间物品）、`refreshOccupancy()`、`syncRoomItems()` |
 | `ResidentService` | 人员分页（含在住筛选）、选项、增删改 |
 | `CheckinService` | 入住分页、选项、详情、办理入住 / 退宿、删除、`livingByRoom()` |
 | `FeeService` | 费用分页、详情、增删改 |
@@ -74,13 +74,14 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 | `RoomService::detail` | `detail(int $id): Room` | 含关联在住记录与房间物品 |
 | `RoomService::options` | `options(bool $onlyAvailable = false): array` | 房间下拉 |
 | `RoomService::refreshOccupancy` | `refreshOccupancy(int $roomId): void` | 重算在住人数并按联动开关切换空闲/在住 |
+| `RoomService::syncRoomItems` | `syncRoomItems(int $roomId, array $itemIds): array` | 按勾选物品同步房间物品：新勾选从仓库调入 1 件（`assign`），取消勾选将房间内该物品全部退回仓库（`return`）；返回 `added` / `removed` |
 | `ResidentService::options` | `options(): array` | `id / label / name / gender / gender_name / phone` |
 | `ResidentService::isLiving` | `isLiving(int $residentId): bool` | 是否当前在住 |
 | `CheckinService::create` | `create(array $data): Checkin` | 办理入住（校验性别/容量/房态/重复入住并联动房态） |
 | `CheckinService::checkout` | `checkout(int $id, array $data = []): Checkin` | 办理退宿（`checkout_date` / `deposit_status` / `remark`） |
 | `CheckinService::options` | `options(bool $livingOnly = true): array` | 入住记录下拉 |
 | `CheckinService::livingByRoom` | `livingByRoom(int $roomId): array` | 房间在住人员（含联系方式） |
-| `ItemService::options` | `options(): array` | 物品下拉（含库存、单位） |
+| `ItemService::options` | `options(): array` | 物品下拉（含库存、单位、规格 `spec`、分类名 `category_name`、状态 `status`） |
 | `ItemService::stockIn` | `stockIn(int $id, int $qty, string $remark = ''): Item` | 仓库入库 |
 | `ItemService::assign` | `assign(int $id, int $roomId, int $qty, string $remark = ''): Item` | 仓库 → 房间 |
 | `ItemService::roomAction` | `roomAction(int $id, int $roomId, int $qty, string $type, string $remark = ''): Item` | `type`：`return` / `repair` / `scrap` / `lost` |
@@ -184,3 +185,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | 1.0.0 验收整改 | 2026-12-23 | 开发团队 | 迁移 000013 为 `room_items` / `item_movements` / `change_logs` 补齐 `status`（及后两者 `update_time`）并补充模型常量；开放 API 增加强制 JSON 中间件；新增验收回归测试与 README |
 | 1.0.0 楼栋管理 | 2026-12-23 | 开发团队 | 新增 `Building` 模型与 `BuildingService`（迁移 000014 建 `app_cmspro_dormitory_buildings`）；`FloorService::buildings()` 改由楼栋管理表提供启用楼栋；楼层保存兜底建楼栋；变动日志新增 `building` 模块 |
 | 1.0.0 H5 移动端 | 2026-12-23 | 开发团队 | 新增 H5 单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`），通过开放 API 完成登录、概览、办理入住、记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 用例 |
+| 1.0.0 房间物品勾选 | 2026-12-23 | 开发团队 | 新增 `RoomService::syncRoomItems()` 与后台接口 `GET /admin/cmspro/dormitory/api/rooms/item-options`；`RoomController::store/update` 支持 `sync_items` + `item_ids[]`；`ItemService::options()` 增补 `spec` / `category_name` / `status`；房间表单改为双 Tab 并支持物品勾选与库存流水联动 |

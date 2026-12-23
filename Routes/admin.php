@@ -95,6 +95,7 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::post('/rooms', [RoomController::class, 'store'])->name('rooms.store');
     Route::post('/rooms/batch-delete', [RoomController::class, 'batchDelete'])->name('rooms.batchDelete');
     Route::get('/rooms/options', [RoomController::class, 'options'])->name('rooms.options');
+Route::get('/rooms/item-options', [RoomController::class, 'itemOptions'])->name('rooms.itemOptions');
     Route::get('/rooms/{id}', [RoomController::class, 'show'])->whereNumber('id')->name('rooms.show');
     Route::put('/rooms/{id}', [RoomController::class, 'update'])->whereNumber('id')->name('rooms.update');
     Route::delete('/rooms/{id}', [RoomController::class, 'destroy'])->whereNumber('id')->name('rooms.destroy');

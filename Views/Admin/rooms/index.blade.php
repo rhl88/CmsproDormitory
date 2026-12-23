@@ -264,7 +264,7 @@ layui.use(['table', 'form', 'layer'], function () {
             },
             type: 2,
             title: id ? '编辑房间' : '新增房间',
-            area: ['1020px', '720px'],
+            area: ['1020px', '500px'],
             shade: [0.5, '#000'],
             shadeClose: false,
             closeBtn: 1,

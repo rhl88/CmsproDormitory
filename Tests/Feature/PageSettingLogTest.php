@@ -109,7 +109,18 @@ class PageSettingLogTest extends DormitoryTestCase
     public function test_room_form_layout_groups(): void
     {
         $html = (string) $this->get('/admin/cmspro/dormitory/rooms/form')->assertOk()->getContent();
-        $this->assertStringContainsString('<div class="form-section-title">房间信息</div>', $html);
+        // 顶部 Tab：房间信息 / 房间物品
+        $this->assertStringContainsString('data-tab="info">房间信息', $html);
+        $this->assertStringContainsString('data-tab="items">房间物品', $html);
+        $this->assertStringContainsString('id="tab-info"', $html);
+        $this->assertStringContainsString('id="tab-items"', $html);
+        // 房间物品勾选列表：接口、勾选框与提交同步字段
+        $this->assertStringContainsString('/admin/cmspro/dormitory/api/rooms/item-options', $html);
+        $this->assertStringContainsString('room-item-check', $html);
+        $this->assertStringContainsString('sync_items', $html);
+        $this->assertStringContainsString('item_ids', $html);
+        $this->assertStringContainsString('id="roomItemSelectedCount"', $html);
+
         // 三列同行栅格：楼层/房型/房间号、名称/可住人数/性别限制、房态/排序、面积/租金/押金
         $this->assertSame(11, substr_count($html, 'layui-col-md4 layui-col-sm12'));
 
@@ -128,9 +139,10 @@ class PageSettingLogTest extends DormitoryTestCase
             $last = $pos;
         }
 
-        // 房间表单弹窗已加宽以容纳三列同行
+        // 房间表单弹窗宽 1020px、高 500px
         $indexHtml = (string) $this->get('/admin/cmspro/dormitory/rooms')->assertOk()->getContent();
-        $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
+        $this->assertStringContainsString("area: ['1020px', '500px']", $indexHtml);
+        $this->assertStringNotContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
     public function test_item_more_dropdown_and_room_select_search(): void
