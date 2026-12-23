@@ -22,6 +22,8 @@ class PageSettingLogTest extends DormitoryTestCase
         $pages = [
             '/admin/cmspro/dormitory/floors',
             '/admin/cmspro/dormitory/floors/form',
+            '/admin/cmspro/dormitory/buildings',
+            '/admin/cmspro/dormitory/buildings/form',
             '/admin/cmspro/dormitory/room-types',
             '/admin/cmspro/dormitory/room-types/form',
             '/admin/cmspro/dormitory/rooms',
@@ -109,7 +111,7 @@ class PageSettingLogTest extends DormitoryTestCase
         // 触发一条楼层新增日志
         $this->postJson('/admin/cmspro/dormitory/api/floors', [
             'name' => '测试楼层',
-            'building' => 'A栋',
+            'building' => '主楼',
             'floor_no' => 1,
         ])->assertOk()->assertJsonPath('code', 0);
 

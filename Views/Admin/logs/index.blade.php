@@ -26,6 +26,7 @@
                         <div class="layui-input-inline" style="width:100%;">
                             <select name="module">
                                 <option value="">全部模块</option>
+                                <option value="building">楼栋</option>
                                 <option value="floor">楼层</option>
                                 <option value="roomtype">房型</option>
                                 <option value="room">房间</option>
@@ -85,7 +86,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
     });
 
     var MODULE_MAP = {
-        'floor': '楼层', 'roomtype': '房型', 'room': '房间', 'resident': '人员',
+        'building': '楼栋', 'floor': '楼层', 'roomtype': '房型', 'room': '房间', 'resident': '人员',
         'checkin': '入住', 'fee': '费用', 'itemcategory': '物品分类', 'item': '物品'
     };
     var ACTION_MAP = {

@@ -44,6 +44,7 @@ class ChangeLog extends BaseModel
     public function moduleName(): string
     {
         return match ($this->module) {
+            'building' => '楼栋',
             'floor' => '楼层',
             'roomtype' => '房型',
             'room' => '房间',
@@ -86,6 +87,7 @@ class ChangeLog extends BaseModel
     public static function moduleOptions(): array
     {
         return [
+            'building' => '楼栋',
             'floor' => '楼层',
             'roomtype' => '房型',
             'room' => '房间',

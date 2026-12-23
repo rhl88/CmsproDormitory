@@ -9,7 +9,7 @@
 
 面向员工宿舍、学生宿舍等场景的轻量房源与入住管理应用，覆盖「楼层 → 房型 → 房间 → 人员 → 入住 → 费用 → 物品 → 流水」全链路：
 
-- **宿舍结构**：楼层（楼栋 + 楼层序号）、房型（单人间 / 双人间 / 四人间等自定义名称与可住人数）、房间（房号、容量、性别限制、租金押金、房态）
+- **宿舍结构**：楼栋管理（楼层列表页「楼栋管理」弹出层增删改查楼栋，楼层表单所属楼栋下拉选择）、楼层（楼栋 + 楼层序号）、房型（单人间 / 双人间 / 四人间等自定义名称与可住人数）、房间（房号、容量、性别限制、租金押金、房态）
 - **人员与入住**：入住人资料（姓名、性别、电话、证件号、单位、紧急联系人）、办理入住 / 退宿、押金状态、房态与在住人数自动联动
 - **费用记录**：押金 / 租金 / 水电 / 其他费用登记、收款状态与日期
 - **物品台账**：物品分类与档案、仓库库存、入库、调拨到房间、房间处理（退回 / 报修 / 报废 / 丢失）、盘点、出入库流水
@@ -26,16 +26,16 @@ CmsproDormitory/
 │   ├── admin.php                     # 后台页面与数据接口路由
 │   └── api.php                       # 开放 API 路由（强制 JSON）
 ├── Controllers/
-│   ├── Admin/                        # 后台控制器 + AdminBaseController
+│   ├── Admin/                        # 后台控制器（含 BuildingController）+ AdminBaseController
 │   └── Api/                          # 开放 API 控制器 + BaseApiController
 ├── Middleware/
 │   ├── DormitoryApiAuth.php          # 开放 API Bearer Token 鉴权
 │   └── ForceJsonResponse.php         # 开放 API 强制 JSON 响应别名 dormitory.json
-├── Models/                           # 12 个模型（app_cmspro_dormitory_ 前缀）
-├── Services/                         # 10 个业务服务（事务、行锁、日志）
-├── Migrations/                       # 13 个迁移文件（12 张业务表 + 基础字段补齐）
-├── Tests/                            # DormitoryTestCase + 6 个 Feature 测试文件
-├── Views/Admin/                      # 19 个后台 Blade 视图
+├── Models/                           # 13 个模型（app_cmspro_dormitory_ 前缀）
+├── Services/                         # 11 个业务服务（事务、行锁、日志）
+├── Migrations/                       # 14 个迁移文件（13 张业务表 + 基础字段补齐）
+├── Tests/                            # DormitoryTestCase + 7 个 Feature 测试文件
+├── Views/Admin/                      # 21 个后台 Blade 视图
 ├── Install.php                       # 安装 / 升级 / 卸载逻辑
 ├── ServiceProvider.php               # 路由、视图、中间件别名、配置注册
 ├── helpers.php                       # 应用辅助函数

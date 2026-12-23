@@ -2,9 +2,12 @@
 
 namespace App\Apps\CmsproDormitory\Controllers\Admin;
 
+use App\Apps\CmsproDormitory\Models\Building;
+use App\Apps\CmsproDormitory\Services\BuildingService;
 use App\Apps\CmsproDormitory\Services\FloorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -13,7 +16,8 @@ use Illuminate\View\View;
 class FloorController extends AdminBaseController
 {
     public function __construct(
-        private readonly FloorService $floorService
+        private readonly FloorService $floorService,
+        private readonly BuildingService $buildingService
     ) {
     }
 
@@ -24,8 +28,19 @@ class FloorController extends AdminBaseController
 
     public function form(Request $request): View
     {
+        $buildings = $this->buildingService->all();
+        $defaultBuilding = '';
+        foreach ($buildings as $building) {
+            if ((int) $building['status'] === Building::STATUS_ENABLED) {
+                $defaultBuilding = (string) $building['name'];
+                break;
+            }
+        }
+
         return view('cmspro.dormitory::Admin.floors.form', [
             'id' => (int) $request->input('id', 0),
+            'buildings' => $buildings,
+            'defaultBuilding' => $defaultBuilding,
         ]);
     }
 
@@ -67,7 +82,7 @@ class FloorController extends AdminBaseController
         }
 
         $validated = $request->validate([
-            'building' => ['nullable', 'string', 'max:100'],
+            'building' => ['nullable', 'string', 'max:100', Rule::exists('app_cmspro_dormitory_buildings', 'name')],
             'name' => ['required', 'string', 'max:50'],
             'floor_no' => ['nullable', 'integer', 'min:-10', 'max:200'],
             'remark' => ['nullable', 'string', 'max:255'],
@@ -95,7 +110,7 @@ class FloorController extends AdminBaseController
         }
 
         $validated = $request->validate([
-            'building' => ['nullable', 'string', 'max:100'],
+            'building' => ['nullable', 'string', 'max:100', Rule::exists('app_cmspro_dormitory_buildings', 'name')],
             'name' => ['required', 'string', 'max:50'],
             'floor_no' => ['nullable', 'integer', 'min:-10', 'max:200'],
             'remark' => ['nullable', 'string', 'max:255'],

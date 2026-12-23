@@ -39,7 +39,8 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 
 | Service | 职责 |
 |---------|------|
-| `FloorService` | 楼层分页、选项、增删改 |
+| `BuildingService` | 楼栋分页（含使用楼层数）、启用选项、全部楼栋、增删改、`ensureExists()` 兜底建楼栋 |
+| `FloorService` | 楼层分页、选项、增删改（保存时兜底确保楼栋记录存在） |
 | `RoomTypeService` | 房型分页、选项（含 `default_rent` / `default_deposit`）、增删改 |
 | `RoomService` | 房间分页、详情（在住人员 + 房间物品）、选项、增删改、`refreshOccupancy()` |
 | `ResidentService` | 人员分页（含在住筛选）、选项、增删改 |
@@ -65,7 +66,10 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 | 类 · 方法 | 签名 | 说明 |
 |-----------|------|------|
 | `FloorService::options` | `options(): array` | `id / label / building / name` |
-| `FloorService::buildings` | `buildings(): array` | 已使用楼栋列表 |
+| `FloorService::buildings` | `buildings(): array` | 启用楼栋名称列表（来自楼栋管理表） |
+| `BuildingService::all` | `all(): array` | 全部楼栋（含停用，供楼层表单下拉回显） |
+| `BuildingService::options` | `options(): array` | 启用楼栋下拉（`id / label / name / status`） |
+| `BuildingService::ensureExists` | `ensureExists(string $name): void` | 按名称确保楼栋存在，不存在则补建 |
 | `RoomTypeService::options` | `options(): array` | `id / label / capacity / default_rent / default_deposit` |
 | `RoomService::detail` | `detail(int $id): Room` | 含关联在住记录与房间物品 |
 | `RoomService::options` | `options(bool $onlyAvailable = false): array` | 房间下拉 |
@@ -144,6 +148,7 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 
 | 模型 | 表 | 关键关联 / 常量 |
 |------|----|----------------|
+| `Building` | `app_cmspro_dormitory_buildings` | `floors()`（按 `name` = `floors.building` 关联）；`STATUS_ENABLED=1`、`STATUS_DISABLED=0` |
 | `Floor` | `app_cmspro_dormitory_floors` | `rooms()` hasMany Room |
 | `RoomType` | `app_cmspro_dormitory_room_types` | `rooms()` |
 | `Room` | `app_cmspro_dormitory_rooms` | `floor()`、`roomType()`（序列化为 `floor` / `room_type`）、`checkins()`、`roomItems()`；常量见特性清单 4.3 |
@@ -176,3 +181,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 |------|------|--------|------|
 | 1.0.0 | 2026-12-23 | 开发团队 | 初始版本 |
 | 1.0.0 验收整改 | 2026-12-23 | 开发团队 | 迁移 000013 为 `room_items` / `item_movements` / `change_logs` 补齐 `status`（及后两者 `update_time`）并补充模型常量；开放 API 增加强制 JSON 中间件；新增验收回归测试与 README |
+| 1.0.0 楼栋管理 | 2026-12-23 | 开发团队 | 新增 `Building` 模型与 `BuildingService`（迁移 000014 建 `app_cmspro_dormitory_buildings`）；`FloorService::buildings()` 改由楼栋管理表提供启用楼栋；楼层保存兜底建楼栋；变动日志新增 `building` 模块 |

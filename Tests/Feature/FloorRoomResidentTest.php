@@ -21,6 +21,10 @@ class FloorRoomResidentTest extends DormitoryTestCase
 
     public function test_floor_crud_flow(): void
     {
+        // 楼栋需先在楼栋管理中建档，楼层表单只能选择已有楼栋
+        $this->postJson('/admin/cmspro/dormitory/api/buildings', ['name' => 'A栋'])->assertOk()->assertJsonPath('code', 0);
+        $this->postJson('/admin/cmspro/dormitory/api/buildings', ['name' => 'B栋'])->assertOk()->assertJsonPath('code', 0);
+
         // 新增
         $res = $this->postJson('/admin/cmspro/dormitory/api/floors', [
             'name' => '一楼',

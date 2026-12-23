@@ -84,9 +84,10 @@ flowchart LR
 
 ### 4.1 配置宿舍结构
 
-1. **楼层管理** `/admin/cmspro/dormitory/floors`：填写楼栋（默认「主楼」）、楼层名称（如「1F」）、楼层序号、排序、状态
-2. **房型管理** `/admin/cmspro/dormitory/room-types`：名称（如「双人间」）、可住人数（如 2）、默认租金、默认押金
-3. **房间管理** `/admin/cmspro/dormitory/rooms`：选择楼层与房型，填写房间号（同楼层唯一）；选择房型后自动带出默认可住人数/租金/押金；可选性别限制与房态（空闲 / 在住 / 维修 / 停用）
+1. **楼栋管理**：在楼层管理列表页搜索行最右侧点击「楼栋管理」弹出层，对楼栋进行新增 / 编辑 / 删除 / 查询（名称唯一、排序、状态、备注）；楼栋改名会同步更新使用该楼栋的楼层；楼栋下仍有楼层时不允许删除
+2. **楼层管理** `/admin/cmspro/dormitory/floors`：所属楼栋从楼栋管理已有楼栋中下拉选择（默认第一个启用楼栋，停用楼栋标注「已停用」）、楼层名称（如「1F」）、楼层序号、排序、状态
+3. **房型管理** `/admin/cmspro/dormitory/room-types`：名称（如「双人间」）、可住人数（如 2）、默认租金、默认押金
+4. **房间管理** `/admin/cmspro/dormitory/rooms`：选择楼层与房型，填写房间号（同楼层唯一）；选择房型后自动带出默认可住人数/租金/押金；可选性别限制与房态（空闲 / 在住 / 维修 / 停用）
 
 ### 4.2 人员与入住
 
@@ -122,6 +123,7 @@ flowchart LR
 | 模块 | 列表页 | 表单页 |
 |------|--------|--------|
 | 楼层管理 | `/admin/cmspro/dormitory/floors` | `/admin/cmspro/dormitory/floors/form` |
+| 楼栋管理（楼层页弹出层） | `/admin/cmspro/dormitory/buildings` | `/admin/cmspro/dormitory/buildings/form` |
 | 房型管理 | `/admin/cmspro/dormitory/room-types` | `/admin/cmspro/dormitory/room-types/form` |
 | 房间管理 | `/admin/cmspro/dormitory/rooms` | `/admin/cmspro/dormitory/rooms/form` |
 | 人员资料 | `/admin/cmspro/dormitory/residents` | `/admin/cmspro/dormitory/residents/form` |
@@ -195,7 +197,7 @@ Content-Type: application/json
 |--------|-----------|
 | 配置组 `config_groups`（`app_id=cmspro.dormitory`） | 已删除 |
 | 配置项 `config_items`（`app_cmspro_dormitory_*`） | 已删除 |
-| 数据表 `app_cmspro_dormitory_*` | 12 张表全部删除 |
+| 数据表 `app_cmspro_dormitory_*` | 13 张表全部删除 |
 | `migrations` 表 | 应用迁移记录已删除 |
 | 应用缓存 | `cmspro_dormitory:config:*` 已清理 |
 
@@ -214,17 +216,17 @@ app/Apps/CmsproDormitory/
 ├── Middleware/
 │   ├── DormitoryApiAuth.php      # 开放 API Bearer Token 鉴权
 │   └── ForceJsonResponse.php     # 开放 API 强制 JSON 响应
-├── Models/                       # 12 个模型
-├── Services/                     # 10 个业务服务
+├── Models/                       # 13 个模型
+├── Services/                     # 11 个业务服务
 ├── Controllers/
-│   ├── Admin/                    # 11 个后台控制器 + AdminBaseController
+│   ├── Admin/                    # 12 个后台控制器 + AdminBaseController
 │   └── Api/                      # 开放 API 控制器 + BaseApiController
 ├── Routes/
 │   ├── admin.php                 # 后台页面 + 数据接口
 │   └── api.php                   # 开放 API
-├── Views/Admin/                  # 19 个 Blade 视图
-├── Migrations/                   # 13 个迁移文件（12 张表 + 基础字段补齐）
-├── Tests/                        # DormitoryTestCase + 6 个 Feature 测试
+├── Views/Admin/                  # 21 个 Blade 视图（新增 buildings/index、buildings/form）
+├── Migrations/                   # 14 个迁移文件（13 张表 + 基础字段补齐）
+├── Tests/                        # DormitoryTestCase + 7 个 Feature 测试
 ├── README.md                     # 应用说明
 └── doc/                          # 特性清单 / 使用指南 / 扩展指南
 ```
@@ -256,3 +258,4 @@ A：账号或密码错误、或管理员账号被停用；令牌失效请重新�
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本 |
 | 1.0.0 验收整改 | 2026-12-23 | 开放 API 强制 JSON；迁移 000013 补齐基础字段；后台视图与交互按验收报告全量修复；新增验收回归测试与 README |
+| 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（迁移 000014，`app_cmspro_dormitory_buildings`）：楼层列表页「楼栋管理」弹出层增删改查楼栋，楼层表单所属楼栋改为下拉选择；楼栋改名同步楼层、有楼层引用禁止删除 |

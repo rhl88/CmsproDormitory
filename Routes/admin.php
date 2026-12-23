@@ -13,6 +13,7 @@
  * - 路由参数带类型约束 whereNumber，避免与静态路径冲突
  */
 
+use App\Apps\CmsproDormitory\Controllers\Admin\BuildingController;
 use App\Apps\CmsproDormitory\Controllers\Admin\CheckinController;
 use App\Apps\CmsproDormitory\Controllers\Admin\FeeController;
 use App\Apps\CmsproDormitory\Controllers\Admin\FloorController;
@@ -29,6 +30,10 @@ use Illuminate\Support\Facades\Route;
 // ══ 一、页面路由（返回视图，由后台菜单 iframe 加载）══════════════
 Route::get('/floors', [FloorController::class, 'index'])->name('floors.index');
 Route::get('/floors/form', [FloorController::class, 'form'])->name('floors.form');
+
+// 楼栋管理（楼层页「楼栋管理」按钮弹出层页面，不占后台菜单）
+Route::get('/buildings', [BuildingController::class, 'index'])->name('buildings.index');
+Route::get('/buildings/form', [BuildingController::class, 'form'])->name('buildings.form');
 
 Route::get('/room-types', [RoomTypeController::class, 'index'])->name('room-types.index');
 Route::get('/room-types/form', [RoomTypeController::class, 'form'])->name('room-types.form');
@@ -67,6 +72,14 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::get('/floors/{id}', [FloorController::class, 'show'])->whereNumber('id')->name('floors.show');
     Route::put('/floors/{id}', [FloorController::class, 'update'])->whereNumber('id')->name('floors.update');
     Route::delete('/floors/{id}', [FloorController::class, 'destroy'])->whereNumber('id')->name('floors.destroy');
+
+    // ── 楼栋管理（楼层页弹出层使用）──
+    Route::get('/buildings', [BuildingController::class, 'list'])->name('buildings.list');
+    Route::post('/buildings', [BuildingController::class, 'store'])->name('buildings.store');
+    Route::get('/buildings/options', [BuildingController::class, 'options'])->name('buildings.options');
+    Route::get('/buildings/{id}', [BuildingController::class, 'show'])->whereNumber('id')->name('buildings.show');
+    Route::put('/buildings/{id}', [BuildingController::class, 'update'])->whereNumber('id')->name('buildings.update');
+    Route::delete('/buildings/{id}', [BuildingController::class, 'destroy'])->whereNumber('id')->name('buildings.destroy');
 
     // ── 房型管理（单间/双人间/四人间等，可自定义）──
     Route::get('/room-types', [RoomTypeController::class, 'list'])->name('room-types.list');

@@ -2,6 +2,7 @@
 
 namespace App\Apps\CmsproDormitory\Services;
 
+use App\Apps\CmsproDormitory\Models\Building;
 use App\Apps\CmsproDormitory\Models\Floor;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -74,20 +75,33 @@ class FloorService
     }
 
     /**
-     * 楼栋列表（下拉选项）
+     * 启用楼栋名称列表（来自楼栋管理表）
      *
      * @return array<int, string>
      */
     public function buildings(): array
     {
-        return Floor::query()
-            ->select('building')
-            ->distinct()
-            ->orderBy('building', 'asc')
-            ->pluck('building')
+        return Building::where('status', Building::STATUS_ENABLED)
+            ->orderBy('sort', 'asc')
+            ->orderBy('id', 'asc')
+            ->pluck('name')
             ->filter()
             ->values()
             ->all();
+    }
+
+    /**
+     * 确保楼栋记录存在（开放 API 等直接传楼栋名称时兜底建档）
+     */
+    protected function ensureBuilding(string $name): void
+    {
+        if (! Building::where('name', $name)->exists()) {
+            Building::create([
+                'name' => $name,
+                'sort' => 0,
+                'status' => Building::STATUS_ENABLED,
+            ]);
+        }
     }
 
     /**
@@ -107,8 +121,11 @@ class FloorService
      */
     public function create(array $data): Floor
     {
+        $building = trim((string) ($data['building'] ?? '主楼')) ?: '主楼';
+        $this->ensureBuilding($building);
+
         $floor = Floor::create([
-            'building' => trim((string) ($data['building'] ?? '主楼')) ?: '主楼',
+            'building' => $building,
             'name' => trim((string) $data['name']),
             'floor_no' => (int) ($data['floor_no'] ?? 1),
             'remark' => $data['remark'] ?? null,
@@ -132,8 +149,11 @@ class FloorService
     {
         $floor = Floor::findOrFail($id);
 
+        $building = trim((string) ($data['building'] ?? $floor->building)) ?: '主楼';
+        $this->ensureBuilding($building);
+
         $floor->update([
-            'building' => trim((string) ($data['building'] ?? $floor->building)) ?: '主楼',
+            'building' => $building,
             'name' => trim((string) ($data['name'] ?? $floor->name)),
             'floor_no' => (int) ($data['floor_no'] ?? $floor->floor_no),
             'remark' => $data['remark'] ?? $floor->remark,

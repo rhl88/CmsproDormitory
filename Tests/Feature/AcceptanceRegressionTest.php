@@ -34,6 +34,9 @@ class AcceptanceRegressionTest extends DormitoryTestCase
     {
         $this->actingAdmin();
 
+        // 楼栋先建档（楼层表单/接口只能选择楼栋管理中已有楼栋）
+        $this->postJson(self::ADMIN_API . '/buildings', ['name' => 'A栋'])->assertOk()->assertJsonPath('code', 0);
+
         $floorId = (int) $this->postJson(self::ADMIN_API . '/floors', [
             'building' => 'A栋', 'name' => '一楼', 'floor_no' => 1, 'sort' => 0, 'status' => 1,
         ])->assertOk()->assertJsonPath('code', 0)->json('data.id');

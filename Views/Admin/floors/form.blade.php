@@ -26,7 +26,7 @@
     @include('admin.partials.permission-script')
 </head>
 <body>
-@php $id = $id ?? 0; @endphp
+@php $id = $id ?? 0; $buildings = $buildings ?? []; $defaultBuilding = $defaultBuilding ?? ''; @endphp
 <form class="layui-form" lay-filter="floorForm" id="floorForm">
     <div class="layui-row">
         <div class="layui-col-md6 layui-col-sm12">
@@ -39,9 +39,14 @@
         </div>
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
-                <label class="layui-form-label">所属楼栋<i class="layui-icon layui-icon-tips field-tips" data-tips="楼栋名称或编号，如「A栋」「1号楼」；同一楼栋下的楼层会归为一组展示"></i></label>
+                <label class="layui-form-label"><span class="required-mark">*</span>所属楼栋<i class="layui-icon layui-icon-tips field-tips" data-tips="从楼栋管理中选择所属楼栋；如需新增或维护楼栋，请到楼层列表页点击「楼栋管理」"></i></label>
                 <div class="layui-input-block">
-                    <input type="text" name="building" class="layui-input" placeholder="请输入楼栋，如 A栋" autocomplete="off" maxlength="50" style="width:100%;max-width:400px;">
+                    <select name="building" lay-search lay-verify="required">
+                        <option value="">请选择楼栋</option>
+                        @foreach ($buildings as $b)
+                            <option value="{{ $b['name'] }}" @if ((string) $defaultBuilding === (string) $b['name']) selected @endif>{{ $b['name'] }}@if ((int) $b['status'] !== 1)（已停用）@endif</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
         </div>
@@ -126,6 +131,11 @@ layui.use(['form', 'layer'], function () {
             success: function (res) {
                 if (res.code === 0 && res.data) {
                     var d = res.data;
+                    // 当前楼栋不在下拉选项（如历史数据）时补入选项，保证回显并允许原样保存
+                    var $buildingSelect = $('select[name="building"]');
+                    if (d.building && $buildingSelect.find('option').filter(function () { return this.value === String(d.building); }).length === 0) {
+                        $buildingSelect.append($('<option>').val(d.building).text(d.building));
+                    }
                     form.val('floorForm', {
                         name: d.name,
                         building: d.building,

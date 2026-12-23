@@ -36,6 +36,11 @@
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
+                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12" style="text-align:right;">
+                        <button type="button" class="layui-btn layui-btn-md layui-btn-primary" id="btnBuildingManage" data-permission="cmspro.dormitory.floor.view">
+                            <i class="layui-icon layui-icon-component"></i> 楼栋管理
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -171,6 +176,23 @@ layui.use(['table', 'form', 'layer'], function () {
         setTimeout(function () {
             table.reload('floorTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
+    });
+
+    // 楼栋管理：弹出层内完成楼栋增删改查，关闭后刷新楼层列表（楼层下拉选项在打开表单时重新加载）
+    $('#btnBuildingManage').on('click', function () {
+        if (!hasPermission('cmspro.dormitory.floor.view')) { layer.msg('无查看权限', { icon: 2 }); return; }
+        layer.open({
+            type: 2,
+            title: '楼栋管理',
+            area: ['80%', '80%'],
+            shade: [0.5, '#000'],
+            shadeClose: false,
+            closeBtn: 1,
+            content: '/admin/cmspro/dormitory/buildings',
+            end: function () {
+                table.reload('floorTable');
+            }
+        });
     });
 
     function openForm(id) {

@@ -13,7 +13,7 @@
 |---|------|------|---------|
 | 1 | 目录隔离 | 应用代码统一存放于 `app/Apps/CmsproDormitory/` | 应用根目录 |
 | 2 | 命名空间隔离 | 全部类位于 `App\Apps\CmsproDormitory\` 命名空间 | 各 PHP 文件头部 |
-| 3 | 数据库隔离 | 12 张表统一以 `app_cmspro_dormitory_` 为前缀 | `Migrations/*.php` |
+| 3 | 数据库隔离 | 13 张表统一以 `app_cmspro_dormitory_` 为前缀 | `Migrations/*.php` |
 | 4 | 视图隔离 | 视图命名空间 `cmspro.dormitory::` | `ServiceProvider::loadViews()` |
 | 5 | 配置隔离 | 配置项 code 以 `app_cmspro_dormitory_` 为前缀，config 键为 `apps.cmspro.dormitory.*` | `manifest.json` / `Config/dormitory.php` / `Install.php` |
 | 6 | manifest.json | 应用元数据唯一声明源（菜单 / 配置组 / 权限 / 提供者 / 安装类） | `manifest.json` |
@@ -46,14 +46,15 @@
 | 18 | 表和字段备注 | 每字段 `->comment()`，每表 `DB::statement(... COMMENT ...)` | `Migrations/*.php` |
 | 19 | 时间字段规范 | 使用 `create_time` / `update_time`（非 Laravel 默认） | `Models/*.php` 的 `CREATED_AT` / `UPDATED_AT` 常量 |
 | 20 | 日期格式规范 | 模型 `$casts` 为 `datetime:Y-m-d H:i:s`；纯日期字段为 `date:Y-m-d`，禁止 ISO 8601 输出 | `Models/*.php` |
-| 21 | BaseModel 继承 | 12 个模型均继承 `App\Models\BaseModel` | `Models/` |
-| 22 | Service 层 | 10 个 Service 封装业务校验、事务、日志记录，控制器只做参数校验与响应 | `Services/` |
+| 21 | BaseModel 继承 | 13 个模型均继承 `App\Models\BaseModel` | `Models/` |
+| 22 | Service 层 | 11 个 Service 封装业务校验、事务、日志记录，控制器只做参数校验与响应 | `Services/` |
 | 23 | 事务与行锁 | 物品出入库、入住退宿等写操作用 `DB::transaction` + `lockForUpdate()` | `Services/ItemService.php` / `Services/CheckinService.php` |
 
-### 4.1 数据表清单（12 张）
+### 4.1 数据表清单（13 张）
 
 | 表名 | 说明 | 迁移文件 |
 |------|------|---------|
+| `app_cmspro_dormitory_buildings` | 宿舍楼栋（名称唯一、排序、状态、备注；楼层表单「所属楼栋」下拉数据源，迁移时按已有楼层楼栋或默认「主楼」初始化） | `..._000014_...` |
 | `app_cmspro_dormitory_floors` | 宿舍楼层（楼栋 / 楼层名称 / 楼层序号） | `2026_12_23_000001_create_app_cmspro_dormitory_floors_table.php` |
 | `app_cmspro_dormitory_room_types` | 房间类型（自定义名称、可住人数、默认租金/押金） | `..._000002_...` |
 | `app_cmspro_dormitory_rooms` | 房间（楼层、房型、房间号、可住人数、性别限制、租金押金、房态、当前在住数） | `..._000003_...` |
@@ -73,7 +74,8 @@
 
 | 模块 | Service | 核心能力 |
 |------|---------|---------|
-| 楼层 | `FloorService` | 分页/筛选、下拉选项、增删改；楼层下存在房间时拒绝删除 |
+| 楼栋 | `BuildingService` | 分页/筛选（含使用楼层数 `floors_count`）、启用选项、增删改；名称唯一校验；改名同步更新楼层 `building`；存在楼层引用时拒绝删除；`ensureExists()` 兜底建档 |
+| 楼层 | `FloorService` | 分页/筛选、下拉选项、增删改；楼层下存在房间时拒绝删除；保存楼层时兜底确保楼栋记录存在 |
 | 房型 | `RoomTypeService` | 自定义房型（容量、默认租金押金）、下拉选项（含默认值）、增删改 |
 | 房间 | `RoomService` | 分页/筛选、详情（在住人员+房间物品）、`refreshOccupancy()` 联动房态、同楼层房间号唯一、删除保护 |
 | 人员资料 | `ResidentService` | 分页/筛选（含在住/未入住）、下拉选项、增删改；有入住记录拒绝删除 |
@@ -88,12 +90,13 @@
 
 | 模型 | 常量 |
 |------|------|
+| `Building` | `STATUS_ENABLED=1`（启用）、`STATUS_DISABLED=0`（停用）；`floors()` by `name` → `floors.building` |
 | `Room` | `STATUS_FREE=0`（空闲）、`STATUS_OCCUPIED=1`（在住）、`STATUS_REPAIR=2`（维修）、`STATUS_DISABLED=3`（停用）；`GENDER_ANY=0`、`GENDER_MALE=1`、`GENDER_FEMALE=2` |
 | `Checkin` | `STATUS_LIVING=1`、`STATUS_CHECKED_OUT=2`；`DEPOSIT_UNPAID=0`、`DEPOSIT_PAID=1`、`DEPOSIT_REFUNDED=2` |
 | `FeeRecord` | `TYPE_DEPOSIT=1`、`TYPE_RENT=2`、`TYPE_UTILITY=3`、`TYPE_OTHER=4`；`STATUS_UNPAID=0`、`STATUS_PAID=1`、`STATUS_REFUNDED=2` |
 | `Item` | `STATUS_ENABLED=1`、`STATUS_DISABLED=0` |
 | `ItemMovement` | `TYPE_IN='in'`、`TYPE_ASSIGN='assign'`、`TYPE_RETURN='return'`、`TYPE_REPAIR='repair'`、`TYPE_SCRAP='scrap'`、`TYPE_LOST='lost'`、`TYPE_ADJUST='adjust'` |
-| `ChangeLog` | `moduleOptions()`：floor/roomtype/room/resident/checkin/fee/itemcategory/item；`actionName()`：create/update/delete/checkin/checkout/stock_in/assign/return/repair/scrap/lost/adjust |
+| `ChangeLog` | `moduleOptions()`：building/floor/roomtype/room/resident/checkin/fee/itemcategory/item；`actionName()`：create/update/delete/checkin/checkout/stock_in/assign/return/repair/scrap/lost/adjust |
 | `ApiToken` | `STATUS_ACTIVE=1`、`STATUS_DISABLED=0`；`generateToken()`、`findValidToken()` |
 
 ## 五、钩子系统
@@ -158,14 +161,16 @@
 |---|------|------|---------|
 | 41 | 菜单声明 | 一级菜单「宿舍管理」（`code: admin_cmspro_dormitory`，无 path）+ 11 个子菜单 | `manifest.json` menus |
 | 42 | 菜单项 | 楼层管理 / 房型管理 / 房间管理 / 人员资料 / 入住登记 / 费用记录 / 物品分类 / 物品台账 / 出入库记录 / 变动日志 / 应用设置 | `manifest.json` menus |
+| 42.1 | 楼栋管理入口 | 不占后台菜单：楼层列表页搜索行最右侧「楼栋管理」按钮弹出层打开 `/admin/cmspro/dormitory/buildings`（含列表与新增/编辑表单页），权限复用 `floor.view/create/update/delete` | `Views/Admin/floors/index.blade.php` / `Views/Admin/buildings/` / `Controllers/Admin/BuildingController.php` |
 
 ## 十二、测试
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），6 个 Feature 测试文件 29 个用例（889 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 33 个用例（999 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
+| 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -174,4 +179,5 @@
 | 版本 | 日期 | 说明 |
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本：楼层、房型、房间、人员资料、入住/退宿、押金租金、物品仓库与房间配置、出入库/调拨台账、变动日志、应用设置、开放 API |
+| 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（表 `app_cmspro_dormitory_buildings`，迁移 000014）：楼层列表页搜索行右侧「楼栋管理」弹出层完成楼栋增删改查；楼层表单所属楼栋由文本输入改为下拉选择；楼栋改名同步楼层、有楼层引用时禁止删除；变动日志增加 `building` 模块；新增 `BuildingTest` |
 | 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |
