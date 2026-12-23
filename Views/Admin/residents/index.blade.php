@@ -199,7 +199,7 @@ layui.use(['table', 'form', 'layer'], function () {
             },
             type: 2,
             title: id ? '编辑人员资料' : '新增人员资料',
-            area: ['620px', '720px'],
+            area: ['1020px', '490px'],
             shade: [0.5, '#000'],
             shadeClose: false,
             closeBtn: 1,

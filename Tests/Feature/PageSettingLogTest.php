@@ -133,6 +133,29 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
+    public function test_resident_form_layout_and_modal_size(): void
+    {
+        $form = (string) $this->get('/admin/cmspro/dormitory/residents/form')->assertOk()->getContent();
+
+        // 姓名与性别位于第一行两列（md6 在弹窗宽 1020px、md 断点 ≥992px 时生效）
+        $firstCol = strpos($form, 'layui-col-md6');
+        $secondCol = strpos($form, 'layui-col-md6', $firstCol + 1);
+        $thirdCol = strpos($form, 'layui-col-md', $secondCol + 1);
+        $this->assertNotFalse($firstCol);
+        $this->assertNotFalse($secondCol);
+        $this->assertNotFalse($thirdCol);
+
+        $firstBlock = substr($form, $firstCol, $secondCol - $firstCol);
+        $secondBlock = substr($form, $secondCol, $thirdCol - $secondCol);
+        $this->assertStringContainsString('name="name"', $firstBlock);
+        $this->assertStringNotContainsString('name="gender"', $firstBlock);
+        $this->assertStringContainsString('name="gender"', $secondBlock);
+        $this->assertStringNotContainsString('name="phone"', $secondBlock);
+
+        $indexHtml = (string) $this->get('/admin/cmspro/dormitory/residents')->assertOk()->getContent();
+        $this->assertStringContainsString("area: ['1020px', '490px']", $indexHtml);
+    }
+
     public function test_logs_list_and_date_range_filter(): void
     {
         // 触发一条楼层新增日志
