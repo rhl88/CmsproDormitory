@@ -106,6 +106,33 @@ class PageSettingLogTest extends DormitoryTestCase
         ])->assertStatus(422);
     }
 
+    public function test_room_form_layout_groups(): void
+    {
+        $html = (string) $this->get('/admin/cmspro/dormitory/rooms/form')->assertOk()->getContent();
+        $this->assertStringContainsString('<div class="form-section-title">房间信息</div>', $html);
+        // 三列同行栅格：楼层/房型/房间号、名称/可住人数/性别限制、房态/排序、面积/租金/押金
+        $this->assertSame(11, substr_count($html, 'layui-col-md4 layui-col-sm12'));
+
+        $order = [
+            'name="floor_id"', 'name="room_type_id"', 'name="room_no"',
+            'name="name"', 'name="capacity"', 'name="gender"',
+            'name="status"', 'name="sort"',
+            'name="area"', 'name="rent"', 'name="deposit"',
+            'name="remark"',
+        ];
+        $last = -1;
+        foreach ($order as $token) {
+            $pos = strpos($html, $token);
+            $this->assertNotFalse($pos, '缺少字段 ' . $token);
+            $this->assertGreaterThan($last, $pos, '字段顺序不符：' . $token);
+            $last = $pos;
+        }
+
+        // 房间表单弹窗已加宽以容纳三列同行
+        $indexHtml = (string) $this->get('/admin/cmspro/dormitory/rooms')->assertOk()->getContent();
+        $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
+    }
+
     public function test_logs_list_and_date_range_filter(): void
     {
         // 触发一条楼层新增日志

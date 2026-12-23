@@ -22,7 +22,8 @@
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
-        .form-select { width: 300px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
+        .form-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
+        .form-section-title { font-size: 16px; font-weight: 600; color: #333; line-height: 1.2; padding-left: 8px; border-left: 3px solid #1e9fff; margin: 0 0 18px 5px; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -30,7 +31,11 @@
 @php $id = $id ?? 0; @endphp
 <form class="layui-form" lay-filter="roomForm" id="roomForm">
     <div class="layui-row">
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md12">
+            <div class="form-section-title">房间信息</div>
+        </div>
+        {{-- 第一行：所在楼层 / 房型 / 房间号 --}}
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>所属楼层<i class="layui-icon layui-icon-tips field-tips" data-tips="房间所在的楼栋与楼层，需先在「楼层管理」中创建"></i></label>
                 <div class="layui-input-block">
@@ -40,7 +45,7 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>所属房型<i class="layui-icon layui-icon-tips field-tips" data-tips="房间的房型（单间/双人间等），选择后自动带出可住人数与默认租金押金"></i></label>
                 <div class="layui-input-block">
@@ -50,7 +55,7 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>房间号<i class="layui-icon layui-icon-tips field-tips" data-tips="房间编号，如 101、A201；同一楼层内不可重复"></i></label>
                 <div class="layui-input-block">
@@ -58,7 +63,8 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        {{-- 第二行：房间名称 / 可住人数 / 性别限制 --}}
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">房间名称<i class="layui-icon layui-icon-tips field-tips" data-tips="房间显示别名（选填），如「向阳单间」「VIP 套房」"></i></label>
                 <div class="layui-input-block">
@@ -66,15 +72,15 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">可住人数<i class="layui-icon layui-icon-tips field-tips" data-tips="该房间最多可住人数（1-100），办理入住时按此校验是否满员"></i></label>
                 <div class="layui-input-block">
-                    <input type="number" name="capacity" class="layui-input" value="1" min="1" max="100" placeholder="可住人数" autocomplete="off" style="width:150px;">
+                    <input type="number" name="capacity" class="layui-input" value="1" min="1" max="100" placeholder="可住人数" autocomplete="off" style="width:100%;max-width:300px;">
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">性别限制<i class="layui-icon layui-icon-tips field-tips" data-tips="限制入住人员性别，办理入住时校验入住人性别是否匹配；不限则不做校验"></i></label>
                 <div class="layui-input-block">
@@ -86,31 +92,8 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
-            <div class="layui-form-item">
-                <label class="layui-form-label">面积<i class="layui-icon layui-icon-tips field-tips" data-tips="房间面积，单位平方米（选填）"></i></label>
-                <div class="layui-input-block">
-                    <input type="number" name="area" class="layui-input" value="0" min="0" step="0.01" placeholder="㎡" autocomplete="off" style="width:150px;">
-                </div>
-            </div>
-        </div>
-        <div class="layui-col-md6 layui-col-sm12">
-            <div class="layui-form-item">
-                <label class="layui-form-label">租金<i class="layui-icon layui-icon-tips field-tips" data-tips="该房间默认月租金（元），办理入住时可带出作为租金参考"></i></label>
-                <div class="layui-input-block">
-                    <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元/月" autocomplete="off" style="width:150px;">
-                </div>
-            </div>
-        </div>
-        <div class="layui-col-md6 layui-col-sm12">
-            <div class="layui-form-item">
-                <label class="layui-form-label">押金<i class="layui-icon layui-icon-tips field-tips" data-tips="该房间默认押金（元），办理入住时可带出作为押金参考"></i></label>
-                <div class="layui-input-block">
-                    <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:150px;">
-                </div>
-            </div>
-        </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        {{-- 第三行：房态 / 排序 --}}
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">房态<i class="layui-icon layui-icon-tips field-tips" data-tips="空闲/在住由入住退宿自动联动（需开启「联动房态」设置）；手工可设为维修或停用，维修/停用房间不可办理入住"></i></label>
                 <div class="layui-input-block">
@@ -123,14 +106,40 @@
                 </div>
             </div>
         </div>
-        <div class="layui-col-md6 layui-col-sm12">
+        <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">排序<i class="layui-icon layui-icon-tips field-tips" data-tips="数值越小越靠前，影响房间列表与下拉选项顺序"></i></label>
                 <div class="layui-input-block">
-                    <input type="number" name="sort" class="layui-input" value="0" min="0" placeholder="数值越小越靠前" autocomplete="off" style="width:150px;">
+                    <input type="number" name="sort" class="layui-input" value="0" min="0" placeholder="数值越小越靠前" autocomplete="off" style="width:100%;max-width:300px;">
                 </div>
             </div>
         </div>
+        {{-- 第四行：面积 / 租金 / 押金 --}}
+        <div class="layui-col-md4 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">面积<i class="layui-icon layui-icon-tips field-tips" data-tips="房间面积，单位平方米（选填）"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="area" class="layui-input" value="0" min="0" step="0.01" placeholder="㎡" autocomplete="off" style="width:100%;max-width:300px;">
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md4 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">租金<i class="layui-icon layui-icon-tips field-tips" data-tips="该房间默认月租金（元），办理入住时可带出作为租金参考"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="rent" class="layui-input" value="0" min="0" step="0.01" placeholder="元/月" autocomplete="off" style="width:100%;max-width:300px;">
+                </div>
+            </div>
+        </div>
+        <div class="layui-col-md4 layui-col-sm12">
+            <div class="layui-form-item">
+                <label class="layui-form-label">押金<i class="layui-icon layui-icon-tips field-tips" data-tips="该房间默认押金（元），办理入住时可带出作为押金参考"></i></label>
+                <div class="layui-input-block">
+                    <input type="number" name="deposit" class="layui-input" value="0" min="0" step="0.01" placeholder="元" autocomplete="off" style="width:100%;max-width:300px;">
+                </div>
+            </div>
+        </div>
+        {{-- 备注 --}}
         <div class="layui-col-md12 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">备注<i class="layui-icon layui-icon-tips field-tips" data-tips="房间补充说明，如朝向、设施情况等"></i></label>
