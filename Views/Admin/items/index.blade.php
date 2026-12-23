@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物品台账</title>
+    <link rel="stylesheet" href="{{ asset('CmsProUi/component/pear/css/pear.css') }}">
+    <link rel="stylesheet" href="{{ asset('CmsProUi/font-awesome/4.7.0/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('Admin/css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('Admin/css/variables.css') }}">
+    <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
+    @include('admin.partials.permission-script')
+    <style>
+        .action-box { padding: 20px 25px 10px; }
+        .action-box .layui-form-item { margin-bottom: 15px; }
+        .action-box .layui-form-label { width: 90px; padding: 9px 10px 9px 0; white-space: nowrap; }
+        .action-box .layui-input-block { margin-left: 100px; }
+        .action-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
+        .mv-table { width: 100%; border-collapse: collapse; }
+        .mv-table th, .mv-table td { border: 1px solid #e6e6e6; padding: 7px 8px; font-size: 13px; text-align: left; }
+        .mv-table th { background: #fafafa; font-weight: 500; }
+        .mv-wrap { padding: 15px; max-height: 520px; overflow-y: auto; }
+        .mv-empty { color: #999; padding: 20px 0; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="pear-container">
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <form class="layui-form" id="searchForm" onsubmit="return false;">
+                <div class="layui-inline">
+                    <div class="layui-input-inline">
+                        <input type="text" name="keyword" placeholder="物品名称 / 编码 / 规格" class="layui-input" autocomplete="off">
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-input-inline">
+                        <select name="category_id" id="searchCategory" lay-ignore>
+                            <option value="">全部物品分类</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-input-inline">
+                        <select name="low_stock">
+                            <option value="">全部库存</option>
+                            <option value="1">仅看低库存预警</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <div class="layui-input-inline">
+                        <select name="status">
+                            <option value="">全部状态</option>
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-inline">
+                    <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
+                    <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="layui-card">
+        <div class="layui-card-body">
+            <table id="itemTable" lay-filter="itemTable"></table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="toolbarTpl">
+@verbatim
+<div class="layui-btn-container">
+    <button class="layui-btn layui-btn-sm layui-btn-normal" lay-event="add" data-permission="cmspro.dormitory.item.create">
+        <i class="layui-icon layui-icon-add-1"></i> 新增物品
+    </button>
+    <button class="layui-btn layui-btn-sm layui-btn-danger" lay-event="batchDelete" data-permission="cmspro.dormitory.item.delete">
+        <i class="layui-icon layui-icon-delete"></i> 批量删除
+    </button>
+</div>
+@endverbatim
+</script>
+
+<script src="{{ asset('CmsProUi/component/layui/layui.js') }}"></script>
+<script src="{{ asset('CmsProUi/component/pear/pear.js') }}"></script>
+<script>
+layui.use(['table', 'form', 'layer'], function () {
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var $ = layui.$;
+
+    form.render();
+
+    $.ajaxSetup({
+        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+        statusCode: {
+            401: function () {
+                layer.msg('登录已过期，请重新登录', { icon: 2, time: 1500 }, function () {
+                    top.location.href = '/admin/login';
+                });
+            }
+        }
+    });
+
+    function hasPermission(code) {
+        if (typeof window.hasPermission === 'function') { return window.hasPermission(code); }
+        if (typeof window.permissions === 'undefined' || !window.permissions) { return true; }
+        if (window.permissions.indexOf('*') !== -1) { return true; }
+        return window.permissions.indexOf(code) !== -1;
+    }
+
+    function applyPermission() {
+        $('[data-permission]').each(function () {
+            if (!hasPermission($(this).data('permission'))) { $(this).remove(); }
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // 搜索区物品分类下拉（动态填充，lay-ignore 原生渲染）
+    $.get('/admin/cmspro/dormitory/api/item-categories/options', function (res) {
+        if (res.code === 0 && res.data) {
+            var html = '<option value="">全部物品分类</option>';
+            res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
+            $('#searchCategory').html(html);
+        }
+    });
+
+    var MOVEMENT_TYPE = { 'in': '入库', 'assign': '调入房间', 'return': '退回仓库', 'repair': '报修', 'scrap': '报废', 'lost': '丢失', 'adjust': '盘点调整' };
+
+    table.render({
+        elem: '#itemTable',
+        url: '/admin/cmspro/dormitory/api/items',
+        method: 'get',
+        toolbar: '#toolbarTpl',
+        defaultToolbar: ['filter', 'exports', 'print'],
+        skin: false,
+        even: true,
+        page: {
+            curr: 1,
+            limit: 20,
+            limits: [10, 20, 50, 100],
+            layout: ['count', 'prev', 'page', 'next', 'limit', 'skip'],
+            groups: 5
+        },
+        parseData: function (res) {
+            return { code: res.code, msg: res.msg || res.message || '', count: res.count, data: res.data };
+        },
+        request: { pageName: 'page', limitName: 'per_page' },
+        response: { statusCode: 0 },
+        done: function () {
+            applyPermission();
+        },
+        cols: [[
+            { type: 'checkbox' },
+            { field: 'id', title: 'ID', width: 70, sort: true },
+            {
+                field: 'category', title: '分类', width: 100,
+                templet: function (d) { return d.category ? escapeHtml(d.category.name) : '-'; }
+            },
+            { field: 'name', title: '物品名称', minWidth: 130 },
+            { field: 'code', title: '编码', width: 110 },
+            { field: 'spec', title: '规格', width: 110 },
+            { field: 'unit', title: '单位', width: 70 },
+            { field: 'price', title: '单价(元)', width: 100 },
+            {
+                field: 'stock_qty', title: '仓库库存', width: 110, sort: true,
+                templet: function (d) {
+                    if (d.low_stock === 1) {
+                        return '<span class="layui-badge layui-bg-red">' + d.stock_qty + '</span>';
+                    }
+                    return d.stock_qty;
+                }
+            },
+            { field: 'room_qty', title: '房间在用', width: 100 },
+            {
+                field: 'status', title: '状态', width: 80,
+                templet: function (d) {
+                    return d.status === 1
+                        ? '<span class="layui-badge layui-bg-green">启用</span>'
+                        : '<span class="layui-badge layui-bg-gray">停用</span>';
+                }
+            },
+            { field: 'create_time', title: '创建时间', width: 170, sort: true },
+            {
+                title: '操作', width: 230, fixed: 'right',
+                templet: function (d) {
+                    var html = '';
+                    if (hasPermission('cmspro.dormitory.item.stock')) {
+                        html += '<a class="layui-btn layui-btn-xs" lay-event="stockIn">入库</a>';
+                    }
+                    if (hasPermission('cmspro.dormitory.item.update')) {
+                        html += '<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>';
+                    }
+                    html += '<a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="more">更多</a>';
+                    return html;
+                }
+            }
+        ]]
+    });
+
+    function currentWhere() {
+        return {
+            keyword: $('input[name="keyword"]').val(),
+            category_id: $('select[name="category_id"]').val(),
+            low_stock: $('select[name="low_stock"]').val(),
+            status: $('select[name="status"]').val()
+        };
+    }
+
+    $('#btnSearch').on('click', function () {
+        table.reload('itemTable', { where: currentWhere(), page: { curr: 1 } });
+    });
+
+    $('#btnReset').on('click', function () {
+        setTimeout(function () {
+            table.reload('itemTable', { where: currentWhere(), page: { curr: 1 } });
+        }, 0);
+    });
+
+    function openForm(id) {
+        if (id && !hasPermission('cmspro.dormitory.item.update')) { layer.msg('无编辑权限', { icon: 2 }); return; }
+        if (!id && !hasPermission('cmspro.dormitory.item.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
+        layer.open({
+            type: 2,
+            title: id ? '编辑物品' : '新增物品',
+            area: ['620px', '720px'],
+            shade: [0.5, '#000'],
+            shadeClose: false,
+            closeBtn: 1,
+            content: '/admin/cmspro/dormitory/items/form?id=' + id
+        });
+    }
+
+    // 通用数量操作弹窗（入库 / 调拨 / 房间处理 / 盘点调整）
+    function openQuantityAction(row, action) {
+        if (!hasPermission('cmspro.dormitory.item.stock')) { layer.msg('无库存操作权限', { icon: 2 }); return; }
+        var meta = {
+            stockIn: { title: '物品入库 - ' + row.name, url: '/api/items/' + row.id + '/stock-in' },
+            assign: { title: '调入房间 - ' + row.name, url: '/api/items/' + row.id + '/assign' },
+            roomAction: { title: '房间物品处理 - ' + row.name, url: '/api/items/' + row.id + '/room-action' },
+            adjust: { title: '盘点调整 - ' + row.name, url: '/api/items/' + row.id + '/adjust' }
+        }[action];
+
+        var html = '<div class="action-box"><form class="layui-form" lay-filter="actionForm" id="actionForm">';
+        if (action === 'assign' || action === 'roomAction') {
+            html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block"><select name="room_id" id="actionRoom" class="action-select" lay-ignore><option value="">请选择房间</option></select></div></div>';
+        }
+        if (action === 'roomAction') {
+            html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block"><select name="type" lay-ignore class="action-select">'
+                + '<option value="return">退回仓库</option><option value="repair">报修</option><option value="scrap">报废</option><option value="lost">丢失</option>'
+                + '</select></div></div>';
+        }
+        html += '<div class="layui-form-item"><label class="layui-form-label">' + (action === 'adjust' ? '调整数量' : '数量') + '</label><div class="layui-input-block"><input type="number" name="quantity" class="layui-input" min="' + (action === 'adjust' ? '-999999' : '1') + '" value="1" autocomplete="off"></div></div>';
+        if (action === 'adjust') {
+            html += '<div class="layui-form-item"><label class="layui-form-label">方向</label><div class="layui-input-block" style="line-height:38px;color:#666;">增加填正数，减少填负数（不改动房间在用量）</div></div>';
+        }
+        html += '<div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-block"><textarea name="remark" class="layui-textarea" rows="2" maxlength="255" placeholder="请输入备注（选填）"></textarea></div></div>';
+        html += '</form></div>';
+
+        layer.open({
+            type: 1,
+            title: meta.title,
+            area: ['500px', action === 'assign' || action === 'roomAction' ? '440px' : '400px'],
+            shade: [0.5, '#000'],
+            shadeClose: false,
+            closeBtn: 1,
+            content: html,
+            btn: ['确定', '取消'],
+            success: function () {
+                form.render(null, 'actionForm');
+                if (action === 'assign' || action === 'roomAction') {
+                    $.get('/admin/cmspro/dormitory/api/rooms/options', function (res) {
+                        if (res.code === 0 && res.data) {
+                            var opt = '<option value="">请选择房间</option>';
+                            res.data.forEach(function (r) { opt += '<option value="' + r.id + '">' + escapeHtml(r.label) + '</option>'; });
+                            $('#actionRoom').html(opt);
+                        }
+                    });
+                }
+            },
+            yes: function (index) {
+                var data = {
+                    quantity: $('#actionForm input[name="quantity"]').val(),
+                    remark: $('#actionForm textarea[name="remark"]').val()
+                };
+                if (action === 'assign' || action === 'roomAction') {
+                    data.room_id = $('#actionRoom').val();
+                    if (!data.room_id) { layer.msg('请选择房间', { icon: 2 }); return; }
+                }
+                if (action === 'roomAction') {
+                    data.type = $('#actionForm select[name="type"]').val();
+                }
+                if (!data.quantity || parseInt(data.quantity, 10) === 0) { layer.msg('请填写正确的数量', { icon: 2 }); return; }
+
+                $.ajax({
+                    url: '/admin/cmspro/dormitory' + meta.url,
+                    method: 'POST',
+                    data: data,
+                    success: function (res) {
+                        if (res.code === 0) {
+                            layer.msg(res.message || '操作成功', { icon: 1, time: 1500 }, function () {
+                                layer.close(index);
+                                table.reload('itemTable');
+                            });
+                        } else {
+                            layer.msg(res.message || res.msg || '操作失败', { icon: 2, time: 2500 });
+                        }
+                    },
+                    error: function (xhr) {
+                        var res = xhr.responseJSON || {};
+                        layer.msg(res.message || res.msg || '操作失败', { icon: 2, time: 2500 });
+                    }
+                });
+            }
+        });
+    }
+
+    // 查看单个物品出入库流水
+    function openMovements(row) {
+        var loadIdx = layer.load(1);
+        $.get('/admin/cmspro/dormitory/api/items/' + row.id + '/movements', { per_page: 100 }, function (res) {
+            layer.close(loadIdx);
+            if (res.code !== 0) {
+                layer.msg(res.message || res.msg || '加载失败', { icon: 2 });
+                return;
+            }
+            var list = res.data || [];
+            var html = '<div class="mv-wrap">';
+            if (list.length === 0) {
+                html += '<div class="mv-empty">暂无出入库记录</div>';
+            } else {
+                html += '<table class="mv-table"><tr><th>时间</th><th>类型</th><th>数量</th><th>变动前</th><th>变动后</th><th>操作人</th><th>备注</th></tr>';
+                list.forEach(function (m) {
+                    html += '<tr><td>' + escapeHtml(m.create_time || '') + '</td><td>' + (MOVEMENT_TYPE[m.type] || m.type) + '</td><td>' + m.quantity + '</td><td>' + m.before_stock + '</td><td>' + m.after_stock + '</td><td>' + escapeHtml(m.operator_name || '-') + '</td><td>' + escapeHtml(m.remark || '-') + '</td></tr>';
+                });
+                html += '</table>';
+            }
+            html += '</div>';
+            layer.open({
+                type: 1,
+                title: '出入库流水 - ' + escapeHtml(row.name),
+                area: ['860px', '560px'],
+                shade: [0.5, '#000'],
+                shadeClose: false,
+                closeBtn: 1,
+                content: html
+            });
+        }).fail(function () {
+            layer.close(loadIdx);
+            layer.msg('加载失败', { icon: 2 });
+        });
+    }
+
+    // 「更多」操作菜单
+    function openMore(row) {
+        var items = [];
+        if (hasPermission('cmspro.dormitory.item.stock')) {
+            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-fluid" data-act="assign">调入房间</button>');
+            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-warm layui-btn-fluid" data-act="roomAction">房间物品处理</button>');
+            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid" data-act="adjust">盘点调整</button>');
+        }
+        if (hasPermission('cmspro.dormitory.movement.view')) {
+            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid" data-act="movements">查看出入库流水</button>');
+        }
+        if (hasPermission('cmspro.dormitory.item.delete')) {
+            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-danger layui-btn-fluid" data-act="delete">删除物品</button>');
+        }
+        if (items.length === 0) { layer.msg('暂无可执行操作', { icon: 0 }); return; }
+        var html = '<div style="padding:15px;display:flex;flex-direction:column;gap:10px;">' + items.join('') + '</div>';
+        layer.open({
+            type: 1,
+            title: '更多操作 - ' + escapeHtml(row.name),
+            area: ['360px', (items.length * 52 + 80) + 'px'],
+            shade: [0.5, '#000'],
+            shadeClose: false,
+            closeBtn: 1,
+            content: html,
+            success: function (layero) {
+                layero.find('button[data-act]').on('click', function () {
+                    var act = $(this).data('act');
+                    layer.closeAll('page');
+                    if (act === 'movements') {
+                        openMovements(row);
+                    } else if (act === 'delete') {
+                        confirmDelete(row);
+                    } else {
+                        openQuantityAction(row, act);
+                    }
+                });
+            }
+        });
+    }
+
+    function confirmDelete(row) {
+        layer.confirm('确定删除物品【' + row.name + '】吗？仓库有库存或房间正在使用时不可删除。', { icon: 3, title: '确认删除' }, function (index) {
+            $.ajax({
+                url: '/admin/cmspro/dormitory/api/items/' + row.id,
+                method: 'DELETE',
+                success: function (res) {
+                    if (res.code === 0) {
+                        layer.msg('删除成功', { icon: 1, time: 1500 }, function () {
+                            table.reload('itemTable');
+                        });
+                    } else {
+                        layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
+                    }
+                },
+                error: function (xhr) {
+                    var res = xhr.responseJSON || {};
+                    layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    table.on('toolbar(itemTable)', function (obj) {
+        if (obj.event === 'add') {
+            openForm(0);
+        } else if (obj.event === 'batchDelete') {
+            if (!hasPermission('cmspro.dormitory.item.delete')) { layer.msg('无删除权限', { icon: 2 }); return; }
+            var checked = table.checkStatus(obj.config.id).data;
+            if (checked.length === 0) { layer.msg('请选择要删除的物品', { icon: 2 }); return; }
+            layer.confirm('确定删除选中的 ' + checked.length + ' 种物品吗？', { icon: 3, title: '确认删除' }, function (index) {
+                $.ajax({
+                    url: '/admin/cmspro/dormitory/api/items/batch-delete',
+                    method: 'POST',
+                    traditional: true,
+                    data: { ids: checked.map(function (item) { return item.id; }) },
+                    success: function (res) {
+                        if (res.code === 0) {
+                            layer.msg(res.message || '删除成功', { icon: 1, time: 1500 }, function () {
+                                table.reload('itemTable');
+                            });
+                        } else {
+                            layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
+                        }
+                    },
+                    error: function (xhr) {
+                        var res = xhr.responseJSON || {};
+                        layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
+                    }
+                });
+                layer.close(index);
+            });
+        }
+    });
+
+    table.on('tool(itemTable)', function (obj) {
+        var row = obj.data;
+        if (obj.event === 'edit') {
+            openForm(row.id);
+        } else if (obj.event === 'stockIn') {
+            openQuantityAction(row, 'stockIn');
+        } else if (obj.event === 'more') {
+            openMore(row);
+        }
+    });
+});
+</script>
+</body>
+</html>

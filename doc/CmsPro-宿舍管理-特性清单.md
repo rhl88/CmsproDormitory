@@ -1,0 +1,173 @@
+# 宿舍管理 · 特性清单
+
+> 版本：1.0.0 | 更新日期：2026-12-23
+> 应用版本：1.0.0 | 应用 ID：`cmspro.dormitory`
+
+> 本文档系统整理本应用覆盖的 CmsPro v5 框架特性，并标注对应实现位置，作为应用开发与二次开发的官方参考。
+
+---
+
+## 一、应用体系架构
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 1 | 目录隔离 | 应用代码统一存放于 `app/Apps/CmsproDormitory/` | 应用根目录 |
+| 2 | 命名空间隔离 | 全部类位于 `App\Apps\CmsproDormitory\` 命名空间 | 各 PHP 文件头部 |
+| 3 | 数据库隔离 | 12 张表统一以 `app_cmspro_dormitory_` 为前缀 | `Migrations/*.php` |
+| 4 | 视图隔离 | 视图命名空间 `cmspro.dormitory::` | `ServiceProvider::loadViews()` |
+| 5 | 配置隔离 | 配置项 code 以 `app_cmspro_dormitory_` 为前缀，config 键为 `apps.cmspro.dormitory.*` | `manifest.json` / `Config/dormitory.php` / `Install.php` |
+| 6 | manifest.json | 应用元数据唯一声明源（菜单 / 配置组 / 权限 / 提供者 / 安装类） | `manifest.json` |
+| 7 | 目录名映射 | `app_id_to_class_name('cmspro.dormitory')` = `CmsproDormitory` | 应用目录名 |
+| 8 | 框架零改动 | 全部代码位于应用目录内，白名单外零改动 | `app/Apps/CmsproDormitory/` |
+
+## 二、终端覆盖
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 9 | 后台管理端（admin） | 中间件 `['web','auth:admin','permission:admin']`，前缀 `/admin/cmspro/dormitory` | `Routes/admin.php` / `Controllers/Admin/` |
+| 10 | 开放 API（OpenAPI） | 无 web 会话与 CSRF，前缀 `/api/dormitory`，Bearer Token 认证（`dormitory.auth`） | `Routes/api.php` / `Controllers/Api/` / `Middleware/DormitoryApiAuth.php` |
+
+## 三、路由系统
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 11 | 路由文件按端拆分 | `admin.php`（后台页面+数据接口）与 `api.php`（开放 API）分离 | `Routes/` |
+| 12 | 页面/接口分离 | 页面路由挂根路径返回 Blade 视图，数据接口统一挂 `api/` 子前缀 | `Routes/admin.php` |
+| 13 | 路由参数约束 | `{id}` 一律 `whereNumber('id')` 约束 | `Routes/admin.php` / `Routes/api.php` |
+| 14 | 登录限流 | `POST /api/dormitory/login` 挂 `throttle:5,1` | `Routes/api.php` |
+| 15 | 统一响应 | 后台数据接口 `{code:0,msg,message,count,data}`（Layui table 数据源）；开放 API `{code,message,data,timestamp}` | `Controllers/Admin/AdminBaseController.php` / `Controllers/Api/BaseApiController.php` |
+
+## 四、数据层
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 16 | 迁移幂等 | `up()` 前 `Schema::hasTable()` 检查，`down()` 用 `dropIfExists()` | `Migrations/*.php` |
+| 17 | SQLite 兼容 | 表备注 `ALTER TABLE ... COMMENT` 用 `DB::getDriverName() !== 'sqlite'` 包裹（测试环境跳过） | `Migrations/*.php` |
+| 18 | 表和字段备注 | 每字段 `->comment()`，每表 `DB::statement(... COMMENT ...)` | `Migrations/*.php` |
+| 19 | 时间字段规范 | 使用 `create_time` / `update_time`（非 Laravel 默认） | `Models/*.php` 的 `CREATED_AT` / `UPDATED_AT` 常量 |
+| 20 | 日期格式规范 | 模型 `$casts` 为 `datetime:Y-m-d H:i:s`；纯日期字段为 `date:Y-m-d`，禁止 ISO 8601 输出 | `Models/*.php` |
+| 21 | BaseModel 继承 | 12 个模型均继承 `App\Models\BaseModel` | `Models/` |
+| 22 | Service 层 | 10 个 Service 封装业务校验、事务、日志记录，控制器只做参数校验与响应 | `Services/` |
+| 23 | 事务与行锁 | 物品出入库、入住退宿等写操作用 `DB::transaction` + `lockForUpdate()` | `Services/ItemService.php` / `Services/CheckinService.php` |
+
+### 4.1 数据表清单（12 张）
+
+| 表名 | 说明 | 迁移文件 |
+|------|------|---------|
+| `app_cmspro_dormitory_floors` | 宿舍楼层（楼栋 / 楼层名称 / 楼层序号） | `2026_12_23_000001_create_app_cmspro_dormitory_floors_table.php` |
+| `app_cmspro_dormitory_room_types` | 房间类型（自定义名称、可住人数、默认租金/押金） | `..._000002_...` |
+| `app_cmspro_dormitory_rooms` | 房间（楼层、房型、房间号、可住人数、性别限制、租金押金、房态、当前在住数） | `..._000003_...` |
+| `app_cmspro_dormitory_residents` | 入住人资料（姓名、性别、联系电话、证件号、单位、紧急联系人） | `..._000004_...` |
+| `app_cmspro_dormitory_checkins` | 入住登记（人员、房间、入住/预计退宿/退宿日期、租金押金、状态） | `..._000005_...` |
+| `app_cmspro_dormitory_fee_records` | 费用记录（押金 / 租金 / 水电 / 其他，收款状态与日期） | `..._000006_...` |
+| `app_cmspro_dormitory_item_categories` | 物品分类 | `..._000007_...` |
+| `app_cmspro_dormitory_items` | 物品档案（名称、资产编号、规格、单位、价格、仓库库存） | `..._000008_...` |
+| `app_cmspro_dormitory_room_items` | 房间物品配置（房间 + 物品 → 数量） | `..._000009_...` |
+| `app_cmspro_dormitory_item_movements` | 物品出入库/调拨流水（类型、数量、变动前后库存、操作人） | `..._000010_...` |
+| `app_cmspro_dormitory_change_logs` | 业务变动日志（模块、动作、目标、描述、操作人） | `..._000011_...` |
+| `app_cmspro_dormitory_api_tokens` | 开放 API 令牌（管理员 ID、名称、SHA256 哈希、过期时间、最近使用时间、状态） | `..._000012_...` |
+
+### 4.2 业务模块与 Service
+
+| 模块 | Service | 核心能力 |
+|------|---------|---------|
+| 楼层 | `FloorService` | 分页/筛选、下拉选项、增删改；楼层下存在房间时拒绝删除 |
+| 房型 | `RoomTypeService` | 自定义房型（容量、默认租金押金）、下拉选项（含默认值）、增删改 |
+| 房间 | `RoomService` | 分页/筛选、详情（在住人员+房间物品）、`refreshOccupancy()` 联动房态、同楼层房间号唯一、删除保护 |
+| 人员资料 | `ResidentService` | 分页/筛选（含在住/未入住）、下拉选项、增删改；有入住记录拒绝删除 |
+| 入住登记 | `CheckinService` | 入住校验（人员正常/无在住记录、房间非维修停用、未满员、性别限制）、入住/退宿/删除联动房态与人数 |
+| 费用记录 | `FeeService` | 关联入住记录自动补全人员与房间、金额校验、增删改 |
+| 物品分类 | `ItemCategoryService` | 增删改与下拉选项 |
+| 物品台账 | `ItemService` | 档案管理、入库 `stockIn`、调拨 `assign`、房间处理 `roomAction`（退回/报修/报废/丢失）、盘点 `adjust`、流水查询、房间物品查询；库存不足/房间在用时保护 |
+| 变动日志 | `LogService` | 统一记录模块动作日志、分页查询、日期区间解析（`date_range`） |
+| API 认证 | `AuthService` | 管理员账号密码换取 Bearer Token、令牌注销、管理员资料 |
+
+### 4.3 模型常量
+
+| 模型 | 常量 |
+|------|------|
+| `Room` | `STATUS_FREE=0`（空闲）、`STATUS_OCCUPIED=1`（在住）、`STATUS_REPAIR=2`（维修）、`STATUS_DISABLED=3`（停用）；`GENDER_ANY=0`、`GENDER_MALE=1`、`GENDER_FEMALE=2` |
+| `Checkin` | `STATUS_LIVING=1`、`STATUS_CHECKED_OUT=2`；`DEPOSIT_UNPAID=0`、`DEPOSIT_PAID=1`、`DEPOSIT_REFUNDED=2` |
+| `FeeRecord` | `TYPE_DEPOSIT=1`、`TYPE_RENT=2`、`TYPE_UTILITY=3`、`TYPE_OTHER=4`；`STATUS_UNPAID=0`、`STATUS_PAID=1`、`STATUS_REFUNDED=2` |
+| `Item` | `STATUS_ENABLED=1`、`STATUS_DISABLED=0` |
+| `ItemMovement` | `TYPE_IN='in'`、`TYPE_ASSIGN='assign'`、`TYPE_RETURN='return'`、`TYPE_REPAIR='repair'`、`TYPE_SCRAP='scrap'`、`TYPE_LOST='lost'`、`TYPE_ADJUST='adjust'` |
+| `ChangeLog` | `moduleOptions()`：floor/roomtype/room/resident/checkin/fee/itemcategory/item；`actionName()`：create/update/delete/checkin/checkout/stock_in/assign/return/repair/scrap/lost/adjust |
+| `ApiToken` | `STATUS_ACTIVE=1`、`STATUS_DISABLED=0`；`generateToken()`、`findValidToken()` |
+
+## 五、钩子系统
+
+本应用当前版本未注册 Action / Filter 钩子，也未暴露自定义钩子点。与其他应用的扩展协作通过 Service 层、辅助函数与开放 API 完成（见《扩展指南》）。
+
+## 六、配置系统
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 24 | 配置三向同步 | 以 `manifest.json` 为唯一基准：新增缺失项、同步结构并保留用户已保存 value、清理残留项 | `Install::seedDefaultConfigs()` |
+| 25 | 配置读取 helper | `cmspro_dormitory_config($key, $default)` 优先读 `config_items`，回退 `Config/dormitory.php`，带缓存 | `helpers.php` |
+| 26 | 配置缓存清理 | 保存设置或升级后调用 `cmspro_dormitory_forget_config_cache()` | `Controllers/Admin/SettingController.php` / `Install::clearAppCache()` |
+| 27 | 设置保存白名单 | 只处理 `ALLOWED_KEYS` 中的键，switch 字段归一化为 `'1'/'0'`，ConfigItem 不存在时按 manifest 配置组补建 | `Controllers/Admin/SettingController.php` |
+
+### 6.1 配置项（3 个配置组 / 4 个配置项）
+
+| 配置组（name / title） | 配置项 | 默认值 | 说明 |
+|------|------|------|------|
+| `general_settings` / 基础设置 | `per_page` | 20 | 后台列表每页条数（1-100） |
+| | `token_expire_hours` | 168 | 开放 API 令牌有效期（小时），0 表示永不过期 |
+| `checkin_settings` / 入住设置 | `auto_room_status` | 1 | 联动房态：入住置为在住、退宿无人员时置为空闲 |
+| `item_settings` / 物品设置 | `low_stock_warn` | 0 | 库存预警值，仓库库存低于该值时预警，0 表示不预警 |
+
+## 七、权限系统
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 28 | 权限声明 | manifest 声明 37 条权限，`name` 全部中文 | `manifest.json` permissions |
+| 29 | 后端校验 | 后台控制器每动作调用 `hasPermission(code)`，无权限返回 `40101 / 403` | `Controllers/Admin/AdminBaseController.php` |
+| 30 | 总权限 | `cmspro.dormitory.manage`（宿舍管理总权限） | `manifest.json` |
+
+权限清单（按模块）：`manage`；`floor` / `roomtype` / `room` / `resident` / `checkin` / `fee` / `itemcategory` 各含 `.view` `.create` `.update` `.delete`；`item` 含 `.view` `.create` `.update` `.delete` `.stock`；`movement.view`；`log.view`；`setting.edit`。
+
+## 八、用户扩展字段
+
+本应用不涉及后台用户/前台用户扩展字段。
+
+## 九、安装 / 卸载 / 升级
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 31 | 迁移兜底 | `runMigrations()` 遍历 `Migrations/*.php` 逐个 `up()`，并写入 `migrations` 表记录去重 | `Install::runMigrations()` |
+| 32 | 卸载可逆 | `uninstall()` 清理配置 → `rollbackMigrations()` 逆序 `down()` 并删除迁移记录 → 清缓存 | `Install::uninstall()` |
+| 33 | 升级幂等 | `upgrade($from, $to)` 执行增量迁移 + 配置三向同步 + 清缓存 | `Install::upgrade()` |
+
+## 十、视图规范
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 34 | 列表页结构 | `pear-container` + 搜索卡 + 表格卡；搜索区无 label 平铺；工具栏 `layui-btn-sm`；操作列 `layui-btn-xs` 纯文字 | `Views/Admin/*/index.blade.php` |
+| 35 | Layui table 配置 | `skin:false` + 完整 `page` 对象 + `request:{pageName:'page',limitName:'per_page'}` + `parseData` | `Views/Admin/*/index.blade.php` |
+| 36 | 弹窗规范 | `shade:[0.5,'#000']`、`shadeClose:false`、`closeBtn:1`、显式 `area` | `Views/Admin/*/index.blade.php` |
+| 37 | 表单页模式 A | 完整 HTML + 固定底部保存栏 + 标签 ≤5 汉字 + 字段说明仅通过 `field-tips` 悬停 `layer.tips` 承载 | `Views/Admin/*/form.blade.php` |
+| 38 | 设置页 | 顶部三 Tab（基础/入住/物品）+ 固定底栏 + `.pear-container{padding-bottom:70px}` | `Views/Admin/settings/index.blade.php` |
+| 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
+| 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
+
+## 十一、菜单系统
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 41 | 菜单声明 | 一级菜单「宿舍管理」（`code: admin_cmspro_dormitory`，无 path）+ 11 个子菜单 | `manifest.json` menus |
+| 42 | 菜单项 | 楼层管理 / 房型管理 / 房间管理 / 人员资料 / 入住登记 / 费用记录 / 物品分类 / 物品台账 / 出入库记录 / 变动日志 / 应用设置 | `manifest.json` menus |
+
+## 十二、测试
+
+| # | 特性 | 说明 | 实现位置 |
+|---|------|------|---------|
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），5 个 Feature 测试文件 20 个用例 | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
+
+运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
+
+## 十三、版本历史
+
+| 版本 | 日期 | 说明 |
+|------|------|------|
+| 1.0.0 | 2026-12-23 | 初始版本：楼层、房型、房间、人员资料、入住/退宿、押金租金、物品仓库与房间配置、出入库/调拨台账、变动日志、应用设置、开放 API |

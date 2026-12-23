@@ -1,0 +1,254 @@
+# 宿舍管理 · 使用指南
+
+> 版本：1.0.0 | 更新日期：2026-12-23
+> 应用版本：1.0.0 | 应用 ID：`cmspro.dormitory`
+
+> 本指南帮助使用者快速安装、配置、运行和验证「宿舍管理」应用。
+
+---
+
+## 一、应用概述
+
+宿舍管理应用面向企业宿舍、员工公寓、学校宿舍等场景，提供**从楼层房型配置、人员入住登记到房间物品台账**的一体化管理能力，类似轻量化的租房管理系统。
+
+### 核心功能
+
+- **楼层与房型**：按楼栋 + 楼层管理（楼层名称、序号、排序、启停）；房间类型可自定义（如单人间、双人间、四人间），每个房型可设可住人数与默认租金/押金
+- **房间管理**：房间号、所属楼层与房型、可住人数、性别限制（不限/男/女）、租金、押金、房态（空闲/在住/维修/停用）；房间详情直接查看在住人员与房间物品
+- **人员资料**：姓名、性别、联系电话、证件号、单位/部门、紧急联系人及电话、状态（正常/停用）；支持按「在住 / 未入住」筛选，列表带出所在房间
+- **入住 / 退宿**：办理入住自动校验人员状态、是否重复入住、房间是否维修/停用、是否满员、性别是否匹配；入住后自动更新房间在住人数与房态，退宿后自动释放床位并联动房态（可在设置中关闭联动）
+- **押金 / 租金记录**：费用类型（押金 / 租金 / 水电 / 其他）、金额、账期、应收日期、收款日期、状态（待收 / 已收 / 已退）
+- **物品台账**：物品分类、物品档案（名称、资产编号、规格、单位、价格、仓库库存）；支持入库、调入房间、房间物品退回仓库/报修/报废/丢失、盘点调整；所有变动写入出入库流水（含变动前后库存与操作人）
+- **变动日志**：记录各模块的新增、修改、删除、入住、退宿、出入库等操作，支持按模块、关键词、日期区间查询
+- **应用设置**：每页条数、令牌有效期、房态联动开关、库存预警值
+- **开放 API**：管理员账号密码换取 Bearer Token，供小程序、移动端或第三方系统查询与办理业务
+
+---
+
+## 二、环境要求
+
+| 项目 | 要求 |
+|------|------|
+| PHP | >= 8.3 |
+| CmsPro | >= 5.0.0 |
+| 数据库 | MySQL 5.7+ / MariaDB 10.3+ |
+| Web 服务器 | Nginx / Apache（需支持 URL 重写） |
+
+无其他应用依赖。
+
+---
+
+## 三、安装
+
+### 3.1 命令行安装
+
+```bash
+php artisan app:install cmspro.dormitory
+php artisan app:enable cmspro.dormitory
+```
+
+> 安装过程自动：执行 12 个迁移建表 → 注册 3 个配置组 4 个配置项 → 写入菜单与权限。应用目录 `app/Apps/CmsproDormitory/` 需带独立 `.git`，应用 `apps` 表 `path` 字段为相对路径 `app/Apps/CmsproDormitory`。
+
+### 3.2 通过后台应用市场安装
+
+1. 后台进入「应用市场」，上传或搜索「宿舍管理」，点击安装并启用
+2. 在「角色管理」为需要的角色分配「宿舍管理」相关权限（超级管理员默认拥有全部权限）
+3. 刷新后台，左侧菜单出现「宿舍管理」目录
+
+### 3.3 验证安装
+
+| 检查项 | 预期 |
+|--------|------|
+| 后台菜单 | 出现「宿舍管理」目录，含 11 个子菜单（楼层管理 … 应用设置） |
+| 数据表 | `app_cmspro_dormitory_*` 共 12 张表已创建 |
+| `apps` 表 | 存在 `app_id=cmspro.dormitory` 且 `path=app/Apps/CmsproDormitory`（相对路径） |
+| 配置项 | `config_items` 中存在 `app_cmspro_dormitory_per_page`、`_token_expire_hours`、`_auto_room_status`、`_low_stock_warn` |
+| 权限 | 角色权限列表出现 37 条「宿舍管理」相关权限 |
+
+---
+
+## 四、推荐使用流程
+
+```mermaid
+flowchart LR
+    A[新增楼层] --> B[新增房型<br/>可自定义人数/默认租金押金]
+    B --> C[新增房间<br/>选楼层/房型/房间号/房态]
+    D[新增人员资料<br/>姓名/电话/紧急联系人] --> E[办理入住<br/>选人员+房间+入住日期]
+    C --> E
+    E --> F[登记押金/租金<br/>费用记录]
+    C --> G[物品分类→物品档案<br/>入库 stock-in]
+    G --> H[调入房间 assign]
+    H --> I[退回/报修/报废/丢失<br/>盘点 adjust]
+    E --> J[办理退宿<br/>自动释放床位与房态]
+```
+
+### 4.1 配置宿舍结构
+
+1. **楼层管理** `/admin/cmspro/dormitory/floors`：填写楼栋（默认「主楼」）、楼层名称（如「1F」）、楼层序号、排序、状态
+2. **房型管理** `/admin/cmspro/dormitory/room-types`：名称（如「双人间」）、可住人数（如 2）、默认租金、默认押金
+3. **房间管理** `/admin/cmspro/dormitory/rooms`：选择楼层与房型，填写房间号（同楼层唯一）；选择房型后自动带出默认可住人数/租金/押金；可选性别限制与房态（空闲 / 在住 / 维修 / 停用）
+
+### 4.2 人员与入住
+
+1. **人员资料** `/admin/cmspro/dormitory/residents`：录入姓名、性别、联系电话、证件号、单位、紧急联系人及电话
+2. **入住登记** `/admin/cmspro/dormitory/checkins` → 新增：选择人员与房间、填写入住日期（必填，默认当天）、预计退宿日期、床位号、租金、押金与押金状态
+3. 提交时系统校验：人员正常且无在住记录、房间非维修/停用、未满员、性别与房间限制匹配；通过后房间「当前在住」+1，房态自动置为「在住」
+4. 退宿：在入住列表点击「退宿」，填写退宿日期、押金处理（不退/已退）、备注；房间在住人数 -1，无在住人员时房态自动置为「空闲」
+
+### 4.3 费用记录
+
+- **费用记录** `/admin/cmspro/dormitory/fees`：选择关联入住记录（自动带出人员与房间）或直接选人员；选择类型（押金 / 租金 / 水电 / 其他）、金额、账期（如 `2026-12`）、应收日期、状态（待收 / 已收 / 已退）、收款日期
+
+### 4.4 物品台账
+
+1. **物品分类** `/admin/cmspro/dormitory/item-categories`：如「电器」「家具」「遥控器」
+2. **物品台账** `/admin/cmspro/dormitory/items`：新增物品（名称、资产编号唯一、规格、单位、价格、初始库存）
+   - 行操作「入库」：仓库库存 +N，写入 `in` 流水
+   - 行操作「调入房间」：选择房间与数量，仓库 -N、房间 +N，写入 `assign` 流水
+   - 行操作「更多」：房间物品处理（退回仓库 / 报修 / 报废 / 丢失，打开后可查看并操作该物品在各房间的数量）
+   - 行操作「流水」：查看该物品出入库记录
+   - 盘点调整：按正负数调整仓库库存，写入 `adjust` 流水
+3. **出入库记录** `/admin/cmspro/dormitory/movements`：全局只读流水，可按物品、房间、类型、日期筛选
+
+### 4.5 变动日志与设置
+
+- **变动日志** `/admin/cmspro/dormitory/logs`：只读，按模块、关键词、日期区间查询
+- **应用设置** `/admin/cmspro/dormitory/settings`：每页条数（1-100）、令牌有效期（小时，0 永不过期）、联动房态开关、库存预警值
+
+---
+
+## 五、后台页面清单
+
+| 模块 | 列表页 | 表单页 |
+|------|--------|--------|
+| 楼层管理 | `/admin/cmspro/dormitory/floors` | `/admin/cmspro/dormitory/floors/form` |
+| 房型管理 | `/admin/cmspro/dormitory/room-types` | `/admin/cmspro/dormitory/room-types/form` |
+| 房间管理 | `/admin/cmspro/dormitory/rooms` | `/admin/cmspro/dormitory/rooms/form` |
+| 人员资料 | `/admin/cmspro/dormitory/residents` | `/admin/cmspro/dormitory/residents/form` |
+| 入住登记 | `/admin/cmspro/dormitory/checkins` | `/admin/cmspro/dormitory/checkins/form` |
+| 费用记录 | `/admin/cmspro/dormitory/fees` | `/admin/cmspro/dormitory/fees/form` |
+| 物品分类 | `/admin/cmspro/dormitory/item-categories` | `/admin/cmspro/dormitory/item-categories/form` |
+| 物品台账 | `/admin/cmspro/dormitory/items` | `/admin/cmspro/dormitory/items/form` |
+| 出入库记录 | `/admin/cmspro/dormitory/movements` | — |
+| 变动日志 | `/admin/cmspro/dormitory/logs` | — |
+| 应用设置 | `/admin/cmspro/dormitory/settings` | — |
+
+---
+
+## 六、开放 API 使用
+
+### 6.1 认证流程
+
+1. 使用**后台管理员账号密码**换取令牌：
+
+```http
+POST /api/dormitory/login
+Content-Type: application/json
+
+{"username": "admin", "password": "你的后台密码", "name": "客户端名称（可选）"}
+```
+
+返回 `data.token`（明文仅返回一次，服务端只存 SHA256 哈希），有效期由配置 `token_expire_hours` 决定（默认 168 小时，0 表示永不过期）。
+
+2. 后续请求携带请求头：`Authorization: Bearer {token}`
+
+### 6.2 接口清单（前缀 `/api/dormitory`）
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/login` | 登录换取令牌（限流 5 次/分钟） |
+| GET | `/me` | 当前令牌对应管理员资料 |
+| POST | `/logout` | 注销当前令牌 |
+| GET | `/overview` | 概览统计（楼层/房型/房间各房态/床位/人员/物品/费用） |
+| GET | `/floors`、`/floors/{id}` | 楼层列表/详情 |
+| GET | `/room-types` | 房型列表 |
+| GET | `/rooms`、`/rooms/{id}` | 房间列表/详情（详情含在住人员、联系方式与房间物品） |
+| GET | `/residents`、`/residents/{id}` | 人员资料列表/详情 |
+| GET/POST | `/checkins`、`/checkins/{id}` | 入住记录列表/详情/办理入住 |
+| POST | `/checkins/{id}/checkout` | 办理退宿 |
+| GET/POST | `/fees`、`/fees/{id}` | 费用记录列表/详情/新增 |
+| POST | `/fees/{id}/status` | 更新收款状态（`status`、`paid_date`、`remark`） |
+| GET | `/item-categories` | 物品分类列表 |
+| GET | `/items`、`/items/{id}` | 物品列表/详情 |
+| POST | `/items/{id}/stock-in` | 物品入库（`quantity`、`remark`） |
+| POST | `/items/{id}/assign` | 调入房间（`room_id`、`quantity`、`remark`） |
+| POST | `/items/{id}/room-action` | 房间物品处理（`room_id`、`quantity`、`type`=return/repair/scrap/lost、`remark`） |
+| POST | `/items/{id}/adjust` | 盘点调整（`quantity` 可正可负、`remark`） |
+| GET | `/items/{id}/movements` | 单个物品出入库流水 |
+| GET | `/movements` | 全局出入库流水（只读） |
+| GET | `/logs` | 变动日志（只读） |
+
+### 6.3 响应结构
+
+- 成功：`{"code":0,"message":"...","data":...,"timestamp":...}`
+- 列表：`data` 为 `{"items":[...],"total":N,"page":1,"per_page":20}`
+- 常见错误码：`40100` 令牌缺失/无效（HTTP 401）、`40001` 参数或业务校验失败（HTTP 422）、`40401` 记录不存在（HTTP 404）、`50001` 服务器内部错误（HTTP 500）
+- 处理动作：`POST /checkins` 对应入住；`POST /items/{id}/stock-in` 等对应出入库，均可直接用于小程序/移动端
+
+---
+
+## 七、卸载验证
+
+卸载时 `Install::uninstall()` 按顺序执行：
+
+| 检查项 | 卸载后预期 |
+|--------|-----------|
+| 配置组 `config_groups`（`app_id=cmspro.dormitory`） | 已删除 |
+| 配置项 `config_items`（`app_cmspro_dormitory_*`） | 已删除 |
+| 数据表 `app_cmspro_dormitory_*` | 12 张表全部删除 |
+| `migrations` 表 | 应用迁移记录已删除 |
+| 应用缓存 | `cmspro_dormitory:config:*` 已清理 |
+
+---
+
+## 八、目录结构
+
+```
+app/Apps/CmsproDormitory/
+├── manifest.json                 # 应用元数据：菜单 / 配置组 / 权限 / 安装类
+├── icon.svg                      # 应用图标
+├── ServiceProvider.php           # 路由、视图命名空间、中间件别名、配置合并
+├── Install.php                   # 安装 / 升级 / 卸载（迁移兜底 + 配置三向同步）
+├── helpers.php                   # cmspro_dormitory_config / forget_config_cache / per_page
+├── Config/dormitory.php          # 默认配置
+├── Middleware/DormitoryApiAuth.php
+├── Models/                       # 12 个模型
+├── Services/                     # 10 个业务服务
+├── Controllers/
+│   ├── Admin/                    # 11 个后台控制器 + AdminBaseController
+│   └── Api/                      # 13 个开放 API 控制器 + BaseApiController
+├── Routes/
+│   ├── admin.php                 # 后台页面 + 数据接口
+│   └── api.php                   # 开放 API
+├── Views/Admin/                  # 20 个 Blade 视图
+├── Migrations/                   # 12 个迁移文件
+├── Tests/                        # DormitoryTestCase + 5 个 Feature 测试
+└── doc/                          # 特性清单 / 使用指南 / 扩展指南
+```
+
+---
+
+## 九、常见问题
+
+**Q1：办理入住提示「人员性别与房间性别限制不符」？**
+A：房间设置了性别限制（男/女），而人员性别不匹配。请换房或在房间编辑页把性别限制改为「不限」。
+
+**Q2：退宿后房间没有变回「空闲」？**
+A：检查「应用设置 → 入住设置 → 联动房态」是否开启；联动只会在房间为「空闲/在住」之间切换，不会改动「维修/停用」房间。
+
+**Q3：删除楼层 / 房间 / 人员 / 物品被拒绝？**
+A：楼层下仍有房间、房间仍有入住记录或房间物品、人员有入住记录、物品仓库仍有库存或仍在房间中使用时，系统会拒绝删除并给出原因。请先清理下级数据或改为「停用」。
+
+**Q4：列表每页条数在哪里改？**
+A：「应用设置 → 基础设置 → 每页条数」（1-100），保存后立即生效。
+
+**Q5：开放 API 登录返回 401？**
+A：账号或密码错误、或管理员账号被停用；令牌失效请重新调用 `/api/dormitory/login`。同一 IP 每分钟最多 5 次登录请求。
+
+---
+
+## 十、版本历史
+
+| 版本 | 日期 | 说明 |
+|------|------|------|
+| 1.0.0 | 2026-12-23 | 初始版本 |

@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Apps\CmsproDormitory\Tests\Feature;
+
+use App\Apps\CmsproDormitory\Tests\DormitoryTestCase;
+use App\Models\ConfigGroup;
+use App\Models\ConfigItem;
+
+/**
+ * 后台测试：全部页面渲染、设置保存、操作日志查询
+ */
+class PageSettingLogTest extends DormitoryTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAdmin();
+    }
+
+    public function test_all_admin_pages_render(): void
+    {
+        $pages = [
+            '/admin/cmspro/dormitory/floors',
+            '/admin/cmspro/dormitory/floors/form',
+            '/admin/cmspro/dormitory/room-types',
+            '/admin/cmspro/dormitory/room-types/form',
+            '/admin/cmspro/dormitory/rooms',
+            '/admin/cmspro/dormitory/rooms/form',
+            '/admin/cmspro/dormitory/residents',
+            '/admin/cmspro/dormitory/residents/form',
+            '/admin/cmspro/dormitory/checkins',
+            '/admin/cmspro/dormitory/checkins/form',
+            '/admin/cmspro/dormitory/fees',
+            '/admin/cmspro/dormitory/fees/form',
+            '/admin/cmspro/dormitory/item-categories',
+            '/admin/cmspro/dormitory/item-categories/form',
+            '/admin/cmspro/dormitory/items',
+            '/admin/cmspro/dormitory/items/form',
+            '/admin/cmspro/dormitory/movements',
+            '/admin/cmspro/dormitory/logs',
+            '/admin/cmspro/dormitory/settings',
+        ];
+
+        foreach ($pages as $url) {
+            $res = $this->get($url);
+            $res->assertOk();
+            $html = (string) $res->getContent();
+            $this->assertNotSame('', trim($html), $url . ' 返回了空页面');
+            $this->assertStringContainsString('</html>', $html, $url . ' 页面渲染不完整');
+        }
+    }
+
+    public function test_settings_get_and_update_persists_config(): void
+    {
+        // 预置配置组与 per_page 配置项（模拟安装后的 config_groups / config_items 记录）
+        foreach (['general_settings' => '基础设置', 'checkin_settings' => '入住设置', 'item_settings' => '物品设置'] as $groupName => $groupTitle) {
+            ConfigGroup::create([
+                'name' => $groupTitle,
+                'code' => 'app_cmspro_dormitory_' . $groupName,
+                'app_id' => 'cmspro.dormitory',
+                'sort' => 0,
+                'status' => 1,
+            ]);
+        }
+        ConfigItem::create([
+            'group_id' => 0,
+            'name' => 'per_page',
+            'code' => 'app_cmspro_dormitory_per_page',
+            'value' => '20',
+            'type' => 'text',
+            'sort' => 0,
+            'status' => 1,
+        ]);
+
+        // GET 读取：数据库值优先
+        $get = $this->getJson('/admin/cmspro/dormitory/api/settings');
+        $get->assertOk()->assertJsonPath('code', 0);
+        $this->assertSame('20', (string) $get->json('data.per_page'));
+        $this->assertArrayHasKey('token_expire_hours', $get->json('data'));
+        $this->assertArrayHasKey('low_stock_warn', $get->json('data'));
+
+        // PUT 保存
+        $put = $this->putJson('/admin/cmspro/dormitory/api/settings', [
+            'per_page' => 30,
+            'token_expire_hours' => 24,
+            'auto_room_status' => '0',
+            'low_stock_warn' => 3,
+        ]);
+        $put->assertOk()->assertJsonPath('code', 0);
+
+        $this->assertSame('30', (string) ConfigItem::where('code', 'app_cmspro_dormitory_per_page')->value('value'));
+
+        // 保存后缓存已清，GET 立即读到新值
+        $after = $this->getJson('/admin/cmspro/dormitory/api/settings');
+        $after->assertOk();
+        $this->assertSame('30', (string) $after->json('data.per_page'));
+        $this->assertSame('0', (string) $after->json('data.auto_room_status'));
+
+        // 非法参数校验
+        $this->putJson('/admin/cmspro/dormitory/api/settings', [
+            'per_page' => 0,
+            'token_expire_hours' => 24,
+            'low_stock_warn' => 3,
+        ])->assertStatus(422);
+    }
+
+    public function test_logs_list_and_date_range_filter(): void
+    {
+        // 触发一条楼层新增日志
+        $this->postJson('/admin/cmspro/dormitory/api/floors', [
+            'name' => '测试楼层',
+            'building' => 'A栋',
+            'floor_no' => 1,
+        ])->assertOk()->assertJsonPath('code', 0);
+
+        $today = date('Y-m-d');
+
+        $list = $this->getJson('/admin/cmspro/dormitory/api/logs?module=floor&date_range=' . urlencode($today . '~' . $today));
+        $list->assertOk()->assertJsonPath('code', 0);
+        $this->assertGreaterThanOrEqual(1, (int) $list->json('count'));
+        $this->assertSame('floor', $list->json('data.0.module'));
+
+        // 区间外日期 → 无数据
+        $empty = $this->getJson('/admin/cmspro/dormitory/api/logs?module=floor&date_range=' . urlencode('2020-01-01~2020-01-02'));
+        $empty->assertOk()->assertJsonPath('count', 0);
+
+        // 关键词筛选
+        $kw = $this->getJson('/admin/cmspro/dormitory/api/logs?keyword=' . urlencode('测试楼层'));
+        $kw->assertOk();
+        $this->assertGreaterThanOrEqual(1, (int) $kw->json('count'));
+    }
+}

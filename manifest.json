@@ -1,0 +1,303 @@
+{
+    "id": "cmspro.dormitory",
+    "name": "宿舍管理",
+    "description": "宿舍人员入住与物品台账管理：支持楼层与自定义房型、房间管理、入住与退宿登记、押金租金记录、物品仓库出入库与房间调拨、变动日志及开放 API。",
+    "version": "1.0.0",
+    "author": "CmsPro",
+    "author_url": "https://www.cmspro.cn",
+    "icon": "fa fa-bed",
+    "require": {
+        "php": ">=8.3",
+        "cmspro": ">=5.0.0"
+    },
+    "providers": [
+        "ServiceProvider"
+    ],
+    "install": "Install",
+    "menus": [
+        {
+            "title": "宿舍管理",
+            "icon": "fa fa-bed",
+            "code": "admin_cmspro_dormitory",
+            "order": 95,
+            "children": [
+                {
+                    "title": "楼层管理",
+                    "icon": "fa fa-building",
+                    "path": "/admin/cmspro/dormitory/floors",
+                    "code": "admin_cmspro_dormitory_floors",
+                    "order": 1
+                },
+                {
+                    "title": "房型管理",
+                    "icon": "fa fa-th-large",
+                    "path": "/admin/cmspro/dormitory/room-types",
+                    "code": "admin_cmspro_dormitory_room_types",
+                    "order": 2
+                },
+                {
+                    "title": "房间管理",
+                    "icon": "fa fa-home",
+                    "path": "/admin/cmspro/dormitory/rooms",
+                    "code": "admin_cmspro_dormitory_rooms",
+                    "order": 3
+                },
+                {
+                    "title": "人员资料",
+                    "icon": "fa fa-user",
+                    "path": "/admin/cmspro/dormitory/residents",
+                    "code": "admin_cmspro_dormitory_residents",
+                    "order": 4
+                },
+                {
+                    "title": "入住登记",
+                    "icon": "fa fa-sign-in",
+                    "path": "/admin/cmspro/dormitory/checkins",
+                    "code": "admin_cmspro_dormitory_checkins",
+                    "order": 5
+                },
+                {
+                    "title": "费用记录",
+                    "icon": "fa fa-money",
+                    "path": "/admin/cmspro/dormitory/fees",
+                    "code": "admin_cmspro_dormitory_fees",
+                    "order": 6
+                },
+                {
+                    "title": "物品分类",
+                    "icon": "fa fa-tags",
+                    "path": "/admin/cmspro/dormitory/item-categories",
+                    "code": "admin_cmspro_dormitory_item_categories",
+                    "order": 7
+                },
+                {
+                    "title": "物品台账",
+                    "icon": "fa fa-cube",
+                    "path": "/admin/cmspro/dormitory/items",
+                    "code": "admin_cmspro_dormitory_items",
+                    "order": 8
+                },
+                {
+                    "title": "出入库记录",
+                    "icon": "fa fa-exchange",
+                    "path": "/admin/cmspro/dormitory/movements",
+                    "code": "admin_cmspro_dormitory_movements",
+                    "order": 9
+                },
+                {
+                    "title": "变动日志",
+                    "icon": "fa fa-history",
+                    "path": "/admin/cmspro/dormitory/logs",
+                    "code": "admin_cmspro_dormitory_logs",
+                    "order": 10
+                },
+                {
+                    "title": "应用设置",
+                    "icon": "fa fa-cog",
+                    "path": "/admin/cmspro/dormitory/settings",
+                    "code": "admin_cmspro_dormitory_settings",
+                    "order": 11
+                }
+            ]
+        }
+    ],
+    "config_groups": [
+        {
+            "name": "general_settings",
+            "title": "基础设置",
+            "items": [
+                {
+                    "name": "per_page",
+                    "title": "每页条数",
+                    "type": "number",
+                    "value": "20",
+                    "tips": "后台列表每页显示的记录条数，建议 10-50，未指定时按此值分页"
+                },
+                {
+                    "name": "token_expire_hours",
+                    "title": "令牌有效期",
+                    "type": "number",
+                    "value": "168",
+                    "tips": "开放 API 登录令牌的有效时长（小时），默认 168 小时（7 天），0 表示永不过期"
+                }
+            ]
+        },
+        {
+            "name": "checkin_settings",
+            "title": "入住设置",
+            "items": [
+                {
+                    "name": "auto_room_status",
+                    "title": "联动房态",
+                    "type": "switch",
+                    "value": "1",
+                    "tips": "开启后入住登记自动把房间置为在住、退宿后无在住人员自动置为空闲；关闭后房态仅手工维护"
+                }
+            ]
+        },
+        {
+            "name": "item_settings",
+            "title": "物品设置",
+            "items": [
+                {
+                    "name": "low_stock_warn",
+                    "title": "库存预警值",
+                    "type": "number",
+                    "value": "0",
+                    "tips": "仓库库存低于该值时列表标红预警，0 表示不预警"
+                }
+            ]
+        }
+    ],
+    "permissions": [
+        {
+            "code": "cmspro.dormitory.manage",
+            "name": "宿舍管理（总权限）"
+        },
+        {
+            "code": "cmspro.dormitory.floor.view",
+            "name": "查看楼层"
+        },
+        {
+            "code": "cmspro.dormitory.floor.create",
+            "name": "新增楼层"
+        },
+        {
+            "code": "cmspro.dormitory.floor.update",
+            "name": "编辑楼层"
+        },
+        {
+            "code": "cmspro.dormitory.floor.delete",
+            "name": "删除楼层"
+        },
+        {
+            "code": "cmspro.dormitory.roomtype.view",
+            "name": "查看房型"
+        },
+        {
+            "code": "cmspro.dormitory.roomtype.create",
+            "name": "新增房型"
+        },
+        {
+            "code": "cmspro.dormitory.roomtype.update",
+            "name": "编辑房型"
+        },
+        {
+            "code": "cmspro.dormitory.roomtype.delete",
+            "name": "删除房型"
+        },
+        {
+            "code": "cmspro.dormitory.room.view",
+            "name": "查看房间"
+        },
+        {
+            "code": "cmspro.dormitory.room.create",
+            "name": "新增房间"
+        },
+        {
+            "code": "cmspro.dormitory.room.update",
+            "name": "编辑房间"
+        },
+        {
+            "code": "cmspro.dormitory.room.delete",
+            "name": "删除房间"
+        },
+        {
+            "code": "cmspro.dormitory.resident.view",
+            "name": "查看人员资料"
+        },
+        {
+            "code": "cmspro.dormitory.resident.create",
+            "name": "新增人员资料"
+        },
+        {
+            "code": "cmspro.dormitory.resident.update",
+            "name": "编辑人员资料"
+        },
+        {
+            "code": "cmspro.dormitory.resident.delete",
+            "name": "删除人员资料"
+        },
+        {
+            "code": "cmspro.dormitory.checkin.view",
+            "name": "查看入住登记"
+        },
+        {
+            "code": "cmspro.dormitory.checkin.create",
+            "name": "办理入住"
+        },
+        {
+            "code": "cmspro.dormitory.checkin.update",
+            "name": "编辑入住/办理退宿"
+        },
+        {
+            "code": "cmspro.dormitory.checkin.delete",
+            "name": "删除入住记录"
+        },
+        {
+            "code": "cmspro.dormitory.fee.view",
+            "name": "查看费用记录"
+        },
+        {
+            "code": "cmspro.dormitory.fee.create",
+            "name": "新增费用记录"
+        },
+        {
+            "code": "cmspro.dormitory.fee.update",
+            "name": "编辑费用记录"
+        },
+        {
+            "code": "cmspro.dormitory.fee.delete",
+            "name": "删除费用记录"
+        },
+        {
+            "code": "cmspro.dormitory.itemcategory.view",
+            "name": "查看物品分类"
+        },
+        {
+            "code": "cmspro.dormitory.itemcategory.create",
+            "name": "新增物品分类"
+        },
+        {
+            "code": "cmspro.dormitory.itemcategory.update",
+            "name": "编辑物品分类"
+        },
+        {
+            "code": "cmspro.dormitory.itemcategory.delete",
+            "name": "删除物品分类"
+        },
+        {
+            "code": "cmspro.dormitory.item.view",
+            "name": "查看物品台账"
+        },
+        {
+            "code": "cmspro.dormitory.item.create",
+            "name": "新增物品"
+        },
+        {
+            "code": "cmspro.dormitory.item.update",
+            "name": "编辑物品"
+        },
+        {
+            "code": "cmspro.dormitory.item.delete",
+            "name": "删除物品"
+        },
+        {
+            "code": "cmspro.dormitory.item.stock",
+            "name": "物品出入库/调拨"
+        },
+        {
+            "code": "cmspro.dormitory.movement.view",
+            "name": "查看出入库记录"
+        },
+        {
+            "code": "cmspro.dormitory.log.view",
+            "name": "查看变动日志"
+        },
+        {
+            "code": "cmspro.dormitory.setting.edit",
+            "name": "修改应用设置"
+        }
+    ],
+    "runtime_files": []
+}

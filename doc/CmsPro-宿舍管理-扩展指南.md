@@ -1,0 +1,177 @@
+# CmsPro 宿舍管理扩展指南
+
+> 版本：1.0.0 | 更新日期：2026-12-23
+> 适用应用：CmsproDormitory v1.0.0+
+
+---
+
+## 一、概述
+
+本指南说明**其他应用或本应用二次开发**如何调用宿舍管理应用的业务能力。本应用提供三种扩展方式：
+
+| 方式 | 适用场景 | 是否需 use 本应用类 |
+|------|---------|------------------|
+| 1. 全局辅助函数 | 读取应用配置（每页条数等） | 否（函数存在性判断即可） |
+| 2. Service 容器调用 | 在 PHP 中直接办理入住/退宿、物品出入库、查询统计 | 是（建议 `class_exists` 保护） |
+| 3. 开放 API（HTTP） | 小程序、移动端、第三方系统跨语言调用 | 否（HTTP + Bearer Token） |
+
+**弱依赖原则**：本应用可能未安装或未启用。接入前请先用 `class_exists` / 路由探测做保护，不可用时降级跳过，避免接入方报错。
+
+本应用当前版本**未注册钩子**（Action / Filter），也无自定义钩子点。
+
+---
+
+## 二、前置检查（可选）
+
+```php
+// 探测本应用服务是否可用（类已加载 + 数据表就绪）
+if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
+    $checkin = app(\App\Apps\CmsproDormitory\Services\CheckinService::class);
+    // 调用业务方法
+}
+```
+
+---
+
+## 三、Service 层调用
+
+### 3.1 服务类清单
+
+| Service | 职责 |
+|---------|------|
+| `FloorService` | 楼层分页、选项、增删改 |
+| `RoomTypeService` | 房型分页、选项（含 `default_rent` / `default_deposit`）、增删改 |
+| `RoomService` | 房间分页、详情（在住人员 + 房间物品）、选项、增删改、`refreshOccupancy()` |
+| `ResidentService` | 人员分页（含在住筛选）、选项、增删改 |
+| `CheckinService` | 入住分页、选项、详情、办理入住 / 退宿、删除、`livingByRoom()` |
+| `FeeService` | 费用分页、详情、增删改 |
+| `ItemCategoryService` | 物品分类分页、选项、增删改 |
+| `ItemService` | 物品分页、选项、入库 / 调拨 / 房间处理 / 盘点、流水、房间物品 |
+| `LogService` | 变动日志记录 `record()`、分页 `paginate()`、日期区间解析 |
+| `AuthService` | 开放 API 登录签发令牌、注销、管理员资料 |
+
+### 3.2 公共方法签名（各业务 Service 通用）
+
+| 方法 | 签名 | 说明 |
+|------|------|------|
+| `paginate` | `paginate(array $filters = [], int $page = 1, int $perPage = 20): array` | 返回 `['total' => int, 'list' => array]` |
+| `find` | `find(int $id): Model` | 不存在抛 `ModelNotFoundException` |
+| `create` | `create(array $data): Model` | 业务校验失败抛 `InvalidArgumentException` |
+| `update` | `update(int $id, array $data): Model` | 同上 |
+| `delete` | `delete(int $id): void` | 存在下级数据/占用时抛 `InvalidArgumentException` |
+
+### 3.3 业务专属方法
+
+| 类 · 方法 | 签名 | 说明 |
+|-----------|------|------|
+| `FloorService::options` | `options(): array` | `id / label / building / name` |
+| `FloorService::buildings` | `buildings(): array` | 已使用楼栋列表 |
+| `RoomTypeService::options` | `options(): array` | `id / label / capacity / default_rent / default_deposit` |
+| `RoomService::detail` | `detail(int $id): Room` | 含关联在住记录与房间物品 |
+| `RoomService::options` | `options(bool $onlyAvailable = false): array` | 房间下拉 |
+| `RoomService::refreshOccupancy` | `refreshOccupancy(int $roomId): void` | 重算在住人数并按联动开关切换空闲/在住 |
+| `ResidentService::options` | `options(): array` | `id / label / name / gender / gender_name / phone` |
+| `ResidentService::isLiving` | `isLiving(int $residentId): bool` | 是否当前在住 |
+| `CheckinService::create` | `create(array $data): Checkin` | 办理入住（校验性别/容量/房态/重复入住并联动房态） |
+| `CheckinService::checkout` | `checkout(int $id, array $data = []): Checkin` | 办理退宿（`checkout_date` / `deposit_status` / `remark`） |
+| `CheckinService::options` | `options(bool $livingOnly = true): array` | 入住记录下拉 |
+| `CheckinService::livingByRoom` | `livingByRoom(int $roomId): array` | 房间在住人员（含联系方式） |
+| `ItemService::options` | `options(): array` | 物品下拉（含库存、单位） |
+| `ItemService::stockIn` | `stockIn(int $id, int $qty, string $remark = ''): Item` | 仓库入库 |
+| `ItemService::assign` | `assign(int $id, int $roomId, int $qty, string $remark = ''): Item` | 仓库 → 房间 |
+| `ItemService::roomAction` | `roomAction(int $id, int $roomId, int $qty, string $type, string $remark = ''): Item` | `type`：`return` / `repair` / `scrap` / `lost` |
+| `ItemService::adjust` | `adjust(int $id, int $qty, string $remark = ''): Item` | 盘点调整，`qty` 可正可负 |
+| `ItemService::movements` | `movements(array $filters = [], int $page = 1, int $perPage = 20): array` | 出入库流水（`item_id` / `room_id` / `type`） |
+| `ItemService::roomItems` | `roomItems(int $roomId): array` | 房间内物品列表 |
+| `LogService::paginate` | `paginate(array $filters = [], int $page = 1, int $perPage = 20): array` | 日志查询（`module` / `keyword` / `date_range`） |
+| `LogService::record` | `record(string $module, string $action, int $targetId, string $summary): void` | 写入变动日志 |
+| `AuthService::login` | `login(string $username, string $password, string $name = '开放接口'): array` | 返回含 `token`（明文）与 `admin` |
+| `AuthService::revoke` | `revoke(string $plainToken): void` | 注销令牌 |
+| `AuthService::adminProfile` | `adminProfile(int $adminId): ?array` | 管理员资料 |
+
+### 3.4 调用示例
+
+```php
+use App\Apps\CmsproDormitory\Services\CheckinService;
+use App\Apps\CmsproDormitory\Services\ItemService;
+
+try {
+    // 为其他业务（如门禁/考勤）办理入住
+    $checkin = app(CheckinService::class)->create([
+        'resident_id' => 12,
+        'room_id' => 3,
+        'checkin_date' => '2026-12-23',
+    ]);
+
+    // 从仓库调拨 1 台空调到该房间
+    app(ItemService::class)->assign(5, 3, 1, '其他应用联动调拨');
+} catch (\InvalidArgumentException $e) {
+    // 业务校验失败（人员已在住、房间已满、性别不符、库存不足等），message 可直接展示
+}
+```
+
+---
+
+## 四、开放 API
+
+适合非 PHP 调用方（小程序 / H5 / 第三方系统），完整接口清单见《使用指南》第六章。要点：
+
+- 登录：`POST /api/dormitory/login`（后台管理员账号密码），取 `data.token`
+- 认证头：`Authorization: Bearer {token}`
+- 响应：`{code, message, data, timestamp}`，`code=0` 成功
+- 写操作：办理入住 `POST /api/dormitory/checkins`；退宿 `POST /api/dormitory/checkins/{id}/checkout`；费用 `POST /api/dormitory/fees`、`/fees/{id}/status`；物品 `/items/{id}/stock-in|assign|room-action|adjust`
+
+---
+
+## 五、辅助函数
+
+| 函数 | 签名 | 返回 | 说明 |
+|------|------|------|------|
+| `cmspro_dormitory_config` | `(string $key, mixed $default = null)` | `mixed` | 读取应用配置（优先 `config_items`，回退 `Config/dormitory.php`，带缓存） |
+| `cmspro_dormitory_forget_config_cache` | `(array $keys)` | `void` | 清理指定配置键缓存 |
+| `cmspro_dormitory_per_page` | `()` | `int` | 后台列表每页条数（1-100，非法值回退 20） |
+
+```php
+// 读取库存预警值
+$warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
+```
+
+---
+
+## 六、模型引用
+
+全部模型位于 `App\Apps\CmsproDormitory\Models\`，继承 `App\Models\BaseModel`（时间字段 `create_time` / `update_time`）：
+
+| 模型 | 表 | 关键关联 / 常量 |
+|------|----|----------------|
+| `Floor` | `app_cmspro_dormitory_floors` | `rooms()` hasMany Room |
+| `RoomType` | `app_cmspro_dormitory_room_types` | `rooms()` |
+| `Room` | `app_cmspro_dormitory_rooms` | `floor()`、`roomType()`（序列化为 `floor` / `room_type`）、`checkins()`、`roomItems()`；常量见特性清单 4.3 |
+| `Resident` | `app_cmspro_dormitory_residents` | `checkins()`；`GENDER_*`、`STATUS_*` |
+| `Checkin` | `app_cmspro_dormitory_checkins` | `resident()`、`room()`；`STATUS_LIVING/CHECKED_OUT`、`DEPOSIT_*` |
+| `FeeRecord` | `app_cmspro_dormitory_fee_records` | `resident()`、`room()`、`checkin()`；`TYPE_*`、`STATUS_*` |
+| `ItemCategory` | `app_cmspro_dormitory_item_categories` | `items()` |
+| `Item` | `app_cmspro_dormitory_items` | `category()`、`roomItems()`；`STATUS_ENABLED/DISABLED` |
+| `RoomItem` | `app_cmspro_dormitory_room_items` | `room()`、`item()` |
+| `ItemMovement` | `app_cmspro_dormitory_item_movements` | `item()`、`room()`；`TYPE_*` |
+| `ChangeLog` | `app_cmspro_dormitory_change_logs` | `moduleOptions()`、`actionName()` |
+| `ApiToken` | `app_cmspro_dormitory_api_tokens` | `admin()`；`generateToken()`、`findValidToken()` |
+
+---
+
+## 七、注意事项
+
+1. **事务与并发**：物品出入库与入住退宿已在 Service 内部使用事务与行锁，调用方不要在外层重复包事务，直接调用 Service 方法即可；捕获 `InvalidArgumentException` 展示 `getMessage()`。
+2. **数据隔离**：查询本应用数据请通过上述模型/Service，不要直接写 SQL 拼表名；表前缀固定为 `app_cmspro_dormitory_`。
+3. **配置缓存**：直接修改 `config_items` 后需调用 `cmspro_dormitory_forget_config_cache(['per_page', ...])`，否则 1 小时内读到旧值。
+4. **开放 API 令牌**：令牌启用/停用由 `ApiToken::status` 控制，删除令牌即失效；令牌只存哈希，明文仅在登录响应中出现一次，无法回查。
+5. **不依赖框架核心**：接入方不要依赖本应用的内部控制器或视图，扩展协作请使用 Service、辅助函数与开放 API。
+6. **日期格式**：接口与模型日期统一 `Y-m-d`、日期时间统一 `Y-m-d H:i:s`，勿传 ISO 8601 字符串。
+
+---
+
+## 八、版本与更新日志
+
+| 版本 | 日期 | 更新人 | 说明 |
+|------|------|--------|------|
+| 1.0.0 | 2026-12-23 | 开发团队 | 初始版本 |
