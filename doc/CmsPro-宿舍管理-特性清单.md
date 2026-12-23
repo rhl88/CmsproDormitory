@@ -26,12 +26,14 @@
 |---|------|------|---------|
 | 9 | 后台管理端（admin） | 中间件 `['web','auth:admin','permission:admin']`，前缀 `/admin/cmspro/dormitory` | `Routes/admin.php` / `Controllers/Admin/` |
 | 10 | 开放 API（OpenAPI） | 无 web 会话与 CSRF，前缀 `/api/dormitory`，Bearer Token 认证（`dormitory.auth`） | `Routes/api.php` / `Controllers/Api/` / `Middleware/DormitoryApiAuth.php` |
+| 10.1 | H5 移动端 | 单页移动端应用，公开访问（`web` 中间件，无需后台会话），前缀 `/h5/dormitory`；页面内用管理员账号登录开放 API 获取 Bearer Token（localStorage 持久化），提供首页概览、办理入住、入住/费用/房间记录查询、退宿、标记已缴与快速新增人员 | `Routes/h5.php` / `Controllers/H5/H5Controller.php` / `Views/H5/index.blade.php` |
 
 ## 三、路由系统
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 11 | 路由文件按端拆分 | `admin.php`（后台页面+数据接口）与 `api.php`（开放 API）分离 | `Routes/` |
+| 11 | 路由文件按端拆分 | `admin.php`（后台页面+数据接口）、`api.php`（开放 API）与 `h5.php`（H5 移动端）分离 | `Routes/` |
+| 11.1 | H5 路由注册 | `ServiceProvider::registerRoutes()` 以 `h5/dormitory` 前缀 + `['web']` 中间件加载 `Routes/h5.php`，`GET /h5/dormitory` 返回移动端视图 | `ServiceProvider.php` / `Routes/h5.php` |
 | 12 | 页面/接口分离 | 页面路由挂根路径返回 Blade 视图，数据接口统一挂 `api/` 子前缀 | `Routes/admin.php` |
 | 13 | 路由参数约束 | `{id}` 一律 `whereNumber('id')` 约束 | `Routes/admin.php` / `Routes/api.php` |
 | 14 | 登录限流 | `POST /api/dormitory/login` 挂 `throttle:5,1` | `Routes/api.php` |
@@ -161,6 +163,7 @@
 | 38.7 | 物品操作下拉 | 操作列「更多」改为 Layui `dropdown` 点击下拉菜单（调入房间/房间物品处理/盘点调整/查看出入库流水/删除物品，按权限过滤），不再弹层；调入房间、房间物品处理弹窗的房间下拉改为 `lay-search` 可搜索下拉（选项填充后重新渲染） | `Views/Admin/items/index.blade.php` |
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
+| 40.1 | H5 移动端视图 | 纯 CSS + 原生 JS 单文件移动端 SPA（无外部 CDN 依赖）：登录页（账号密码换令牌）、底部四 Tab（首页/入住/记录/我的）、首页概览与当前在住、办理入住（人员/房间底部弹层选择器带搜索、按人员性别过滤可入住房间、自动带出租金押金、现场新增人员）、记录（入住记录搜索/状态筛选/退宿、费用记录筛选/标记已缴、房间列表与详情弹层展示在住人员及房间物品）；统一底部弹层、对话框、Toast 与加载遮罩 | `Views/H5/index.blade.php` |
 
 ## 十一、菜单系统
 
@@ -174,10 +177,11 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 40 个用例（1103 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），8 个 Feature 测试文件 44 个用例（1159 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
+| 46.1 | H5 移动端 | H5 页面公开访问与移动端结构渲染；开放 API `POST /residents` 现场新增人员、未登录 401、校验 422；「新增人员 → 入住 → 人员筛选变化 → 概览/房间详情 → 记录查询 → 退宿」闭环；费用创建/标记已缴/按状态与关键词查询、房间列表与详情 | `Tests/Feature/H5Test.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -195,3 +199,4 @@
 | 1.0.0 房间表单布局 | 2026-12-23 | 房间表单新增「房间信息」区块标题：所在楼层/房型/房间号、房间名称/可住人数/性别限制、面积/租金/押金三列同行，房态/排序两列同行；房间表单弹窗加宽至 1020px；PageSettingLogTest 增加布局结构断言 |
 | 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（表 `app_cmspro_dormitory_buildings`，迁移 000014）：楼层列表页搜索行右侧「楼栋管理」弹出层完成楼栋增删改查；楼层表单所属楼栋由文本输入改为下拉选择；楼栋改名同步楼层、有楼层引用时禁止删除；变动日志增加 `building` 模块；新增 `BuildingTest` |
 | 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |
+| 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`）：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `Tests/Feature/H5Test.php` 4 个用例 |

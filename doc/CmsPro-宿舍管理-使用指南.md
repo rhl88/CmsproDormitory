@@ -135,6 +135,12 @@ flowchart LR
 | 变动日志 | `/admin/cmspro/dormitory/logs` | — |
 | 应用设置 | `/admin/cmspro/dormitory/settings` | — |
 
+### 5.1 H5 移动端
+
+| 入口 | 说明 |
+|------|------|
+| `/h5/dormitory` | 移动端单页应用（不占后台菜单，手机浏览器直接访问）。使用 CMSPro 管理员账号密码登录后即可：查看宿舍概览与当前在住；办理入住（搜索选择人员与可入住房间、按性别过滤房间、自动带出租金押金、现场快速新增人员）；查询入住记录（按姓名/电话/房间号搜索、在住/已退宿筛选、办理退宿）；查询费用记录（按状态筛选、搜索、标记已缴）；查看房间列表及详情（在住人员、联系电话、房间物品）；退出登录。页面通过开放 API 操作，登录令牌保存在浏览器本地，过期或失效会自动回到登录页。 |
+
 ---
 
 ## 六、开放 API 使用
@@ -165,7 +171,8 @@ Content-Type: application/json
 | GET | `/floors`、`/floors/{id}` | 楼层列表/详情 |
 | GET | `/room-types` | 房型列表 |
 | GET | `/rooms`、`/rooms/{id}` | 房间列表/详情（详情含在住人员、联系方式与房间物品） |
-| GET | `/residents`、`/residents/{id}` | 人员资料列表/详情 |
+| GET | `/residents`、`/residents/{id}` | 人员资料列表/详情（列表项含 `in_room`、`room_name`，支持 `keyword`/`status`/`in_room`） |
+| POST | `/residents` | 快速新增人员（供 H5 办理入住现场登记：`name` 必填，`gender`/`phone`/`id_card`/`org`/`emergency_contact`/`emergency_phone`/`remark` 选填） |
 | GET/POST | `/checkins`、`/checkins/{id}` | 入住记录列表/详情/办理入住 |
 | POST | `/checkins/{id}/checkout` | 办理退宿 |
 | GET/POST | `/fees`、`/fees/{id}` | 费用记录列表/详情/新增 |
@@ -220,13 +227,16 @@ app/Apps/CmsproDormitory/
 ├── Services/                     # 11 个业务服务
 ├── Controllers/
 │   ├── Admin/                    # 12 个后台控制器 + AdminBaseController
-│   └── Api/                      # 开放 API 控制器 + BaseApiController
+│   ├── Api/                      # 开放 API 控制器 + BaseApiController
+│   └── H5/                       # H5 移动端页面控制器（H5Controller）
 ├── Routes/
 │   ├── admin.php                 # 后台页面 + 数据接口
-│   └── api.php                   # 开放 API
+│   ├── api.php                   # 开放 API
+│   └── h5.php                    # H5 移动端单页入口
 ├── Views/Admin/                  # 21 个 Blade 视图（新增 buildings/index、buildings/form）
+├── Views/H5/                     # H5 移动端单页视图（index.blade.php）
 ├── Migrations/                   # 14 个迁移文件（13 张表 + 基础字段补齐）
-├── Tests/                        # DormitoryTestCase + 7 个 Feature 测试
+├── Tests/                        # DormitoryTestCase + 8 个 Feature 测试
 ├── README.md                     # 应用说明
 └── doc/                          # 特性清单 / 使用指南 / 扩展指南
 ```
@@ -266,3 +276,4 @@ A：账号或密码错误、或管理员账号被停用；令牌失效请重新�
 | 1.0.0 入住列表列对齐 | 2026-12-23 | 修复入住登记列表表头与数据列错位：房间列改为自适应列宽，随容器宽度伸缩 |
 | 1.0.0 人员表单布局 | 2026-12-23 | 人员新增/编辑弹窗改为 1020px × 490px，姓名与性别同一行显示，其余字段两列排布 |
 | 1.0.0 房间表单布局 | 2026-12-23 | 房间表单增加「房间信息」区块标题，按 楼层/房型/房间号、可住人数/性别限制、房态/排序、面积/租金/押金 同行分组排布，弹窗加宽至 1020px |
+| 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端 `/h5/dormitory`：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 4 个用例 |

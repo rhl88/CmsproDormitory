@@ -38,6 +38,33 @@ class ResidentController extends BaseApiController
     }
 
     /**
+     * POST /api/dormitory/residents 快速新增人员（供 H5 办理入住时现场登记）
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50'],
+            'gender' => ['nullable', 'integer', 'in:0,1,2'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'id_card' => ['nullable', 'string', 'max:30'],
+            'org' => ['nullable', 'string', 'max:100'],
+            'emergency_contact' => ['nullable', 'string', 'max:50'],
+            'emergency_phone' => ['nullable', 'string', 'max:30'],
+            'remark' => ['nullable', 'string', 'max:255'],
+        ], [
+            'name.required' => '请填写姓名',
+            'name.max' => '姓名不能超过 50 个字符',
+            'gender.in' => '性别取值不合法',
+        ]);
+
+        return $this->handle(function () use ($validated): JsonResponse {
+            $resident = $this->residentService->create($validated);
+
+            return $this->ok($resident->toArray(), '人员资料已保存');
+        }, '开放 API 新增人员异常');
+    }
+
+    /**
      * GET /api/dormitory/residents/{id}
      */
     public function show($id): JsonResponse

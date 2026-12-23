@@ -47,8 +47,9 @@ Route::middleware('dormitory.auth')->group(function () {
     Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
     Route::get('/rooms/{id}', [RoomController::class, 'show'])->whereNumber('id')->name('rooms.show');
 
-    // 人员资料
+    // 人员资料（查询 + H5 快速新增人员）
     Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
+    Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
     Route::get('/residents/{id}', [ResidentController::class, 'show'])->whereNumber('id')->name('residents.show');
 
     // 入住登记（查询 + 办理入住 + 办理退宿）

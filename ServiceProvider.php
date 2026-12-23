@@ -101,6 +101,12 @@ class ServiceProvider extends BaseServiceProvider
             ->namespace('App\Apps\CmsproDormitory\Controllers\Api')
             ->middleware(['dormitory.json'])
             ->group(base_path(self::APP_PATH . '/Routes/api.php'));
+
+        // H5 移动端单页（公开访问，数据交互走开放 API）
+        Route::prefix('h5/dormitory')
+            ->namespace('App\Apps\CmsproDormitory\Controllers\H5')
+            ->middleware(['web'])
+            ->group(base_path(self::APP_PATH . '/Routes/h5.php'));
     }
 
     /**

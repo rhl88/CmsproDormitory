@@ -24,18 +24,21 @@ CmsproDormitory/
 ├── Config/dormitory.php              # 默认配置值
 ├── Routes/
 │   ├── admin.php                     # 后台页面与数据接口路由
-│   └── api.php                       # 开放 API 路由（强制 JSON）
+│   ├── api.php                       # 开放 API 路由（强制 JSON）
+│   └── h5.php                        # H5 移动端单页路由（/h5/dormitory）
 ├── Controllers/
 │   ├── Admin/                        # 后台控制器（含 BuildingController）+ AdminBaseController
-│   └── Api/                          # 开放 API 控制器 + BaseApiController
+│   ├── Api/                          # 开放 API 控制器 + BaseApiController
+│   └── H5/                           # H5 移动端页面控制器（H5Controller）
 ├── Middleware/
 │   ├── DormitoryApiAuth.php          # 开放 API Bearer Token 鉴权
 │   └── ForceJsonResponse.php         # 开放 API 强制 JSON 响应别名 dormitory.json
 ├── Models/                           # 13 个模型（app_cmspro_dormitory_ 前缀）
 ├── Services/                         # 11 个业务服务（事务、行锁、日志）
 ├── Migrations/                       # 14 个迁移文件（13 张业务表 + 基础字段补齐）
-├── Tests/                            # DormitoryTestCase + 7 个 Feature 测试文件
+├── Tests/                            # DormitoryTestCase + 8 个 Feature 测试文件
 ├── Views/Admin/                      # 21 个后台 Blade 视图
+├── Views/H5/                         # H5 移动端单页视图（index.blade.php）
 ├── Install.php                       # 安装 / 升级 / 卸载逻辑
 ├── ServiceProvider.php               # 路由、视图、中间件别名、配置注册
 ├── helpers.php                       # 应用辅助函数

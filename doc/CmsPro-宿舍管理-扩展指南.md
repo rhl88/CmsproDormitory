@@ -123,7 +123,8 @@ try {
 - 登录：`POST /api/dormitory/login`（后台管理员账号密码），取 `data.token`
 - 认证头：`Authorization: Bearer {token}`
 - 响应：`{code, message, data, timestamp}`，`code=0` 成功
-- 写操作：办理入住 `POST /api/dormitory/checkins`；退宿 `POST /api/dormitory/checkins/{id}/checkout`；费用 `POST /api/dormitory/fees`、`/fees/{id}/status`；物品 `/items/{id}/stock-in|assign|room-action|adjust`
+- 写操作：办理入住 `POST /api/dormitory/checkins`；退宿 `POST /api/dormitory/checkins/{id}/checkout`；快速新增人员 `POST /api/dormitory/residents`（H5 现场登记使用）；费用 `POST /api/dormitory/fees`、`/fees/{id}/status`；物品 `/items/{id}/stock-in|assign|room-action|adjust`
+- H5 移动端：应用内置单页 `/h5/dormitory`（`Routes/h5.php` + `Controllers/H5/H5Controller.php` + `Views/H5/index.blade.php`），不依赖外部 CDN，按需可仿照其方式用开放 API 自建前端页面
 
 ---
 
@@ -182,3 +183,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | 1.0.0 | 2026-12-23 | 开发团队 | 初始版本 |
 | 1.0.0 验收整改 | 2026-12-23 | 开发团队 | 迁移 000013 为 `room_items` / `item_movements` / `change_logs` 补齐 `status`（及后两者 `update_time`）并补充模型常量；开放 API 增加强制 JSON 中间件；新增验收回归测试与 README |
 | 1.0.0 楼栋管理 | 2026-12-23 | 开发团队 | 新增 `Building` 模型与 `BuildingService`（迁移 000014 建 `app_cmspro_dormitory_buildings`）；`FloorService::buildings()` 改由楼栋管理表提供启用楼栋；楼层保存兜底建楼栋；变动日志新增 `building` 模块 |
+| 1.0.0 H5 移动端 | 2026-12-23 | 开发团队 | 新增 H5 单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`），通过开放 API 完成登录、概览、办理入住、记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 用例 |
