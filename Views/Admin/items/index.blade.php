@@ -90,10 +90,11 @@
 <script src="{{ asset('CmsProUi/component/layui/layui.js') }}"></script>
 <script src="{{ asset('CmsProUi/component/pear/pear.js') }}"></script>
 <script>
-layui.use(['table', 'form', 'layer'], function () {
+layui.use(['table', 'form', 'layer', 'dropdown'], function () {
     var table = layui.table;
     var form = layui.form;
     var layer = layui.layer;
+    var dropdown = layui.dropdown;
     var $ = layui.$;
 
     form.render();
@@ -161,6 +162,7 @@ layui.use(['table', 'form', 'layer'], function () {
         response: { statusCode: 0 },
         done: function () {
             applyPermission();
+            bindMoreDropdowns();
         },
         cols: [[
             { type: 'checkbox' },
@@ -203,7 +205,7 @@ layui.use(['table', 'form', 'layer'], function () {
                     if (hasPermission('cmspro.dormitory.item.update')) {
                         html += '<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>';
                     }
-                    html += '<a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="more">更多</a>';
+                    html += '<a class="layui-btn layui-btn-xs layui-btn-primary item-more-btn" data-id="' + d.id + '">更多<i class="layui-icon layui-icon-down" style="font-size:10px;margin-left:2px;"></i></a>';
                     return html;
                 }
             }
@@ -258,7 +260,7 @@ layui.use(['table', 'form', 'layer'], function () {
 
         var html = '<div class="action-box"><form class="layui-form" lay-filter="actionForm" id="actionForm">';
         if (action === 'assign' || action === 'roomAction') {
-            html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block"><select name="room_id" id="actionRoom" class="action-select" lay-ignore><option value="">请选择房间</option></select></div></div>';
+            html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block"><select name="room_id" id="actionRoom" lay-search><option value="">请选择房间</option></select></div></div>';
         }
         if (action === 'roomAction') {
             html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block"><select name="type" lay-ignore class="action-select">'
@@ -292,6 +294,7 @@ layui.use(['table', 'form', 'layer'], function () {
                             var opt = '<option value="">请选择房间</option>';
                             res.data.forEach(function (r) { opt += '<option value="' + r.id + '">' + escapeHtml(r.label) + '</option>'; });
                             $('#actionRoom').html(opt);
+                            form.render('select', 'actionForm');
                         }
                     });
                 }
@@ -376,46 +379,58 @@ layui.use(['table', 'form', 'layer'], function () {
         });
     }
 
-    // 「更多」操作菜单
-    function openMore(row) {
-        var items = [];
+    // 「更多」下拉菜单项（按权限过滤）
+    function buildMoreMenu() {
+        var menu = [];
         if (hasPermission('cmspro.dormitory.item.stock')) {
-            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-fluid" data-act="assign">调入房间</button>');
-            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-warm layui-btn-fluid" data-act="roomAction">房间物品处理</button>');
-            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid" data-act="adjust">盘点调整</button>');
+            menu.push({ id: 'assign', title: '调入房间' });
+            menu.push({ id: 'roomAction', title: '房间物品处理' });
+            menu.push({ id: 'adjust', title: '盘点调整' });
         }
         if (hasPermission('cmspro.dormitory.movement.view')) {
-            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-primary layui-btn-fluid" data-act="movements">查看出入库流水</button>');
+            menu.push({ id: 'movements', title: '查看出入库流水' });
         }
         if (hasPermission('cmspro.dormitory.item.delete')) {
-            items.push('<button type="button" class="layui-btn layui-btn-sm layui-btn-danger layui-btn-fluid" data-act="delete">删除物品</button>');
+            menu.push({ id: 'delete', title: '删除物品' });
         }
-        if (items.length === 0) { layer.msg('暂无可执行操作', { icon: 0 }); return; }
-        var html = '<div style="padding:15px;display:flex;flex-direction:column;gap:10px;">' + items.join('') + '</div>';
-        layer.open({
-            end: function () {
-                table.reload('#itemTable');
-            },
-            type: 1,
-            title: '更多操作 - ' + escapeHtml(row.name),
-            area: ['360px', (items.length * 52 + 80) + 'px'],
-            shade: [0.5, '#000'],
-            shadeClose: false,
-            closeBtn: 1,
-            content: html,
-            success: function (layero) {
-                layero.find('button[data-act]').on('click', function () {
-                    var act = $(this).data('act');
-                    layer.closeAll('page');
-                    if (act === 'movements') {
-                        openMovements(row);
-                    } else if (act === 'delete') {
-                        confirmDelete(row);
-                    } else {
-                        openQuantityAction(row, act);
-                    }
-                });
+        return menu;
+    }
+
+    function handleMoreAction(row, act) {
+        if (act === 'movements') {
+            openMovements(row);
+        } else if (act === 'delete') {
+            confirmDelete(row);
+        } else {
+            openQuantityAction(row, act);
+        }
+    }
+
+    // 操作列「更多」：点击按钮展开下拉菜单
+    function bindMoreDropdowns() {
+        var rows = table.cache['itemTable'] || [];
+        var rowMap = {};
+        rows.forEach(function (r) { rowMap[r.id] = r; });
+        $('.item-more-btn').each(function () {
+            var $btn = $(this);
+            if ($btn.data('dropdown-ready')) { return; }
+            var row = rowMap[parseInt($btn.attr('data-id'), 10)];
+            if (!row) { return; }
+            var menu = buildMoreMenu();
+            if (menu.length === 0) {
+                $btn.on('click', function () { layer.msg('暂无可执行操作', { icon: 0 }); });
+                $btn.data('dropdown-ready', true);
+                return;
             }
+            dropdown.render({
+                elem: this,
+                data: menu,
+                trigger: 'click',
+                click: function (item) {
+                    handleMoreAction(row, item.id);
+                }
+            });
+            $btn.data('dropdown-ready', true);
         });
     }
 
@@ -488,8 +503,6 @@ layui.use(['table', 'form', 'layer'], function () {
             openForm(row.id);
         } else if (obj.event === 'stockIn') {
             openQuantityAction(row, 'stockIn');
-        } else if (obj.event === 'more') {
-            openMore(row);
         }
     });
 });

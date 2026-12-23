@@ -133,6 +133,22 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringContainsString("area: ['1020px', '720px']", $indexHtml);
     }
 
+    public function test_item_more_dropdown_and_room_select_search(): void
+    {
+        $html = (string) $this->get('/admin/cmspro/dormitory/items')->assertOk()->getContent();
+
+        // 操作列「更多」改为下拉菜单（layui dropdown），不再弹出层
+        $this->assertStringContainsString("layui.use(['table', 'form', 'layer', 'dropdown']", $html);
+        $this->assertStringContainsString('item-more-btn', $html);
+        $this->assertStringContainsString('dropdown.render(', $html);
+        $this->assertStringNotContainsString('lay-event="more"', $html);
+        $this->assertStringNotContainsString('openMore(', $html);
+
+        // 调入房间 / 房间物品处理的房间下拉支持搜索（lay-search），选项异步填充后重新渲染
+        $this->assertStringContainsString('<select name="room_id" id="actionRoom" lay-search>', $html);
+        $this->assertStringContainsString("form.render('select', 'actionForm')", $html);
+    }
+
     public function test_item_form_modal_height(): void
     {
         $html = (string) $this->get('/admin/cmspro/dormitory/items')->assertOk()->getContent();

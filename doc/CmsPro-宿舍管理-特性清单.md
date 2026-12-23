@@ -158,6 +158,7 @@
 | 38.4 | 入住表单布局 | 办理入住/编辑弹窗 1020px × 490px；入住人员/入住房间两列，床位号/入住日期/预计退宿三列同行，租金/押金/押金状态三列同行，备注整行 | `Views/Admin/checkins/form.blade.php` / `Views/Admin/checkins/index.blade.php` |
 | 38.5 | 费用表单布局 | 新增/编辑费用记录弹窗 1020px × 490px；入住记录/入住人员/房间改为 `lay-search` 可搜索下拉（AJAX 填充后 `form.render('select')` 重建）；入住记录/入住人员/房间、费用类型/金额/周期、应缴日期/实缴日期/缴费状态各三列同行，备注整行 | `Views/Admin/fees/form.blade.php` / `Views/Admin/fees/index.blade.php` |
 | 38.6 | 物品弹窗高度 | 新增/编辑物品弹窗 `area` 620px × 490px（宽度不变，表单内容超出时内部滚动） | `Views/Admin/items/index.blade.php` |
+| 38.7 | 物品操作下拉 | 操作列「更多」改为 Layui `dropdown` 点击下拉菜单（调入房间/房间物品处理/盘点调整/查看出入库流水/删除物品，按权限过滤），不再弹层；调入房间、房间物品处理弹窗的房间下拉改为 `lay-search` 可搜索下拉（选项填充后重新渲染） | `Views/Admin/items/index.blade.php` |
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
 
@@ -173,7 +174,7 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 39 个用例（1095 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），7 个 Feature 测试文件 40 个用例（1103 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
@@ -185,6 +186,7 @@
 | 版本 | 日期 | 说明 |
 |------|------|------|
 | 1.0.0 | 2026-12-23 | 初始版本：楼层、房型、房间、人员资料、入住/退宿、押金租金、物品仓库与房间配置、出入库/调拨台账、变动日志、应用设置、开放 API |
+| 1.0.0 物品操作下拉 | 2026-12-23 | 物品操作列「更多」改为点击下拉菜单；调入房间/房间物品处理的房间下拉支持搜索；PageSettingLogTest 增加断言 |
 | 1.0.0 物品弹窗高度 | 2026-12-23 | 物品新增/编辑弹窗高度调整为 490px；PageSettingLogTest 增加弹窗尺寸断言 |
 | 1.0.0 费用表单布局 | 2026-12-23 | 费用新增/编辑弹窗调整为 1020px × 490px；入住记录/入住人员/房间改为下拉搜索；费用类型/金额/周期同行，应缴/实缴日期同行；PageSettingLogTest 增加费用表单布局断言 |
 | 1.0.0 入住表单布局 | 2026-12-23 | 办理入住/编辑弹窗调整为 1020px × 490px；租金/押金/押金状态同一行显示（三列 md4），床位号/入住日期/预计退宿同排三列；PageSettingLogTest 增加入住表单布局断言 |
