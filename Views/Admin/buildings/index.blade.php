@@ -17,7 +17,7 @@
     <div class="layui-card">
         <div class="layui-card-body">
             <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
-                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow: visible;">
                     <div class="layui-input-inline" style="width: 180px; margin-right: 0; flex: 0 0 auto;">
                         <input type="text" name="keyword" placeholder="楼栋名称" class="layui-input" autocomplete="off">
                     </div>

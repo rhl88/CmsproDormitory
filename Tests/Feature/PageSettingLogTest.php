@@ -320,6 +320,8 @@ class PageSettingLogTest extends DormitoryTestCase
             preg_match('/<form[^>]*id="searchForm"[\s\S]*?<\/form>/', $html, $m);
             $form = $m[0] ?? '';
             $this->assertStringContainsString('flex-wrap: nowrap', $form, $page . ' 搜索表单未单行不换行');
+            $this->assertStringContainsString('overflow: visible', $form, $page . ' 搜索行未设置 overflow: visible，会裁剪 Layui 下拉');
+            $this->assertStringNotContainsString('overflow-x: auto', $form, $page . ' 搜索行 overflow-x:auto 会裁剪 Layui 下拉');
             $this->assertStringNotContainsString('layui-col-md', $form, $page . ' 搜索表单仍使用多列栅格');
             $this->assertStringContainsString("form.render('select', 'searchForm')", $html, $page . ' 未重新渲染搜索区下拉');
         }
