@@ -242,7 +242,7 @@ app/Apps/CmsproDormitory/
 ├── Views/H5/                     # H5 移动端单页视图（index.blade.php）
 ├── Assets/                       # 应用静态资源目录（icons/ 等）
 ├── Migrations/                   # 14 个迁移文件（13 张表 + 基础字段补齐）
-├── Tests/                        # DormitoryTestCase + 9 个 Feature 测试（51 个用例 / 1266 断言）
+├── Tests/                        # DormitoryTestCase + 9 个 Feature 测试（51 个用例 / 1269 断言）
 ├── README.md                     # 应用说明
 └── doc/                          # 特性清单 / 使用指南 / 扩展指南
 ```
@@ -283,5 +283,5 @@ A：账号或密码错误、管理员账号被停用，或该管理员没有任�
 | 1.0.0 人员表单布局 | 2026-12-23 | 人员新增/编辑弹窗改为 1020px × 490px，姓名与性别同一行显示，其余字段两列排布 |
 | 1.0.0 房间表单布局 | 2026-12-23 | 房间表单增加「房间信息」区块标题，按 楼层/房型/房间号、可住人数/性别限制、房态/排序、面积/租金/押金 同行分组排布，弹窗加宽至 1020px |
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端 `/h5/dormitory`：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 4 个用例 |
-| 1.0.0 验收整改 | 2026-12-25 | 开放 API 登录与业务接口按模块权限校验（`DormitoryApiPermission` 别名 `dormitory.can`，业务接口限流 120/分钟，无权限返回 403/40101）；设置页 `index/getSettings/update` 校验 `setting.edit`；`RoomService::syncRoomItems()` 加事务、`ItemService::assign()` 拒绝停用物品、安装迁移失败抛异常中止；H5 增加骨架屏、三类 Toast、四档响应式、触控与无障碍优化并改用本地 Layui 图标；后台视图色板/Tab/checkbox/弹窗与表格对齐修正；新增 `Assets/` 目录；补充权限、入住详情、停用物品与事务回滚用例，共 9 个 Feature 测试 51 用例 / 1266 断言 |
+| 1.0.0 验收整改 | 2026-12-25 | 开放 API 登录与业务接口按模块权限校验（`DormitoryApiPermission` 别名 `dormitory.can`，业务接口限流 120/分钟，无权限返回 403/40101）；设置页 `index/getSettings/update` 校验 `setting.edit`；`RoomService::syncRoomItems()` 加事务、`ItemService::assign()` 拒绝停用物品、安装迁移失败抛异常中止；H5 增加骨架屏、三类 Toast、四档响应式、触控与无障碍优化并改用本地 Layui 图标；后台视图色板/Tab/checkbox/弹窗与表格对齐修正；新增 `Assets/` 目录；补充权限、入住详情、停用物品与事务回滚用例，共 9 个 Feature 测试 51 用例 / 1269 断言 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，可分类勾选房间物品并查看库存徽标；保存时与 `room_items`、仓库库存及出入库流水联动（新勾选调入 1 件、取消勾选全部退回） |

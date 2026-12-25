@@ -180,7 +180,7 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 51 个用例（1266 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 51 个用例（1269 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、房间表单物品勾选与库存联动、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载、H5 移动端闭环 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
@@ -205,5 +205,5 @@
 | 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（表 `app_cmspro_dormitory_buildings`，迁移 000014）：楼层列表页搜索行右侧「楼栋管理」弹出层完成楼栋增删改查；楼层表单所属楼栋由文本输入改为下拉选择；楼栋改名同步楼层、有楼层引用时禁止删除；变动日志增加 `building` 模块；新增 `BuildingTest` |
 | 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`）：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `Tests/Feature/H5Test.php` 4 个用例 |
-| 1.0.0 验收整改 | 2026-12-25 | 修复验收报告 2 个严重（开放 API 权限绕过、设置页无权限校验）+ 20 个强制项 + 建议项：新增 `DormitoryApiPermission` 中间件按模块校验权限、开放 API 业务接口限流 120/1、`AuthService` 登录校验宿舍权限；后台多视图色板/Layui Tab/checkbox/字段说明/弹窗高度/表格对齐与下拉搜索修正；H5 骨架屏、三类 Toast、四档断点、44px 触控、焦点可见性、ARIA 与本地 Layui 图标改造；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败中止；新增 `Assets/`；测试增至 9 个 Feature 文件 51 用例 / 1266 断言并同步文档 |
+| 1.0.0 验收整改 | 2026-12-25 | 修复验收报告 2 个严重（开放 API 权限绕过、设置页无权限校验）+ 20 个强制项 + 建议项：新增 `DormitoryApiPermission` 中间件按模块校验权限、开放 API 业务接口限流 120/1、`AuthService` 登录校验宿舍权限；后台多视图色板/Layui Tab/checkbox/字段说明/弹窗高度/表格对齐与下拉搜索修正；H5 骨架屏、三类 Toast、四档断点、44px 触控、焦点可见性、ARIA 与本地 Layui 图标改造；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败中止；新增 `Assets/`；测试增至 9 个 Feature 文件 51 用例 / 1269 断言并同步文档 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，房间物品按分类分组卡片勾选并展示库存徽标；新增 `rooms/item-options` 接口与 `RoomService::syncRoomItems()`，保存时勾选差异与 `room_items`、仓库库存及出入库流水联动；`ItemService::options()` 增补 `spec` / `category_name` / `status`；`FloorRoomResidentTest` 新增库存联动用例 |

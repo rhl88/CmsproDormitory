@@ -38,7 +38,7 @@ CmsproDormitory/
 ├── Models/                           # 13 个模型（app_cmspro_dormitory_ 前缀）
 ├── Services/                         # 11 个业务服务（事务、行锁、日志）
 ├── Migrations/                       # 14 个迁移文件（13 张业务表 + 基础字段补齐）
-├── Tests/                            # DormitoryTestCase + 9 个 Feature 测试文件（51 用例 / 1266 断言）
+├── Tests/                            # DormitoryTestCase + 9 个 Feature 测试文件（51 用例 / 1269 断言）
 ├── Views/Admin/                      # 21 个后台 Blade 视图
 ├── Views/H5/                         # H5 移动端单页视图（index.blade.php）
 ├── Assets/                           # 应用静态资源目录（icons/ 等）
