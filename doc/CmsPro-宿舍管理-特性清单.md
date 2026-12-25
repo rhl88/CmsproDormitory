@@ -165,7 +165,7 @@
 | 38.6 | 物品弹窗高度 | 新增/编辑物品弹窗 `area` 620px × 490px（宽度不变，表单内容超出时内部滚动） | `Views/Admin/items/index.blade.php` |
 | 38.7 | 物品操作下拉 | 操作列「更多」改为 Layui `dropdown` 点击下拉菜单（调入房间/房间物品处理/盘点调整/查看出入库流水/删除物品，按权限过滤），不再弹层；调入房间、房间物品处理弹窗的房间下拉改为 `lay-search` 可搜索下拉（选项填充后重新渲染） | `Views/Admin/items/index.blade.php` |
 | 38.8 | 下拉统一 Layui 渲染（U39/U63） | 后台全部 `<select>`（含静态与 AJAX 动态填充选项、弹层内下拉）统一由 Layui 渲染，全视图禁止 `lay-ignore`；动态填充后调用 `form.render('select', 表单过滤器)` 重新渲染；房型/选房联动改用 `form.on('select(...)')`；搜索类长下拉加 `lay-search`；重置按钮触发后重新渲染搜索区下拉 | `Views/Admin/**` |
-| 38.9 | 短下拉宽度与单行搜索（U64/U65） | 下拉显示文案 ≤5 汉字时容器固定 `width: 120px`（押金状态、费用类型、缴费状态、性别、房态、状态、物品处理方式等），>5 汉字或动态下拉按内容 150–180px（搜索区 160px）；11 个后台列表页搜索表单统一改为单行 flex（`flex-wrap: nowrap`，必要时横向滚动），筛选项与查询/重置按钮同行不换行，楼层页「楼栋管理」按钮固定最右侧 | `Views/Admin/**` |
+| 38.9 | 短下拉宽度与单行搜索（U64/U65） | 下拉显示文案 ≤5 汉字时容器固定 `width: 120px`（押金状态、费用类型、缴费状态、性别、房态、状态、物品处理方式等），>5 汉字或动态下拉按内容 150–180px（搜索区 160px）；11 个后台列表页搜索表单统一改为单行 flex（`flex-wrap: nowrap; overflow: visible;`），筛选项与查询/重置按钮同行不换行，禁止搜索行及祖先使用 `overflow-x: auto` / `overflow: auto` / `overflow: hidden`（会裁剪 Layui 下拉选项面板），楼层页「楼栋管理」按钮固定最右侧 | `Views/Admin/**` |
 | 38.10 | 错误提示解析（I4） | 后台全部 AJAX `error` 回调在 `xhr.responseJSON` 缺失时解析 `xhr.responseText` 中的 JSON `message`/`msg`，避免仅显示硬编码兜底文案 | `Views/Admin/**` |
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；所有下拉统一 Layui 渲染，不使用 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
