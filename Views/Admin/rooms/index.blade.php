@@ -11,12 +11,12 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
     <style>
         .room-detail { padding: 15px 20px; }
-        .room-detail h3 { font-size: 16px; margin: 15px 0 10px; color: #333; }
+        .room-detail h3 { font-size: 16px; margin: 15px 0 10px; color: #5f5f5f; }
         .room-detail h3:first-child { margin-top: 0; }
         .room-detail table { width: 100%; border-collapse: collapse; }
         .room-detail th, .room-detail td { border: 1px solid #e6e6e6; padding: 8px 10px; text-align: left; font-size: 13px; }
-        .room-detail th { background: #fafafa; font-weight: 500; }
-        .room-detail .empty-tip { color: #999; padding: 10px 0; font-size: 13px; }
+        .room-detail th { background: whitesmoke; font-weight: 500; }
+        .room-detail .empty-tip { color: #5f5f5f; padding: 10px 0; font-size: 13px; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -260,7 +260,7 @@ layui.use(['table', 'form', 'layer'], function () {
         if (!id && !hasPermission('cmspro.dormitory.room.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#roomTable');
+                table.reload('roomTable');
             },
             type: 2,
             title: id ? '编辑房间' : '新增房间',
@@ -325,7 +325,7 @@ layui.use(['table', 'form', 'layer'], function () {
 
             layer.open({
                 end: function () {
-                    table.reload('#roomTable');
+                    table.reload('roomTable');
                 },
                 type: 1,
                 title: '房间详情 - ' + escapeHtml(d.room_no),

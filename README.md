@@ -16,7 +16,7 @@
 - **变动日志**：楼层、房型、房间、人员、入住、费用、物品等模块的增删改与业务动作统一留痕
 - **应用设置与开放 API**：3 个配置组（基础 / 入住 / 物品）；Bearer Token 开放 API（前缀 `/api/dormitory`），强制 JSON 响应
 - **后台管理**：11 个后台页面（8 个模块列表 + 表单、应用设置、变动日志、出入库记录），按钮级权限与权限码控制
-- **H5 移动端**：`/h5/dormitory` 单页应用，支持管理员登录、概览、现场办理入住与新增人员、入住/费用/房间记录查询、退宿与标记已缴
+- **H5 移动端**：`/h5/dormitory` 单页应用，支持管理员登录、概览、现场办理入住与新增人员、入住/费用/房间记录查询、退宿与标记已缴；含骨架屏、成功/错误区分 Toast、360px 起四档响应式布局、44px 触控目标与无障碍语义
 
 ## 2. 目录结构
 
@@ -32,14 +32,16 @@ CmsproDormitory/
 │   ├── Api/                          # 开放 API 控制器 + BaseApiController
 │   └── H5/                           # H5 移动端页面控制器（H5Controller）
 ├── Middleware/
-│   ├── DormitoryApiAuth.php          # 开放 API Bearer Token 鉴权
+│   ├── DormitoryApiAuth.php          # 开放 API Bearer Token 鉴权 + 宿舍权限校验
+│   ├── DormitoryApiPermission.php    # 开放 API 模块权限校验别名 dormitory.can
 │   └── ForceJsonResponse.php         # 开放 API 强制 JSON 响应别名 dormitory.json
 ├── Models/                           # 13 个模型（app_cmspro_dormitory_ 前缀）
 ├── Services/                         # 11 个业务服务（事务、行锁、日志）
 ├── Migrations/                       # 14 个迁移文件（13 张业务表 + 基础字段补齐）
-├── Tests/                            # DormitoryTestCase + 9 个 Feature 测试文件（45 用例 / 1206 断言）
+├── Tests/                            # DormitoryTestCase + 9 个 Feature 测试文件（51 用例 / 1266 断言）
 ├── Views/Admin/                      # 21 个后台 Blade 视图
 ├── Views/H5/                         # H5 移动端单页视图（index.blade.php）
+├── Assets/                           # 应用静态资源目录（icons/ 等）
 ├── Install.php                       # 安装 / 升级 / 卸载逻辑
 ├── ServiceProvider.php               # 路由、视图、中间件别名、配置注册
 ├── helpers.php                       # 应用辅助函数

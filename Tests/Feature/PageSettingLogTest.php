@@ -283,4 +283,25 @@ class PageSettingLogTest extends DormitoryTestCase
         $kw->assertOk();
         $this->assertGreaterThanOrEqual(1, (int) $kw->json('count'));
     }
+
+    public function test_settings_require_setting_edit_permission(): void
+    {
+        $admin = $this->createAdminWithPermissions(['cmspro.dormitory.floor.view']);
+        $this->actingAs($admin, 'admin');
+
+        $this->get('/admin/cmspro/dormitory/settings')
+            ->assertStatus(403)
+            ->assertJsonPath('code', 40101);
+        $this->getJson('/admin/cmspro/dormitory/api/settings')
+            ->assertStatus(403)
+            ->assertJsonPath('code', 40101);
+        $this->putJson('/admin/cmspro/dormitory/api/settings', [
+            'per_page' => 20,
+            'token_expire_hours' => 24,
+            'low_stock_warn' => 2,
+        ])->assertStatus(403)->assertJsonPath('code', 40101);
+
+        // 拥有 floor.view 时楼层列表仍可访问
+        $this->getJson('/admin/cmspro/dormitory/api/floors')->assertOk()->assertJsonPath('code', 0);
+    }
 }

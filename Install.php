@@ -107,6 +107,7 @@ class Install
                         'file' => basename($file),
                         'error' => $e->getMessage(),
                     ]);
+                    throw new \RuntimeException('应用迁移执行失败：' . basename($file) . '（' . $e->getMessage() . '）', 0, $e);
                 }
             }
         }
@@ -141,6 +142,7 @@ class Install
                         'file' => basename($file),
                         'error' => $e->getMessage(),
                     ]);
+                    throw new \RuntimeException('应用迁移回滚失败：' . basename($file) . '（' . $e->getMessage() . '）', 0, $e);
                 }
             }
         }

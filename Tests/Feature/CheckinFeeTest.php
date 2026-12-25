@@ -172,4 +172,30 @@ class CheckinFeeTest extends DormitoryTestCase
         $this->deleteJson('/admin/cmspro/dormitory/api/fees/' . $feeId)->assertOk()->assertJsonPath('code', 0);
         $this->assertNull(FeeRecord::find($feeId));
     }
+
+    public function test_admin_checkin_detail_contains_relations_and_fee_fields(): void
+    {
+        $floor = $this->makeFloor(['name' => '二楼']);
+        $type = $this->makeRoomType(['name' => '四人间', 'capacity' => 4]);
+        $room = $this->makeRoom((int) $floor->id, (int) $type->id, '405', ['capacity' => 4]);
+        $resident = $this->makeResident('孙八', ['phone' => '13900000008']);
+        $checkin = $this->makeCheckin((int) $resident->id, (int) $room->id, [
+            'rent' => 880,
+            'deposit' => 1000,
+            'deposit_status' => Checkin::DEPOSIT_UNPAID,
+        ]);
+
+        $res = $this->getJson('/admin/cmspro/dormitory/api/checkins/' . $checkin->id);
+        $res->assertOk()->assertJsonPath('code', 0)
+            ->assertJsonPath('data.resident.name', '孙八')
+            ->assertJsonPath('data.resident.phone', '13900000008')
+            ->assertJsonPath('data.room.room_no', '405')
+            ->assertJsonPath('data.room.floor.name', '二楼')
+            ->assertJsonPath('data.room.room_type.name', '四人间')
+            ->assertJsonPath('data.status', Checkin::STATUS_LIVING)
+            ->assertJsonPath('data.deposit_status', Checkin::DEPOSIT_UNPAID);
+        $this->assertSame('2026-12-01', substr((string) $res->json('data.checkin_date'), 0, 10));
+        $this->assertEquals(880, $res->json('data.rent'));
+        $this->assertEquals(1000, $res->json('data.deposit'));
+    }
 }

@@ -291,6 +291,9 @@ class ItemService
 
         DB::transaction(function () use ($id, $room, $qty, $remark): void {
             $item = $this->lockItem($id);
+            if ((int) $item->status !== Item::STATUS_ENABLED) {
+                throw new \InvalidArgumentException('物品「' . $item->name . '」已停用，无法调入房间');
+            }
             $before = (int) $item->stock_qty;
 
             if ($before < $qty) {

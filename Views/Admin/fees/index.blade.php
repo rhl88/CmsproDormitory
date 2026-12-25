@@ -212,7 +212,7 @@ layui.use(['table', 'form', 'layer'], function () {
         if (!id && !hasPermission('cmspro.dormitory.fee.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#feeTable');
+                table.reload('feeTable');
             },
             type: 2,
             title: id ? '编辑费用记录' : '新增费用记录',

@@ -36,7 +36,7 @@
 | 11.1 | H5 路由注册 | `ServiceProvider::registerRoutes()` 以 `h5/dormitory` 前缀 + `['web']` 中间件加载 `Routes/h5.php`，`GET /h5/dormitory` 返回移动端视图 | `ServiceProvider.php` / `Routes/h5.php` |
 | 12 | 页面/接口分离 | 页面路由挂根路径返回 Blade 视图，数据接口统一挂 `api/` 子前缀 | `Routes/admin.php` |
 | 13 | 路由参数约束 | `{id}` 一律 `whereNumber('id')` 约束 | `Routes/admin.php` / `Routes/api.php` |
-| 14 | 登录限流 | `POST /api/dormitory/login` 挂 `throttle:5,1` | `Routes/api.php` |
+| 14 | 登录限流 | `POST /api/dormitory/login` 挂 `throttle:5,1`；登录成功后业务接口组挂 `throttle:120,1` | `Routes/api.php` |
 | 15 | 统一响应 | 后台数据接口 `{code:0,msg,message,count,data}`（Layui table 数据源）；开放 API `{code,message,data,timestamp}` | `Controllers/Admin/AdminBaseController.php` / `Controllers/Api/BaseApiController.php` |
 
 ## 四、数据层
@@ -130,6 +130,9 @@
 | 28 | 权限声明 | manifest 声明 37 条权限，`name` 全部中文 | `manifest.json` permissions |
 | 29 | 后端校验 | 后台控制器每动作调用 `hasPermission(code)`，无权限返回 `40101 / 403` | `Controllers/Admin/AdminBaseController.php` |
 | 30 | 总权限 | `cmspro.dormitory.manage`（宿舍管理总权限） | `manifest.json` |
+| 31 | 开放 API 登录权限 | `AuthService::canAccessDormitory()`：`super_admin` 或拥有任意 `cmspro.dormitory.` 权限点的管理员才可登录；无宿舍权限抛业务异常，接口返回 HTTP 401 / `code=40001` | `Services/AuthService.php` / `Controllers/Api/AuthController.php` |
+| 32 | 开放 API 鉴权与模块权限 | `DormitoryApiAuth` 校验令牌后加载管理员并检查宿舍权限，缺失/无权限返回 HTTP 403 / `40101`；`DormitoryApiPermission`（别名 `dormitory.can`，支持多权限参数任一满足）按接口模块校验 `floor.view`、`room.view`、`resident.create`、`checkin.update`、`item.stock`、`log.view` 等权限点，`super_admin` 自动放行 | `Middleware/DormitoryApiAuth.php` / `Middleware/DormitoryApiPermission.php` / `Routes/api.php` |
+| 33 | 设置页权限 | 后台设置页 `index()`、`getSettings()`、`update()` 均校验 `cmspro.dormitory.setting.edit`，无权限返回 HTTP 403 / `40101` | `Controllers/Admin/SettingController.php` |
 
 权限清单（按模块）：`manage`；`floor` / `roomtype` / `room` / `resident` / `checkin` / `fee` / `itemcategory` 各含 `.view` `.create` `.update` `.delete`；`item` 含 `.view` `.create` `.update` `.delete` `.stock`；`movement.view`；`log.view`；`setting.edit`。
 
@@ -163,7 +166,7 @@
 | 38.7 | 物品操作下拉 | 操作列「更多」改为 Layui `dropdown` 点击下拉菜单（调入房间/房间物品处理/盘点调整/查看出入库流水/删除物品，按权限过滤），不再弹层；调入房间、房间物品处理弹窗的房间下拉改为 `lay-search` 可搜索下拉（选项填充后重新渲染） | `Views/Admin/items/index.blade.php` |
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
-| 40.1 | H5 移动端视图 | 纯 CSS + 原生 JS 单文件移动端 SPA（无外部 CDN 依赖）：登录页（账号密码换令牌）、底部四 Tab（首页/入住/记录/我的）、首页概览与当前在住、办理入住（人员/房间底部弹层选择器带搜索、按人员性别过滤可入住房间、自动带出租金押金、现场新增人员）、记录（入住记录搜索/状态筛选/退宿、费用记录筛选/标记已缴、房间列表与详情弹层展示在住人员及房间物品）；统一底部弹层、对话框、Toast 与加载遮罩 | `Views/H5/index.blade.php` |
+| 40.1 | H5 移动端视图 | 单文件移动端 SPA：引用本地 Layui CSS 图标字体（`/CmsProUi/component/layui/css/layui.css`，不依赖外部 CDN），无内联 `style`、无内联 SVG/emoji（图标统一 Layui `layui-icon`）；登录页（账号密码换令牌）、底部四 Tab（首页/入住/记录/我的）、首页概览与当前在住、办理入住（人员/房间底部弹层选择器带搜索、按人员性别过滤可入住房间、自动带出租金押金、现场新增人员）、记录（入住记录搜索/状态筛选/退宿、费用记录筛选/标记已缴、房间列表与详情弹层展示在住人员及房间物品）；四档响应式断点（<360 / 360–767 / ≥768 / ≥1024，内容区 640px 居中，1/2/3/4 列）；首屏与加载使用骨架屏，Toast 支持 success/error/info（图标+配色+同文案 800ms 防抖），触控目标 ≥44×44px、相邻可点击间距 ≥8px、输入框字号 16px、清晰焦点环、弹层/对话框 ARIA 语义与 `prefers-reduced-motion` 降动效 | `Views/H5/index.blade.php` |
 
 ## 十一、菜单系统
 
@@ -177,12 +180,13 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 45 个用例（1206 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 51 个用例（1266 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、房间表单物品勾选与库存联动、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载、H5 移动端闭环 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
 | 46.1 | H5 移动端 | H5 页面公开访问与移动端结构渲染；开放 API `POST /residents` 现场新增人员、未登录 401、校验 422；「新增人员 → 入住 → 人员筛选变化 → 概览/房间详情 → 记录查询 → 退宿」闭环；费用创建/标记已缴/按状态与关键词查询、房间列表与详情 | `Tests/Feature/H5Test.php` |
 | 46.2 | 房间物品勾选同步 | 房间表单双 Tab 与弹层 1020px × 500px 渲染断言；`rooms/item-options` 返回物品规格/分类/状态；新增房间勾选物品扣减仓库库存并写入调拨流水、普通编辑不改动物品、取消勾选退回仓库与流水、全部取消清空；库存不足 / 不存在 / 停用物品 422 且房间新增整体回滚 | `Tests/Feature/FloorRoomResidentTest.php` / `Tests/Feature/PageSettingLogTest.php` |
+| 46.3 | 验收整改回归 | 开放 API 登录拒绝无宿舍权限管理员（401/40001）、单模块权限访问其他模块与写接口被拒（403/40101）、移除角色权限后令牌立即失效；设置页 `index/getSettings/update` 无 `setting.edit` 返回 403/40101；`ItemService::assign()` 拒绝停用物品；`RoomService::syncRoomItems()` 中途失败时退回动作整体回滚；后台与开放 API 入住详情均断言人员/房间/楼层/房型关联与租金押金字段 | `Tests/Feature/OpenApiTest.php` / `Tests/Feature/PageSettingLogTest.php` / `Tests/Feature/ItemMovementTest.php` / `Tests/Feature/CheckinFeeTest.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -201,4 +205,5 @@
 | 1.0.0 楼栋管理 | 2026-12-23 | 新增楼栋管理（表 `app_cmspro_dormitory_buildings`，迁移 000014）：楼层列表页搜索行右侧「楼栋管理」弹出层完成楼栋增删改查；楼层表单所属楼栋由文本输入改为下拉选择；楼栋改名同步楼层、有楼层引用时禁止删除；变动日志增加 `building` 模块；新增 `BuildingTest` |
 | 1.0.0 验收整改 | 2026-12-23 | 修复验收报告全部未过项：开放 API 组强制 JSON 中间件；控制器路由参数兼容字符串 ID 并转整型；迁移 000013 补齐 `room_items.status`、`item_movements.status/update_time`、`change_logs.status/update_time`；清理 `FloorController::buildings()` 死代码；全部 19 个视图表单标签宽度对齐、搜索区栅格自适应、设置页保存范围提示、登录跳转回跳、401 静默、提交防重与加载遮罩、弹窗关闭刷新列表、权限脚本位置与操作列权限围栏动态化；新增 `Tests/Feature/AcceptanceRegressionTest.php` 9 个用例；新增 `README.md` |
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`）：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `Tests/Feature/H5Test.php` 4 个用例 |
+| 1.0.0 验收整改 | 2026-12-25 | 修复验收报告 2 个严重（开放 API 权限绕过、设置页无权限校验）+ 20 个强制项 + 建议项：新增 `DormitoryApiPermission` 中间件按模块校验权限、开放 API 业务接口限流 120/1、`AuthService` 登录校验宿舍权限；后台多视图色板/Layui Tab/checkbox/字段说明/弹窗高度/表格对齐与下拉搜索修正；H5 骨架屏、三类 Toast、四档断点、44px 触控、焦点可见性、ARIA 与本地 Layui 图标改造；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败中止；新增 `Assets/`；测试增至 9 个 Feature 文件 51 用例 / 1266 断言并同步文档 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，房间物品按分类分组卡片勾选并展示库存徽标；新增 `rooms/item-options` 接口与 `RoomService::syncRoomItems()`，保存时勾选差异与 `room_items`、仓库库存及出入库流水联动；`ItemService::options()` 增补 `spec` / `category_name` / `status`；`FloorRoomResidentTest` 新增库存联动用例 |

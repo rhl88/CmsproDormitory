@@ -32,6 +32,10 @@ class AuthService
             throw new \InvalidArgumentException('账号已被禁用，无法登录');
         }
 
+        if (! $this->canAccessDormitory($admin)) {
+            throw new \InvalidArgumentException('账号无宿舍管理权限，无法登录');
+        }
+
         $expiresHours = (int) cmspro_dormitory_config('token_expire_hours', 168);
 
         [$token, $plainToken] = ApiToken::generateToken((int) $admin->id, $name, $expiresHours);
@@ -66,6 +70,24 @@ class AuthService
             'name' => (string) ($admin->name ?: $admin->username),
             'status' => $this->adminStatus($admin),
         ];
+    }
+
+    /**
+     * 判断管理员是否拥有任意宿舍管理权限（super_admin 自动放行）
+     */
+    public function canAccessDormitory(AdminUser $admin): bool
+    {
+        if ($admin->isSuperAdmin()) {
+            return true;
+        }
+
+        foreach ($admin->getAllPermissions() as $code) {
+            if (is_string($code) && str_starts_with($code, 'cmspro.dormitory.')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

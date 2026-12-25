@@ -47,7 +47,7 @@ php artisan app:install cmspro.dormitory
 php artisan app:enable cmspro.dormitory
 ```
 
-> 安装过程自动：执行 12 个迁移建表 → 注册 3 个配置组 4 个配置项 → 写入菜单与权限。应用目录 `app/Apps/CmsproDormitory/` 需带独立 `.git`，应用 `apps` 表 `path` 字段为相对路径 `app/Apps/CmsproDormitory`。
+> 安装过程自动：执行 14 个迁移建表 → 注册 3 个配置组 4 个配置项 → 写入菜单与权限。应用目录 `app/Apps/CmsproDormitory/` 需带独立 `.git`，应用 `apps` 表 `path` 字段为相对路径 `app/Apps/CmsproDormitory`。
 
 ### 3.2 通过后台应用市场安装
 
@@ -60,7 +60,7 @@ php artisan app:enable cmspro.dormitory
 | 检查项 | 预期 |
 |--------|------|
 | 后台菜单 | 出现「宿舍管理」目录，含 11 个子菜单（楼层管理 … 应用设置） |
-| 数据表 | `app_cmspro_dormitory_*` 共 12 张表已创建 |
+| 数据表 | `app_cmspro_dormitory_*` 共 13 张表已创建 |
 | `apps` 表 | 存在 `app_id=cmspro.dormitory` 且 `path=app/Apps/CmsproDormitory`（相对路径） |
 | 配置项 | `config_items` 中存在 `app_cmspro_dormitory_per_page`、`_token_expire_hours`、`_auto_room_status`、`_low_stock_warn` |
 | 权限 | 角色权限列表出现 37 条「宿舍管理」相关权限 |
@@ -141,7 +141,7 @@ flowchart LR
 
 | 入口 | 说明 |
 |------|------|
-| `/h5/dormitory` | 移动端单页应用（不占后台菜单，手机浏览器直接访问）。使用 CMSPro 管理员账号密码登录后即可：查看宿舍概览与当前在住；办理入住（搜索选择人员与可入住房间、按性别过滤房间、自动带出租金押金、现场快速新增人员）；查询入住记录（按姓名/电话/房间号搜索、在住/已退宿筛选、办理退宿）；查询费用记录（按状态筛选、搜索、标记已缴）；查看房间列表及详情（在住人员、联系电话、房间物品）；退出登录。页面通过开放 API 操作，登录令牌保存在浏览器本地，过期或失效会自动回到登录页。 |
+| `/h5/dormitory` | 移动端单页应用（不占后台菜单，手机浏览器直接访问）。使用 CMSPro 管理员账号密码登录后即可：查看宿舍概览与当前在住；办理入住（搜索选择人员与可入住房间、按性别过滤房间、自动带出租金押金、现场快速新增人员）；查询入住记录（按姓名/电话/房间号搜索、在住/已退宿筛选、办理退宿）；查询费用记录（按状态筛选、搜索、标记已缴）；查看房间列表及详情（在住人员、联系电话、房间物品）；退出登录。页面通过开放 API 操作，登录令牌保存在浏览器本地，过期或失效会自动回到登录页。界面支持 <360px / 360–767px / ≥768px / ≥1024px 四档断点（1/2/3/4 列自适应，内容区最大 640px 居中）、骨架屏首屏占位、成功/错误/信息三类 Toast（同文案 800ms 防抖）、44×44px 触控目标、清晰焦点环、弹层/对话框 ARIA 语义与 `prefers-reduced-motion` 降动效；图标统一使用本地 Layui 图标字体（`/CmsProUi/component/layui/`），不依赖外部 CDN。 |
 
 ---
 
@@ -149,7 +149,7 @@ flowchart LR
 
 ### 6.1 认证流程
 
-1. 使用**后台管理员账号密码**换取令牌：
+1. 使用**后台管理员账号密码**换取令牌（仅 `super_admin` 或拥有任意 `cmspro.dormitory.` 权限点的管理员可登录，无宿舍权限返回 HTTP 401 / `code=40001`）：
 
 ```http
 POST /api/dormitory/login
@@ -160,7 +160,9 @@ Content-Type: application/json
 
 返回 `data.token`（明文仅返回一次，服务端只存 SHA256 哈希），有效期由配置 `token_expire_hours` 决定（默认 168 小时，0 表示永不过期）。
 
-2. 后续请求携带请求头：`Authorization: Bearer {token}`
+2. 后续请求携带请求头：`Authorization: Bearer {token}`（业务接口限流 120 次/分钟）
+
+3. 每个业务接口按模块校验对应权限点（见下方接口清单及特性清单第七章），拥有任意一个所需权限点即放行；`super_admin` 自动放行。令牌有效但已失去全部宿舍权限或越权访问其他模块时返回 HTTP 403 / `code=40101`（`无访问权限`）。
 
 ### 6.2 接口清单（前缀 `/api/dormitory`）
 
@@ -193,7 +195,7 @@ Content-Type: application/json
 
 - 成功：`{"code":0,"message":"...","data":...,"timestamp":...}`
 - 列表：`data` 为 `{"items":[...],"total":N,"page":1,"per_page":20}`
-- 常见错误码：`40100` 令牌缺失/无效（HTTP 401）、`40001` 参数或业务校验失败（HTTP 422）、`40401` 记录不存在（HTTP 404）、`50001` 服务器内部错误（HTTP 500）
+- 常见错误码：`40100` 令牌缺失/无效（HTTP 401）、`40001` 登录无宿舍权限（HTTP 401）或参数/业务校验失败（HTTP 422）、`40101` 无访问权限（HTTP 403）、`40401` 记录不存在（HTTP 404）、`50001` 服务器内部错误（HTTP 500）
 - 处理动作：`POST /checkins` 对应入住；`POST /items/{id}/stock-in` 等对应出入库，均可直接用于小程序/移动端
 
 ---
@@ -223,7 +225,8 @@ app/Apps/CmsproDormitory/
 ├── helpers.php                   # cmspro_dormitory_config / forget_config_cache / per_page
 ├── Config/dormitory.php          # 默认配置
 ├── Middleware/
-│   ├── DormitoryApiAuth.php      # 开放 API Bearer Token 鉴权
+│   ├── DormitoryApiAuth.php      # 开放 API Bearer Token 鉴权 + 宿舍权限校验
+│   ├── DormitoryApiPermission.php # 开放 API 模块权限校验别名 dormitory.can
 │   └── ForceJsonResponse.php     # 开放 API 强制 JSON 响应
 ├── Models/                       # 13 个模型
 ├── Services/                     # 11 个业务服务
@@ -237,8 +240,9 @@ app/Apps/CmsproDormitory/
 │   └── h5.php                    # H5 移动端单页入口
 ├── Views/Admin/                  # 21 个 Blade 视图（新增 buildings/index、buildings/form）
 ├── Views/H5/                     # H5 移动端单页视图（index.blade.php）
+├── Assets/                       # 应用静态资源目录（icons/ 等）
 ├── Migrations/                   # 14 个迁移文件（13 张表 + 基础字段补齐）
-├── Tests/                        # DormitoryTestCase + 8 个 Feature 测试
+├── Tests/                        # DormitoryTestCase + 9 个 Feature 测试（51 个用例 / 1266 断言）
 ├── README.md                     # 应用说明
 └── doc/                          # 特性清单 / 使用指南 / 扩展指南
 ```
@@ -260,7 +264,7 @@ A：楼层下仍有房间、房间仍有入住记录或房间物品、人员有�
 A：「应用设置 → 基础设置 → 每页条数」（1-100），保存后立即生效。
 
 **Q5：开放 API 登录返回 401？**
-A：账号或密码错误、或管理员账号被停用；令牌失效请重新调用 `/api/dormitory/login`。同一 IP 每分钟最多 5 次登录请求。
+A：账号或密码错误、管理员账号被停用，或该管理员没有任何宿舍管理权限（`super_admin` 与拥有任意 `cmspro.dormitory.*` 权限点的角色可登录）；令牌失效请重新调用 `/api/dormitory/login`。同一 IP 每分钟最多 5 次登录请求。
 
 ---
 
@@ -279,4 +283,5 @@ A：账号或密码错误、或管理员账号被停用；令牌失效请重新�
 | 1.0.0 人员表单布局 | 2026-12-23 | 人员新增/编辑弹窗改为 1020px × 490px，姓名与性别同一行显示，其余字段两列排布 |
 | 1.0.0 房间表单布局 | 2026-12-23 | 房间表单增加「房间信息」区块标题，按 楼层/房型/房间号、可住人数/性别限制、房态/排序、面积/租金/押金 同行分组排布，弹窗加宽至 1020px |
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端 `/h5/dormitory`：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 4 个用例 |
+| 1.0.0 验收整改 | 2026-12-25 | 开放 API 登录与业务接口按模块权限校验（`DormitoryApiPermission` 别名 `dormitory.can`，业务接口限流 120/分钟，无权限返回 403/40101）；设置页 `index/getSettings/update` 校验 `setting.edit`；`RoomService::syncRoomItems()` 加事务、`ItemService::assign()` 拒绝停用物品、安装迁移失败抛异常中止；H5 增加骨架屏、三类 Toast、四档响应式、触控与无障碍优化并改用本地 Layui 图标；后台视图色板/Tab/checkbox/弹窗与表格对齐修正；新增 `Assets/` 目录；补充权限、入住详情、停用物品与事务回滚用例，共 9 个 Feature 测试 51 用例 / 1266 断言 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，可分类勾选房间物品并查看库存徽标；保存时与 `room_items`、仓库库存及出入库流水联动（新勾选调入 1 件、取消勾选全部退回） |

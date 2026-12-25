@@ -177,7 +177,7 @@ layui.use(['table', 'form', 'layer'], function () {
         if (!id && !hasPermission('cmspro.dormitory.roomtype.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#roomTypeTable');
+                table.reload('roomTypeTable');
             },
             type: 2,
             title: id ? '编辑房型' : '新增房型',

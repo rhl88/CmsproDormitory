@@ -45,6 +45,14 @@ class DormitoryApiAuth
             );
         }
 
+        $admin = $token->admin;
+        if ($admin === null || ! app(\App\Apps\CmsproDormitory\Services\AuthService::class)->canAccessDormitory($admin)) {
+            return response()->json(
+                ApiResponse::error(40101, '无访问权限'),
+                403
+            );
+        }
+
         // 记录最近使用时间（失败不影响请求）
         try {
             $token->last_used_at = now();
@@ -55,6 +63,7 @@ class DormitoryApiAuth
 
         $request->attributes->set('dormitory_admin_id', (int) $token->admin_id);
         $request->attributes->set('dormitory_token_id', (int) $token->id);
+        $request->attributes->set('dormitory_admin', $admin);
 
         return $next($request);
     }

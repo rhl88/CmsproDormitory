@@ -43,13 +43,21 @@ class SettingController extends AdminBaseController
         'auto_room_status',
     ];
 
-    public function index(): View
+    public function index(): View|JsonResponse
     {
+        if (! $this->hasPermission('cmspro.dormitory.setting.edit')) {
+            return $this->deny();
+        }
+
         return view('cmspro.dormitory::Admin.settings.index');
     }
 
     public function getSettings(): JsonResponse
     {
+        if (! $this->hasPermission('cmspro.dormitory.setting.edit')) {
+            return $this->deny();
+        }
+
         $settings = [];
         foreach (self::ALLOWED_KEYS as $key) {
             $settings[$key] = (string) cmspro_dormitory_config($key, '');

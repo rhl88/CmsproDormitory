@@ -13,13 +13,16 @@
         html, body { height: 100%; margin: 0; overflow: hidden; background: #fff; }
         *, *::before, *::after { box-sizing: border-box; }
         .layui-form { height: 100%; display: flex; flex-direction: column; background: #fff; }
-        .form-tabs { flex: none; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 15px; border-bottom: 1px solid #e6e6e6; background: #fff; }
-        .form-tab { height: 45px; padding: 0 16px; border: none; background: transparent; font-size: 14px; color: #555; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
-        .form-tab:hover { color: #1e9fff; }
-        .form-tab.active { color: #1e9fff; font-weight: 600; border-bottom-color: #1e9fff; }
-        .tab-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 15px; background: #fff; }
-        .tab-pane.active { display: block; }
-        .tab-pane .layui-row { margin: 0; }
+        /* 房间信息 / 房间物品 Tab：统一使用 Layui Tab */
+        .room-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; background: #fff; }
+        .room-tabs > .layui-tab-title { flex: none; height: 46px; line-height: 46px; padding: 0 15px; border-bottom: 1px solid #e6e6e6; background: #fff; }
+        .room-tabs > .layui-tab-title li { min-width: auto; padding: 0 16px; font-size: 14px; line-height: 46px; color: #5f5f5f; }
+        .room-tabs > .layui-tab-title .layui-this { color: #1e9fff; font-weight: 600; }
+        .room-tabs > .layui-tab-title .layui-this:after { border: none; border-bottom: 2px solid #1e9fff; height: 45px; }
+        .room-tabs > .layui-tab-content { flex: 1; min-height: 0; padding: 0; display: flex; }
+        .room-tabs > .layui-tab-content > .layui-tab-item { width: 100%; display: none; overflow-y: auto; padding: 15px; background: #fff; }
+        .room-tabs > .layui-tab-content > .layui-tab-item.layui-show { display: block; }
+        .room-tabs .layui-row { margin: 0; }
         .bottom { position: static; height: 52px; flex: none; background: #fff; border-top: 1px solid #e6e6e6; text-align: right; }
         .bottom .button-container { display: inline-block; line-height: 52px; padding-right: 15px; }
         .bottom .button-container button { margin-left: 10px; }
@@ -31,43 +34,46 @@
         .form-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
 
         /* 房间物品 Tab */
-        .room-items-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 9px 12px; background: #f6faff; border: 1px solid #dbeeff; border-radius: 4px; }
-        .room-items-tip { font-size: 12px; color: #5c6b7f; line-height: 1.6; }
-        .room-items-count { flex: none; font-size: 13px; color: #333; white-space: nowrap; }
+        .room-items-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 9px 12px; background: whitesmoke; border: 1px solid #e6e6e6; border-radius: 4px; }
+        .room-items-tip { font-size: 12px; color: #5f5f5f; line-height: 1.6; }
+        .room-items-count { flex: none; font-size: 13px; color: #5f5f5f; white-space: nowrap; }
         .room-items-count b { color: #1e9fff; font-size: 15px; margin: 0 2px; }
         .room-item-group { margin-bottom: 16px; }
         .room-item-group:last-child { margin-bottom: 0; }
-        .room-item-group-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .room-item-group-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #5f5f5f; margin-bottom: 8px; }
         .room-item-group-title::before { content: ""; width: 3px; height: 12px; background: #1e9fff; border-radius: 2px; }
         .room-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
         .room-item-tile { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border: 1px solid #e6e6e6; border-radius: 4px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
-        .room-item-tile:hover { border-color: #8cc8ff; }
-        .room-item-tile.selected { border-color: #1e9fff; background: #f4faff; }
-        .room-item-tile.disabled { opacity: .55; cursor: not-allowed; background: #fafafa; }
+        .room-item-tile:hover { border-color: #1e9fff; }
+        .room-item-tile.selected { border-color: #1e9fff; background: whitesmoke; }
+        .room-item-tile.disabled { opacity: .6; cursor: not-allowed; background: whitesmoke; }
         .room-item-tile.disabled:hover { border-color: #e6e6e6; }
-        .room-item-check { width: 15px; height: 15px; margin: 2px 0 0; accent-color: #1e9fff; flex: none; cursor: pointer; }
-        .room-item-tile.disabled .room-item-check { cursor: not-allowed; }
+        /* Layui 复选框位于物品卡片左侧，卡片文本区点击时联动触发复选框 */
+        .room-item-tile .layui-form-checkbox[lay-skin="primary"] { flex: none; margin: 1px 0 0; padding-left: 20px; padding-right: 0; height: 20px; line-height: 18px; }
+        .room-item-tile .layui-form-checkbox[lay-skin="primary"] i { width: 16px; height: 16px; line-height: 14px; font-size: 12px; border-radius: 2px; }
+        .room-item-tile.disabled .layui-form-checkbox[lay-skin="primary"] { cursor: not-allowed; }
         .ri-text { min-width: 0; flex: 1; }
-        .ri-name { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 13px; font-weight: 500; color: #333; line-height: 1.4; }
-        .ri-sub { margin-top: 3px; font-size: 12px; color: #999; line-height: 1.4; word-break: break-all; }
-        .ri-badge { display: inline-block; padding: 0 5px; border-radius: 2px; font-size: 11px; font-weight: 400; line-height: 18px; background: #f2f2f2; color: #777; }
-        .ri-badge.stock { background: #eefaf0; color: #2a9d4b; }
-        .ri-badge.room { background: #eaf4ff; color: #1e9fff; }
-        .ri-badge.warn { background: #fff5e6; color: #d9822b; }
-        .ri-badge.off { background: #f2f2f2; color: #999; }
-        .room-items-empty { text-align: center; color: #999; font-size: 13px; padding: 40px 0; }
+        .ri-name { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 13px; font-weight: 500; color: #5f5f5f; line-height: 1.4; }
+        .ri-sub { margin-top: 3px; font-size: 12px; color: #5f5f5f; line-height: 1.4; word-break: break-all; }
+        .ri-badge { display: inline-block; padding: 0 5px; border-radius: 2px; font-size: 11px; font-weight: 400; line-height: 18px; background: whitesmoke; color: #5f5f5f; }
+        .ri-badge.stock { background: whitesmoke; color: #16b777; }
+        .ri-badge.room { background: whitesmoke; color: #1e9fff; }
+        .ri-badge.warn { background: whitesmoke; color: #ffb800; }
+        .ri-badge.off { background: whitesmoke; color: #5f5f5f; }
+        .room-items-empty { text-align: center; color: #5f5f5f; font-size: 13px; padding: 40px 0; }
     </style>
     @include('admin.partials.permission-script')
 </head>
 <body>
 @php $id = $id ?? 0; @endphp
 <form class="layui-form" lay-filter="roomForm" id="roomForm">
-    <div class="form-tabs" id="roomFormTabs">
-        <button type="button" class="form-tab active" data-tab="info">房间信息</button>
-        <button type="button" class="form-tab" data-tab="items">房间物品</button>
-    </div>
-
-    <div class="tab-pane active" id="tab-info">
+    <div class="layui-tab layui-tab-brief room-tabs" lay-filter="roomTabs">
+        <ul class="layui-tab-title">
+            <li class="layui-this" lay-id="info" data-tab="info">房间信息</li>
+            <li lay-id="items" data-tab="items">房间物品</li>
+        </ul>
+        <div class="layui-tab-content">
+    <div class="layui-tab-item layui-show" id="tab-info">
         <div class="layui-row">
             {{-- 第一行：所在楼层 / 房型 / 房间号 --}}
             <div class="layui-col-md4 layui-col-sm12">
@@ -186,12 +192,14 @@
         </div>
     </div>
 
-    <div class="tab-pane" id="tab-items">
+    <div class="layui-tab-item" id="tab-items">
         <div class="room-items-head">
             <div class="room-items-tip">勾选该房间配备的物品（如空调、冰箱、洗衣机等），保存后同步到房间物品清单：新勾选从仓库调入 1 件，取消勾选将房间内该物品全部退回仓库并生成流水；数量调整请到「物品台账」操作。</div>
             <div class="room-items-count">已选 <b id="roomItemSelectedCount">0</b> 项</div>
         </div>
         <div id="roomItemList"><div class="room-items-empty">加载物品中...</div></div>
+    </div>
+        </div>
     </div>
 
     <div class="bottom">
@@ -209,9 +217,10 @@
 <script src="{{ asset('CmsProUi/component/layui/layui.js') }}"></script>
 <script src="{{ asset('CmsProUi/component/pear/pear.js') }}"></script>
 <script>
-layui.use(['form', 'layer'], function () {
+layui.use(['form', 'layer', 'element'], function () {
     var form = layui.form;
     var layer = layui.layer;
+    var element = layui.element;
     var $ = layui.$;
 
     $(document).on('mouseenter', '.field-tips', function () {
@@ -222,13 +231,11 @@ layui.use(['form', 'layer'], function () {
         layer.closeAll('tips');
     });
 
-    // Tab 切换（房间信息 / 房间物品）
-    $('#roomFormTabs').on('click', '.form-tab', function () {
-        var tab = $(this).data('tab');
-        $('.form-tab').removeClass('active');
-        $(this).addClass('active');
-        $('.tab-pane').removeClass('active');
-        $('#tab-' + tab).addClass('active');
+    // Layui Tab 切换（房间信息 / 房间物品）：切换后重新渲染复选框，避免隐藏状态渲染异常
+    element.render('tab', 'roomTabs');
+    element.on('tab(roomTabs)', function () {
+        form.render('checkbox', 'roomForm');
+        updateRoomItemCount();
     });
 
     var recordId = {{ (int) $id }};
@@ -373,21 +380,30 @@ layui.use(['form', 'layer'], function () {
                 if (item.spec) { subParts.push(item.spec); }
                 subParts.push(item.category_name);
                 var title = canCheck ? '' : '仓库无库存或物品已停用，请先在物品台账入库/启用';
-                html += '<label class="room-item-tile' + (checked ? ' selected' : '') + (canCheck ? '' : ' disabled') + '" title="' + escapeHtml(title) + '">' +
-                    '<input type="checkbox" class="room-item-check" value="' + item.id + '"' + (checked ? ' checked' : '') + (canCheck ? '' : ' disabled') + '>' +
+                html += '<div class="room-item-tile' + (checked ? ' selected' : '') + (canCheck ? '' : ' disabled') + '"' + (title ? ' title="' + escapeHtml(title) + '"' : '') + '>' +
+                    '<input type="checkbox" class="room-item-check" lay-skin="primary" lay-filter="roomItem" value="' + item.id + '" title=""' + (checked ? ' checked' : '') + (canCheck ? '' : ' disabled') + '>' +
                     '<div class="ri-text"><div class="ri-name">' + escapeHtml(item.name) + badges + '</div>' +
-                    '<div class="ri-sub">' + escapeHtml(subParts.join(' · ')) + '</div></div></label>';
+                    '<div class="ri-sub">' + escapeHtml(subParts.join(' · ')) + '</div></div></div>';
             });
             html += '</div></div>';
         });
 
         box.html(html);
+        form.render('checkbox', 'roomForm');
         updateRoomItemCount();
     }
 
-    $('#roomItemList').on('change', '.room-item-check', function () {
-        $(this).closest('.room-item-tile').toggleClass('selected', this.checked);
+    // Layui 复选框选中事件：同步卡片选中态与计数
+    form.on('checkbox(roomItem)', function (obj) {
+        $(obj.elem).closest('.room-item-tile').toggleClass('selected', obj.elem.checked);
         updateRoomItemCount();
+    });
+
+    // 点击卡片文本区时联动触发布局内的 Layui 复选框
+    $('#roomItemList').on('click', '.room-item-tile', function (e) {
+        if ($(this).hasClass('disabled')) { return; }
+        if ($(e.target).closest('.layui-form-checkbox').length) { return; }
+        $(this).find('.layui-form-checkbox').trigger('click');
     });
 
     // 加载房间物品勾选列表（走房间权限接口，不要求物品台账权限）

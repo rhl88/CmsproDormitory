@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Log;
  * 开放 API 控制器基类
  *
  * 统一分页参数解析、JSON 响应与异常兜底。
- * 认证由 dormitory.auth 中间件完成，控制器不直接校验权限。
+ * 认证由 dormitory.auth 中间件完成，模块级权限由 dormitory.can 路由中间件校验，
+ * 控制器不重复校验权限。
  */
 abstract class BaseApiController extends Controller
 {

@@ -23,7 +23,7 @@
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
         .form-select { width: 100%; max-width: 320px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
-        .form-select[disabled] { background: #f8f8f8; color: #666; }
+        .form-select[disabled] { background: whitesmoke; color: #5f5f5f; }
     </style>
     @include('admin.partials.permission-script')
 </head>

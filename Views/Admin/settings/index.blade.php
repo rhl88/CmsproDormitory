@@ -22,7 +22,7 @@
             box-shadow: 0 -2px 8px rgba(0, 0, 0, .04);
         }
         .bottom-bar .layui-btn { margin-left: 10px; }
-        .bottom-bar .save-scope-tip { float: left; margin-left: 20px; color: #999; font-size: 13px; }
+        .bottom-bar .save-scope-tip { float: left; margin-left: 20px; color: #5f5f5f; font-size: 13px; }
         .pear-container { padding-bottom: 70px; }
     </style>
     @include('admin.partials.permission-script')
@@ -148,6 +148,7 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
         $('#saveBtn').addClass('layui-btn-disabled').attr('disabled', true);
     }
 
+    var switchFields = ['auto_room_status'];
     var originalData = {};
 
     function loadSettings() {
@@ -180,18 +181,22 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
         if (isNaN(expire) || expire < 0) { layer.msg('令牌有效期不能为负数', { icon: 2 }); return; }
         if (isNaN(warn) || warn < 0) { layer.msg('库存预警值不能为负数', { icon: 2 }); return; }
 
+        var payload = {
+            per_page: perPage,
+            token_expire_hours: expire,
+            low_stock_warn: warn
+        };
+        switchFields.forEach(function (field) {
+            payload[field] = $('input[name="' + field + '"]').is(':checked') ? 1 : 0;
+        });
+
         var $btn = $(this);
         $btn.addClass('layui-btn-disabled').prop('disabled', true);
         var loadIdx = layer.load(1);
         $.ajax({
             url: '/admin/cmspro/dormitory/api/settings',
             method: 'PUT',
-            data: {
-                per_page: perPage,
-                token_expire_hours: expire,
-                low_stock_warn: warn,
-                auto_room_status: $('input[name="auto_room_status"]').is(':checked') ? 1 : 0
-            },
+            data: payload,
             success: function (res) {
                 layer.close(loadIdx);
                 $btn.removeClass('layui-btn-disabled').prop('disabled', false);

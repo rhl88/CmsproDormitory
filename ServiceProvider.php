@@ -82,6 +82,10 @@ class ServiceProvider extends BaseServiceProvider
             'dormitory.json',
             \App\Apps\CmsproDormitory\Middleware\ForceJsonResponse::class
         );
+        $router->aliasMiddleware(
+            'dormitory.can',
+            \App\Apps\CmsproDormitory\Middleware\DormitoryApiPermission::class
+        );
     }
 
     /**

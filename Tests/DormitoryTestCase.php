@@ -13,6 +13,7 @@ use App\Apps\CmsproDormitory\Services\CheckinService;
 use App\Apps\CmsproDormitory\Services\ItemService;
 use App\Apps\CmsproDormitory\Services\RoomService;
 use App\Enums\Status;
+use App\Models\AdminPermission;
 use App\Models\AdminRole;
 use App\Models\AdminUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,9 +83,23 @@ abstract class DormitoryTestCase extends TestCase
      */
     protected function actingAdmin(bool $login = true): AdminUser
     {
+        $admin = $this->createSuperAdmin('dorm_admin_' . uniqid(), '123456');
+
+        if ($login) {
+            $this->actingAs($admin, 'admin');
+        }
+
+        return $admin;
+    }
+
+    /**
+     * 创建并绑定 super_admin 角色的管理员
+     */
+    protected function createSuperAdmin(string $username, string $password = '123456'): AdminUser
+    {
         $admin = AdminUser::create([
-            'username' => 'dorm_admin_' . uniqid(),
-            'password' => bcrypt('123456'),
+            'username' => $username,
+            'password' => bcrypt($password),
             'name' => '宿舍测试管理员',
             'status' => 1,
         ]);
@@ -101,11 +116,70 @@ abstract class DormitoryTestCase extends TestCase
         );
         $admin->roles()->attach($role->id);
 
-        if ($login) {
-            $this->actingAs($admin, 'admin');
+        return $admin;
+    }
+
+    /**
+     * 创建仅拥有指定宿舍权限点的管理员（用于权限拦截用例）
+     *
+     * @param array<int,string> $permissionCodes
+     */
+    protected function createAdminWithPermissions(array $permissionCodes, string $username = '', string $password = 'secret123'): AdminUser
+    {
+        $username = $username ?: 'perm_admin_' . uniqid();
+
+        $admin = AdminUser::create([
+            'username' => $username,
+            'password' => bcrypt($password),
+            'name' => '权限测试管理员',
+            'status' => 1,
+        ]);
+
+        $role = AdminRole::create([
+            'name' => '宿舍权限角色' . uniqid(),
+            'code' => 'dorm_role_' . uniqid(),
+            'description' => '测试角色',
+            'parent_id' => 0,
+            'sort' => 0,
+            'status' => Status::ENABLED,
+        ]);
+
+        $permissionIds = [];
+        foreach ($permissionCodes as $code) {
+            $permission = AdminPermission::firstOrCreate(
+                ['code' => $code],
+                [
+                    'name' => $code,
+                    'module' => 'cmspro.dormitory',
+                    'app_id' => 'cmspro.dormitory',
+                    'status' => Status::ENABLED,
+                ]
+            );
+            $permissionIds[] = $permission->id;
         }
 
+        if (! empty($permissionIds)) {
+            $role->permissions()->attach($permissionIds);
+        }
+        $admin->roles()->attach($role->id);
+
         return $admin;
+    }
+
+    /**
+     * 使用后台账号密码登录开放 API 并返回 Bearer 头
+     *
+     * @return array<string,string>
+     */
+    protected function apiHeadersFor(string $username, string $password = 'secret123'): array
+    {
+        $res = $this->postJson('/api/dormitory/login', [
+            'username' => $username,
+            'password' => $password,
+        ]);
+        $token = (string) $res->json('data.token');
+
+        return ['Authorization' => 'Bearer ' . $token];
     }
 
     protected function makeFloor(array $attrs = []): Floor
@@ -191,19 +265,8 @@ abstract class DormitoryTestCase extends TestCase
     protected function apiHeaders(): array
     {
         $username = 'api_admin_' . uniqid();
-        AdminUser::create([
-            'username' => $username,
-            'password' => bcrypt('secret123'),
-            'name' => '接口管理员',
-            'status' => 1,
-        ]);
+        $this->createSuperAdmin($username, 'secret123');
 
-        $res = $this->postJson('/api/dormitory/login', [
-            'username' => $username,
-            'password' => 'secret123',
-        ]);
-        $token = (string) $res->json('data.token');
-
-        return ['Authorization' => 'Bearer ' . $token];
+        return $this->apiHeadersFor($username, 'secret123');
     }
 }

@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1677ff">
     <title>宿舍管理 · 移动端</title>
+    <link rel="stylesheet" href="/CmsProUi/component/layui/css/layui.css">
     <style>
         :root {
             --primary: #1677ff;
@@ -13,10 +14,10 @@
             --success: #16a34a;
             --warning: #f59e0b;
             --danger: #ef4444;
-            --gray: #94a3b8;
+            --gray: #64748b;
             --text: #1e293b;
             --text-2: #64748b;
-            --text-3: #94a3b8;
+            --text-3: #64748b;
             --bg: #f3f5f9;
             --card: #ffffff;
             --line: #e8edf5;
@@ -34,8 +35,8 @@
             -webkit-font-smoothing: antialiased;
         }
         .hidden { display: none !important; }
-        input, select, textarea, button { font-family: inherit; font-size: 14px; color: var(--text); outline: none; }
-        button { cursor: pointer; }
+        input, select, textarea { font-family: inherit; font-size: 16px; color: var(--text); }
+        button { font-family: inherit; font-size: 14px; color: var(--text); cursor: pointer; }
 
         /* 登录页 */
         .login-view {
@@ -315,6 +316,97 @@
             border-top-color: var(--primary); animation: spin .8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 设计 Token 补充与移动端可访问性整改 */
+        :root { --gray: #64748b; --text-3: #64748b; --touch: 44px; }
+        body { overflow-x: hidden; }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .input, .select, .textarea { font-size: 16px; }
+        .input, .select { height: 44px; min-height: var(--touch); }
+        .search-row .input { height: 44px; min-height: var(--touch); }
+        .btn, .btn-sm, .picker-btn, .chip, .more-btn, .sheet-close, .dialog-foot .btn { min-height: var(--touch); }
+        .btn-sm { height: var(--touch); padding: 0 14px; font-size: 14px; }
+        .seg-tabs { gap: 8px; }
+        .seg-tabs button { height: var(--touch); min-height: var(--touch); }
+        .chip { display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; font-size: 12px; }
+        .more-btn { height: var(--touch); }
+        .tabbar { gap: 8px; }
+        .tabbar button { min-height: 48px; padding: 4px 0; gap: 3px; }
+        .tabbar button i { font-size: 21px; line-height: 1; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+        .sheet-close { width: var(--touch); height: var(--touch); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+        .sheet-close .layui-icon { font-size: 16px; line-height: 1; }
+        .dialog-foot .btn { height: var(--touch); padding-top: 8px; padding-bottom: 8px; }
+        .card-title .link { min-height: var(--touch); display: inline-flex; align-items: center; padding: 0 2px; }
+        .link-btn { min-height: var(--touch); display: inline-flex; align-items: center; padding: 0 2px; }
+        .person-row a { display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 4px; }
+        .pick-item { min-height: var(--touch); width: 100%; text-align: left; }
+        .login-submit { margin-top: 6px; }
+        .login-logo .layui-icon { font-size: 26px; line-height: 1; }
+        .quick-item .q-icon i { font-size: 19px; line-height: 1; }
+        .living-more { text-align: center; padding-top: 10px; }
+        .field-last { margin-bottom: 0; }
+        .field-value { font-size: 14px; }
+        .field .field-label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+        .rec-grid .cell .cell-label { display: block; font-size: 11px; color: var(--text-3); margin-bottom: 1px; }
+        .rec-grid .cell .cell-value { font-size: 13px; color: var(--text); word-break: break-all; }
+        .rec-grid .cell-full { grid-column: 1 / -1; }
+        .room-card { width: 100%; text-align: left; border: none; }
+        .room-card .rc-view { margin-left: auto; font-size: 12px; color: var(--primary); }
+        .fee-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .fee-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+        .detail-block .detail-title { display: flex; align-items: center; gap: 8px; }
+        .sheet-search { margin-bottom: 10px; }
+        .empty-sm { padding: 12px 0; }
+        .pr-phone-empty { color: var(--text-3); font-size: 12px; }
+        .search-row .search-btn { flex: none; }
+        .mb-10 { margin-bottom: 10px; }
+
+        /* 骨架屏 */
+        .skeleton-list { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+        .skel-row { display: flex; align-items: center; gap: 10px; }
+        .skel-body { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+        .skel { display: block; border-radius: 6px; background: linear-gradient(90deg, #e8edf5 25%, #f3f5f9 37%, #e8edf5 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+        .skel-avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+        .skel-line { height: 12px; }
+        .skel-card { padding: 4px 0; display: flex; flex-direction: column; gap: 10px; }
+        .skel-card .skel-line { height: 14px; }
+        .w40 { width: 40%; } .w60 { width: 60%; } .w80 { width: 80%; } .w100 { width: 100%; }
+        @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+        /* Toast 语义样式 */
+        .toast { display: flex; align-items: center; justify-content: center; gap: 7px; }
+        .toast .layui-icon { font-size: 16px; line-height: 1; }
+        .toast.success { background: rgba(22, 163, 74, .94); }
+        .toast.error { background: rgba(220, 38, 38, .94); }
+        .toast.info { background: rgba(15, 23, 42, .86); }
+
+        /* 响应式断点：360–767 双列，≥768 三列，≥1024 四列；容器最大宽度 640px 居中 */
+        .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        .quick-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 359px) {
+            .login-view { padding-left: 14px; padding-right: 14px; }
+            .login-brand { padding-top: 40px; padding-bottom: 24px; }
+            .app-main { padding: 10px 10px 8px; }
+            .card { padding: 12px; }
+            .stat-grid { gap: 8px; }
+            .quick-item { padding: 9px 2px; font-size: 11px; }
+            .form-row { gap: 8px; }
+        }
+        @media (min-width: 360px) and (max-width: 767px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .quick-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 768px) {
+            .stat-grid { grid-template-columns: repeat(3, 1fr); }
+            .quick-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            .stat-grid { grid-template-columns: repeat(4, 1fr); }
+            .quick-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
     </style>
 </head>
 <body>
@@ -322,7 +414,7 @@
 <!-- 登录页 -->
 <section id="loginView" class="login-view">
     <div class="login-brand">
-        <div class="login-logo">🛏</div>
+        <div class="login-logo" aria-hidden="true"><i class="layui-icon layui-icon-home"></i></div>
         <h1>宿舍管理</h1>
         <p>移动端 · 入住登记与记录查询</p>
     </div>
@@ -332,14 +424,14 @@
         <div id="loginError" class="login-error hidden"></div>
         <form id="loginForm" autocomplete="off">
             <div class="field">
-                <label>账号</label>
+                <label for="loginUsername">账号</label>
                 <input type="text" id="loginUsername" class="input" placeholder="请输入管理员账号" autocapitalize="off" autocomplete="username">
             </div>
             <div class="field">
-                <label>密码</label>
+                <label for="loginPassword">密码</label>
                 <input type="password" id="loginPassword" class="input" placeholder="请输入密码" autocomplete="current-password">
             </div>
-            <button type="submit" id="loginBtn" class="btn btn-primary btn-block" style="margin-top:6px;">登 录</button>
+            <button type="submit" id="loginBtn" class="btn btn-primary btn-block login-submit">登 录</button>
         </form>
         <p class="login-tip">登录后即可办理入住、查看入住与费用记录</p>
     </div>
@@ -373,19 +465,19 @@
                 <div class="card-title"><h3>快捷操作</h3></div>
                 <div class="quick-grid">
                     <button type="button" class="quick-item" data-quick="checkin">
-                        <span class="q-icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span>
+                        <span class="q-icon"><i class="layui-icon layui-icon-add-1" aria-hidden="true"></i></span>
                         <span>办理入住</span>
                     </button>
                     <button type="button" class="quick-item green" data-quick="records-checkins">
-                        <span class="q-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg></span>
+                        <span class="q-icon"><i class="layui-icon layui-icon-list" aria-hidden="true"></i></span>
                         <span>入住记录</span>
                     </button>
                     <button type="button" class="quick-item warm" data-quick="records-fees">
-                        <span class="q-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm.9 15.2h-1.8v-1.2c-1.5-.2-2.5-1.1-2.6-2.6h1.8c.1.8.6 1.2 1.7 1.2 1 0 1.5-.4 1.5-1 0-.6-.5-.9-1.8-1.2-1.9-.4-3-1-3-2.6 0-1.3.9-2.2 2.4-2.5V5.9h1.8v1.4c1.4.2 2.3 1.1 2.4 2.4h-1.8c-.1-.7-.5-1.1-1.5-1.1s-1.4.4-1.4.9c0 .5.5.8 1.8 1.1 1.9.4 3 1 3 2.6 0 1.4-.9 2.4-2.5 2.7v1.3z"/></svg></span>
+                        <span class="q-icon"><i class="layui-icon layui-icon-rmb" aria-hidden="true"></i></span>
                         <span>费用记录</span>
                     </button>
                     <button type="button" class="quick-item purple" data-quick="records-rooms">
-                        <span class="q-icon"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-5v-6H9v6H4zm6-9h4v2h-4v-2z"/></svg></span>
+                        <span class="q-icon"><i class="layui-icon layui-icon-template-1" aria-hidden="true"></i></span>
                         <span>房间在住</span>
                     </button>
                 </div>
@@ -395,7 +487,13 @@
                     <h3>当前在住</h3>
                     <button type="button" class="link" data-quick="records-checkins">全部记录</button>
                 </div>
-                <div id="homeLivingList"><div class="empty">加载中...</div></div>
+                <div id="homeLivingList">
+                    <div class="skeleton-list" role="status" aria-label="正在加载">
+                        <div class="skel-row"><span class="skel skel-avatar"></span><span class="skel-body"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></span></div>
+                        <div class="skel-row"><span class="skel skel-avatar"></span><span class="skel-body"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></span></div>
+                        <div class="skel-row"><span class="skel skel-avatar"></span><span class="skel-body"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></span></div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -405,33 +503,33 @@
                 <div class="card-title"><h3>办理入住</h3></div>
                 <div class="field">
                     <div class="field-head">
-                        <label><span class="req">*</span>入住人员</label>
+                        <label for="pickResidentBtn"><span class="req">*</span>入住人员</label>
                         <button type="button" class="link-btn" id="btnQuickResident">+ 新增人员</button>
                     </div>
                     <button type="button" class="picker-btn" id="pickResidentBtn"><span class="placeholder">请选择入住人员</span></button>
                 </div>
                 <div class="field">
-                    <div class="field-head"><label><span class="req">*</span>入住房间</label></div>
+                    <div class="field-head"><label for="pickRoomBtn"><span class="req">*</span>入住房间</label></div>
                     <button type="button" class="picker-btn" id="pickRoomBtn"><span class="placeholder">请选择可入住房间</span></button>
                     <div id="roomHint" class="room-hint hidden"></div>
                 </div>
                 <div class="form-row">
                     <div class="field">
-                        <label><span class="req">*</span>入住日期</label>
+                        <label for="ciDate"><span class="req">*</span>入住日期</label>
                         <input type="date" id="ciDate" class="input">
                     </div>
                     <div class="field">
-                        <label>预计退宿</label>
+                        <label for="ciExpected">预计退宿</label>
                         <input type="date" id="ciExpected" class="input">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="field">
-                        <label>床位号</label>
+                        <label for="ciBedNo">床位号</label>
                         <input type="text" id="ciBedNo" class="input" maxlength="20" placeholder="如 1号床">
                     </div>
                     <div class="field">
-                        <label>押金状态</label>
+                        <label for="ciDepositStatus">押金状态</label>
                         <select id="ciDepositStatus" class="select">
                             <option value="0">未收</option>
                             <option value="1">已收</option>
@@ -441,16 +539,16 @@
                 </div>
                 <div class="form-row">
                     <div class="field">
-                        <label>租金（元）</label>
+                        <label for="ciRent">租金（元）</label>
                         <input type="number" id="ciRent" class="input" min="0" step="0.01" value="0">
                     </div>
                     <div class="field">
-                        <label>押金（元）</label>
+                        <label for="ciDeposit">押金（元）</label>
                         <input type="number" id="ciDeposit" class="input" min="0" step="0.01" value="0">
                     </div>
                 </div>
                 <div class="field">
-                    <label>备注</label>
+                    <label for="ciRemark">备注</label>
                     <textarea id="ciRemark" class="textarea" maxlength="255" placeholder="入住补充说明（选填）"></textarea>
                 </div>
                 <div class="checkin-actions">
@@ -470,7 +568,7 @@
             <div id="seg-checkins">
                 <div class="search-row">
                     <input type="search" id="ciKeyword" class="input" placeholder="搜索姓名 / 电话 / 房间号" autocomplete="off">
-                    <button type="button" id="ciSearchBtn" class="btn btn-primary btn-sm" style="height:40px;flex:none;">搜索</button>
+                    <button type="button" id="ciSearchBtn" class="btn btn-primary btn-sm search-btn">搜索</button>
                 </div>
                 <div class="chips" id="ciStatusChips">
                     <button type="button" class="chip active" data-status="">全部</button>
@@ -484,7 +582,7 @@
             <div id="seg-fees" class="hidden">
                 <div class="search-row">
                     <input type="search" id="feeKeyword" class="input" placeholder="搜索姓名 / 房间号 / 周期" autocomplete="off">
-                    <button type="button" id="feeSearchBtn" class="btn btn-primary btn-sm" style="height:40px;flex:none;">搜索</button>
+                    <button type="button" id="feeSearchBtn" class="btn btn-primary btn-sm search-btn">搜索</button>
                 </div>
                 <div class="chips" id="feeStatusChips">
                     <button type="button" class="chip active" data-status="">全部</button>
@@ -499,7 +597,7 @@
             <div id="seg-rooms" class="hidden">
                 <div class="search-row">
                     <input type="search" id="roomKeyword" class="input" placeholder="搜索房间号 / 房间名称" autocomplete="off">
-                    <button type="button" id="roomSearchBtn" class="btn btn-primary btn-sm" style="height:40px;flex:none;">搜索</button>
+                    <button type="button" id="roomSearchBtn" class="btn btn-primary btn-sm search-btn">搜索</button>
                 </div>
                 <div id="roomList"></div>
                 <button type="button" id="roomMoreBtn" class="more-btn hidden">加载更多</button>
@@ -521,27 +619,27 @@
                 <div class="list-row"><span>版本</span><span class="value">v1.0.0</span></div>
             </div>
             <div class="card">
-                <button type="button" id="btnRefreshAll" class="btn btn-ghost btn-block" style="margin-bottom:10px;">刷新数据</button>
+                <button type="button" id="btnRefreshAll" class="btn btn-ghost btn-block mb-10">刷新数据</button>
                 <button type="button" id="btnLogout" class="btn btn-danger btn-block">退出登录</button>
             </div>
         </section>
     </main>
 
-    <nav class="tabbar" id="tabbar">
-        <button type="button" data-tab="home" class="active">
-            <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+    <nav class="tabbar" id="tabbar" aria-label="主导航">
+        <button type="button" data-tab="home" class="active" aria-label="首页" aria-current="page">
+            <i class="layui-icon layui-icon-home" aria-hidden="true"></i>
             <span>首页</span>
         </button>
-        <button type="button" data-tab="checkin">
-            <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16zm1 12h-2v-3H8v-2h3V8h2v3h3v2h-3v3z"/></svg>
+        <button type="button" data-tab="checkin" aria-label="办理入住">
+            <i class="layui-icon layui-icon-add-1" aria-hidden="true"></i>
             <span>入住</span>
         </button>
-        <button type="button" data-tab="records">
-            <svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/></svg>
+        <button type="button" data-tab="records" aria-label="记录查询">
+            <i class="layui-icon layui-icon-list" aria-hidden="true"></i>
             <span>记录</span>
         </button>
-        <button type="button" data-tab="me">
-            <svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c4.4 0 8 2.2 8 5v1H4v-1c0-2.8 3.6-5 8-5z"/></svg>
+        <button type="button" data-tab="me" aria-label="我的">
+            <i class="layui-icon layui-icon-user" aria-hidden="true"></i>
             <span>我的</span>
         </button>
     </nav>
@@ -549,10 +647,10 @@
 
 <!-- 底部弹出层 -->
 <div id="sheetMask" class="sheet-mask hidden">
-    <div class="sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div class="sheet-head">
             <h3 id="sheetTitle">选择</h3>
-            <button type="button" class="sheet-close" id="sheetClose">×</button>
+            <button type="button" class="sheet-close" id="sheetClose" aria-label="关闭"><i class="layui-icon layui-icon-close" aria-hidden="true"></i></button>
         </div>
         <div class="sheet-body" id="sheetBody"></div>
     </div>
@@ -560,7 +658,7 @@
 
 <!-- 对话框 -->
 <div id="dialogMask" class="dialog-mask hidden">
-    <div class="dialog">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
         <h3 id="dialogTitle">提示</h3>
         <div class="dialog-body" id="dialogBody"></div>
         <div class="dialog-foot">
@@ -570,8 +668,8 @@
     </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
-<div id="loading" class="loading hidden"><span class="spinner"></span></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="loading" class="loading hidden" aria-hidden="true"><span class="spinner"></span></div>
 
 <script>
 (function () {
@@ -659,10 +757,37 @@
     var FEE_STATUS = { 0: { text: '未缴', cls: 'orange' }, 1: { text: '已缴', cls: 'green' }, 2: { text: '已退', cls: 'gray' } };
     var DEPOSIT_STATUS = { 0: '未收', 1: '已收', 2: '已退' };
 
-    function toast(msg, duration) {
+    function skeletonList(rows) {
+        rows = rows || 3;
+        var html = '<div class="skeleton-list" role="status" aria-label="正在加载">';
+        for (var i = 0; i < rows; i++) {
+            html += '<div class="skel-row"><span class="skel skel-avatar"></span><span class="skel-body"><span class="skel skel-line w60"></span><span class="skel skel-line w40"></span></span></div>';
+        }
+        return html + '</div>';
+    }
+
+    function skeletonBlock(lines) {
+        lines = lines || 4;
+        var html = '<div class="skel-card" role="status" aria-label="正在加载">';
+        for (var i = 0; i < lines; i++) {
+            var cls = i === 0 ? 'w60' : (i === lines - 1 ? 'w80' : 'w100');
+            html += '<span class="skel skel-line ' + cls + '"></span>';
+        }
+        return html + '</div>';
+    }
+
+    function toast(msg, type, duration) {
+        if (typeof type === 'number') { duration = type; type = 'info'; }
+        type = (type === 'success' || type === 'error') ? type : 'info';
         var el = $('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
+        var now = Date.now();
+        if (toast._msg === msg && now - (toast._at || 0) < 800) { return; }
+        toast._msg = msg;
+        toast._at = now;
+        var icon = type === 'success' ? 'layui-icon-ok' : (type === 'error' ? 'layui-icon-close' : 'layui-icon-about');
+        el.innerHTML = '<i class="layui-icon ' + icon + '" aria-hidden="true"></i><span></span>';
+        el.querySelector('span').textContent = msg;
+        el.className = 'toast ' + type;
         clearTimeout(toast._t);
         toast._t = setTimeout(function () { el.classList.add('hidden'); }, duration || 1800);
     }
@@ -767,7 +892,7 @@
                 localStorage.setItem(ADMIN_KEY, JSON.stringify(state.admin));
                 $('loginPassword').value = '';
                 showMain();
-                toast('登录成功');
+                toast('登录成功', 'success');
             })
             .catch(function (err) {
                 errEl.textContent = err.message || '登录失败';
@@ -782,7 +907,7 @@
     $('btnLogout').addEventListener('click', function () {
         showDialog({
             title: '退出登录',
-            body: '<div style="font-size:14px;color:#475569;">确定退出当前账号吗？</div>',
+            body: '<div class="field-value">确定退出当前账号吗？</div>',
             okText: '退出',
             danger: true,
             onOk: function () {
@@ -791,7 +916,7 @@
                     hideLoading();
                     clearAuth();
                     showLogin();
-                    toast('已退出登录');
+                    toast('已退出登录', 'success');
                 });
             }
         });
@@ -800,7 +925,7 @@
     $('btnRefreshAll').addEventListener('click', function () {
         loadOverview();
         loadRecordSeg(true);
-        toast('已刷新');
+        toast('已刷新', 'success');
     });
 
     /* ========== 底部导航 ========== */
@@ -810,7 +935,9 @@
         state.tab = tab;
         $('pageTitle').textContent = TITLES[tab] || '宿舍管理';
         Array.prototype.forEach.call(document.querySelectorAll('#tabbar button'), function (b) {
-            b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+            var active = b.getAttribute('data-tab') === tab;
+            b.classList.toggle('active', active);
+            if (active) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); }
         });
         Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
             p.classList.toggle('active', p.id === 'panel-' + tab);
@@ -849,7 +976,7 @@
                 '<div class="stat-card"><div class="stat-label">未收费用</div><div class="stat-value">' + (fees.unpaid_count || 0) + '<span class="stat-unit">笔</span></div><div class="stat-foot">合计 ¥' + money(fees.unpaid_amount || 0) + '</div></div>';
             $('welcomeSub').textContent = today() + ' · 房间 ' + (rooms.total || 0) + ' 间，在住 ' + (rooms.occupied || 0) + ' 间，维修 ' + (rooms.repair || 0) + ' 间';
         }).catch(function (err) {
-            toast(err.message || '概览加载失败');
+            toast(err.message || '概览加载失败', 'error');
         });
 
         api('GET', '/checkins', { status: 1, per_page: 5 }).then(function (d) {
@@ -870,7 +997,7 @@
             });
             var total = parseInt(d.total || items.length, 10);
             if (total > items.length) {
-                html += '<div style="text-align:center;padding-top:10px;"><button type="button" class="link-btn" data-quick="records-checkins">查看全部 ' + total + ' 条在住记录</button></div>';
+                html += '<div class="living-more"><button type="button" class="link-btn" data-quick="records-checkins">查看全部 ' + total + ' 条在住记录</button></div>';
             }
             $('homeLivingList').innerHTML = html;
             bindQuickButtons($('homeLivingList'));
@@ -919,7 +1046,7 @@
         okBtn.onclick = function () {
             if (!opts.onOk) { closeDialog(); return; }
             var ret;
-            try { ret = opts.onOk($('dialogBody')); } catch (err) { toast(err.message || '操作失败'); return; }
+            try { ret = opts.onOk($('dialogBody')); } catch (err) { toast(err.message || '操作失败', 'error'); return; }
             if (ret && typeof ret.then === 'function') {
                 okBtn.disabled = true;
                 ret.then(function (keepOpen) {
@@ -927,7 +1054,7 @@
                     if (keepOpen !== true) { closeDialog(); }
                 }).catch(function (err) {
                     okBtn.disabled = false;
-                    toast(err.message || '操作失败');
+                    toast(err.message || '操作失败', 'error');
                 });
             } else if (ret !== true) {
                 closeDialog();
@@ -981,15 +1108,15 @@
     }
 
     function openResidentPicker() {
-        var html = '<input type="search" id="residentSearch" class="input" placeholder="搜索姓名 / 电话 / 证件号" autocomplete="off" style="margin-bottom:10px;">' +
+        var html = '<input type="search" id="residentSearch" class="input sheet-search" placeholder="搜索姓名 / 电话 / 证件号" autocomplete="off" aria-label="搜索入住人员">' +
             '<div class="sheet-list-note">仅显示状态正常且未在住的人员</div>' +
-            '<div id="residentPickList"><div class="empty">加载中...</div></div>';
+            '<div id="residentPickList">' + skeletonList(4) + '</div>';
         openSheet('选择入住人员', html);
         var timer = null;
         var load = function (kw) {
             var box = $('residentPickList');
             if (!box) { return; }
-            box.innerHTML = '<div class="empty">加载中...</div>';
+            box.innerHTML = skeletonList(4);
             api('GET', '/residents', { keyword: kw || '', status: 1, in_room: 0, per_page: 50 }).then(function (d) {
                 if (!$('residentPickList')) { return; }
                 var items = (d.items || []).filter(function (r) { return parseInt(r.in_room || 0, 10) !== 1; });
@@ -999,7 +1126,7 @@
                 }
                 var listHtml = '';
                 items.forEach(function (r, idx) {
-                    listHtml += '<button type="button" class="pick-item" data-pick-resident="' + idx + '" style="width:100%;text-align:left;">' +
+                    listHtml += '<button type="button" class="pick-item" data-pick-resident="' + idx + '">' +
                         '<div><div class="pi-name">' + esc(r.name) + ' <span class="badge gray">' + esc(residentGenderName(r.gender)) + '</span></div>' +
                         '<div class="pi-sub">' + esc(r.phone || '未登记电话') + (r.org ? ' · ' + esc(r.org) : '') + '</div></div>' +
                         '<div class="pi-right">选择 ›</div></button>';
@@ -1018,7 +1145,7 @@
                                 state.room = null;
                                 $('pickRoomBtn').innerHTML = '<span class="placeholder">请选择可入住房间</span>';
                                 $('roomHint').classList.add('hidden');
-                                toast('已选房间性别限制不匹配，请重新选择房间');
+                                toast('已选房间性别限制不匹配，请重新选择房间', 'error');
                             }
                         }
                     });
@@ -1036,9 +1163,9 @@
     }
 
     function openRoomPicker() {
-        var html = '<input type="search" id="roomSearchInput" class="input" placeholder="搜索房间号 / 楼层" autocomplete="off" style="margin-bottom:10px;">' +
+        var html = '<input type="search" id="roomSearchInput" class="input sheet-search" placeholder="搜索房间号 / 楼层" autocomplete="off" aria-label="搜索房间">' +
             '<div class="sheet-list-note" id="roomPickNote">仅显示可入住房间</div>' +
-            '<div id="roomPickList"><div class="empty">加载中...</div></div>';
+            '<div id="roomPickList">' + skeletonList(4) + '</div>';
         openSheet('选择入住房间', html);
         var allRooms = [];
         var timer = null;
@@ -1075,10 +1202,10 @@
             var html = '';
             list.forEach(function (r, idx) {
                 var avail = Math.max(0, parseInt(r.capacity || 0, 10) - parseInt(r.occupied || 0, 10));
-                html += '<button type="button" class="pick-item" data-pick-room="' + idx + '" style="width:100%;text-align:left;">' +
+                html += '<button type="button" class="pick-item" data-pick-room="' + idx + '">' +
                     '<div><div class="pi-name">' + esc(roomLabel(r)) + ' <span class="badge ' + (parseInt(r.status, 10) === 0 ? 'green' : 'blue') + '">' + (parseInt(r.status, 10) === 0 ? '空闲' : '在住') + '</span></div>' +
                     '<div class="pi-sub">' + esc(r.room_type ? r.room_type.name : '未设房型') + ' · 可住 ' + avail + ' 人 · ' + esc(genderName(r.gender)) + '</div></div>' +
-                    '<div class="pi-right">¥' + money(r.rent) + '<br><span style="color:#94a3b8;">押金 ¥' + money(r.deposit) + '</span></div></button>';
+                    '<div class="pi-right">¥' + money(r.rent) + '<br><span class="pi-sub">押金 ¥' + money(r.deposit) + '</span></div></button>';
             });
             box.innerHTML = html;
             box.querySelectorAll('[data-pick-room]').forEach(function (btn) {
@@ -1105,12 +1232,12 @@
     }
 
     function openQuickResidentDialog() {
-        var body = '<div class="field"><label><span class="req">*</span>姓名</label><input type="text" id="newResName" class="input" maxlength="50" placeholder="请输入姓名"></div>' +
+        var body = '<div class="field"><label for="newResName"><span class="req">*</span>姓名</label><input type="text" id="newResName" class="input" maxlength="50" placeholder="请输入姓名"></div>' +
             '<div class="form-row">' +
-            '<div class="field"><label>性别</label><select id="newResGender" class="select"><option value="0">未知</option><option value="1">男</option><option value="2">女</option></select></div>' +
-            '<div class="field"><label>联系电话</label><input type="tel" id="newResPhone" class="input" maxlength="30" placeholder="选填"></div>' +
+            '<div class="field"><label for="newResGender">性别</label><select id="newResGender" class="select"><option value="0">未知</option><option value="1">男</option><option value="2">女</option></select></div>' +
+            '<div class="field"><label for="newResPhone">联系电话</label><input type="tel" id="newResPhone" class="input" maxlength="30" placeholder="选填"></div>' +
             '</div>' +
-            '<div class="field" style="margin-bottom:0;"><label>所属单位</label><input type="text" id="newResOrg" class="input" maxlength="100" placeholder="选填"></div>';
+            '<div class="field field-last"><label for="newResOrg">所属单位</label><input type="text" id="newResOrg" class="input" maxlength="100" placeholder="选填"></div>';
         showDialog({
             title: '新增入住人员',
             body: body,
@@ -1123,13 +1250,13 @@
                 var phone = $('newResPhone').value.trim();
                 var org = $('newResOrg').value.trim();
                 var gender = parseInt($('newResGender').value, 10);
-                if (!name) { toast('请填写姓名'); return true; }
+                if (!name) { toast('请填写姓名', 'error'); return true; }
                 showLoading();
                 return api('POST', '/residents', { name: name, gender: gender, phone: phone || null, org: org || null })
                     .then(function (resident) {
                         hideLoading();
                         setResident(resident);
-                        toast('人员已新增并选中');
+                        toast('人员已新增并选中', 'success');
                     })
                     .catch(function (err) {
                         hideLoading();
@@ -1144,12 +1271,12 @@
     $('pickRoomBtn').addEventListener('click', openRoomPicker);
 
     $('btnSubmitCheckin').addEventListener('click', function () {
-        if (!state.resident) { toast('请选择入住人员'); return; }
-        if (!state.room) { toast('请选择入住房间'); return; }
+        if (!state.resident) { toast('请选择入住人员', 'error'); return; }
+        if (!state.room) { toast('请选择入住房间', 'error'); return; }
         var checkinDate = $('ciDate').value;
-        if (!checkinDate) { toast('请选择入住日期'); return; }
+        if (!checkinDate) { toast('请选择入住日期', 'error'); return; }
         var expected = $('ciExpected').value;
-        if (expected && expected < checkinDate) { toast('预计退宿日期不能早于入住日期'); return; }
+        if (expected && expected < checkinDate) { toast('预计退宿日期不能早于入住日期', 'error'); return; }
         var payload = {
             resident_id: parseInt(state.resident.id, 10),
             room_id: parseInt(state.room.id, 10),
@@ -1161,25 +1288,24 @@
             deposit_status: parseInt($('ciDepositStatus').value || 0, 10),
             remark: $('ciRemark').value.trim() || null
         };
-        if (isNaN(payload.rent) || payload.rent < 0) { toast('请填写正确的租金'); return; }
-        if (isNaN(payload.deposit) || payload.deposit < 0) { toast('请填写正确的押金'); return; }
+        if (isNaN(payload.rent) || payload.rent < 0) { toast('请填写正确的租金', 'error'); return; }
+        if (isNaN(payload.deposit) || payload.deposit < 0) { toast('请填写正确的押金', 'error'); return; }
         var btn = $('btnSubmitCheckin');
         btn.disabled = true;
         btn.textContent = '提交中...';
         showLoading();
         api('POST', '/checkins', payload).then(function () {
             hideLoading();
-            toast('入住登记成功');
             var name = state.resident.name;
             var roomTxt = roomLabel(state.room);
             resetCheckinForm();
             loadOverview();
             state.checkin.page = 1;
             if (state.tab === 'records') { loadRecordSeg(true); }
-            toast('已为 ' + name + ' 办理 ' + roomTxt + ' 入住', 2200);
+            toast('已为 ' + name + ' 办理 ' + roomTxt + ' 入住', 'success', 2200);
         }).catch(function (err) {
             hideLoading();
-            toast(err.message || '办理入住失败', 2600);
+            toast(err.message || '办理入住失败', 'error', 2600);
         }).then(function () {
             btn.disabled = false;
             btn.textContent = '确认办理入住';
@@ -1219,7 +1345,7 @@
             state.checkin.renderedCount = 0;
             state.checkin.items = [];
             state.checkinMap = {};
-            box.innerHTML = '<div class="empty">加载中...</div>';
+            box.innerHTML = skeletonList(4);
         } else {
             state.checkin.page++;
         }
@@ -1232,7 +1358,7 @@
             renderCheckins(reset);
         }).catch(function (err) {
             if (reset) { box.innerHTML = '<div class="empty">' + esc(err.message || '加载失败') + '</div>'; }
-            toast(err.message || '加载失败');
+            toast(err.message || '加载失败', 'error');
         });
     }
 
@@ -1259,12 +1385,12 @@
                     (living ? '<button type="button" class="btn btn-soft btn-sm" data-act="checkout" data-id="' + c.id + '">退宿</button>' : '') +
                 '</div>' +
                 '<div class="rec-grid">' +
-                    '<div class="cell"><label>入住日期</label><span>' + esc(fmtDate(c.checkin_date) || '-') + '</span></div>' +
-                    '<div class="cell"><label>预计退宿</label><span>' + esc(fmtDate(c.expected_checkout_date) || '-') + '</span></div>' +
-                    '<div class="cell"><label>租金</label><span>¥' + money(c.rent) + '</span></div>' +
-                    '<div class="cell"><label>押金</label><span>¥' + money(c.deposit) + '（' + esc(depositTxt) + '）</span></div>' +
-                    (c.checkout_date ? '<div class="cell"><label>实际退宿</label><span>' + esc(fmtDate(c.checkout_date)) + '</span></div>' : '') +
-                    (c.remark ? '<div class="cell"><label>备注</label><span>' + esc(c.remark) + '</span></div>' : '') +
+                    '<div class="cell"><span class="cell-label">入住日期</span><span class="cell-value">' + esc(fmtDate(c.checkin_date) || '-') + '</span></div>' +
+                    '<div class="cell"><span class="cell-label">预计退宿</span><span class="cell-value">' + esc(fmtDate(c.expected_checkout_date) || '-') + '</span></div>' +
+                    '<div class="cell"><span class="cell-label">租金</span><span class="cell-value">¥' + money(c.rent) + '</span></div>' +
+                    '<div class="cell"><span class="cell-label">押金</span><span class="cell-value">¥' + money(c.deposit) + '（' + esc(depositTxt) + '）</span></div>' +
+                    (c.checkout_date ? '<div class="cell"><span class="cell-label">实际退宿</span><span class="cell-value">' + esc(fmtDate(c.checkout_date)) + '</span></div>' : '') +
+                    (c.remark ? '<div class="cell cell-full"><span class="cell-label">备注</span><span class="cell-value">' + esc(c.remark) + '</span></div>' : '') +
                 '</div>' +
             '</div>';
         });
@@ -1302,22 +1428,22 @@
 
     function openCheckoutDialog(c) {
         var name = c.resident ? c.resident.name : ('人员#' + c.resident_id);
-        var body = '<div class="field"><label>退宿人员</label><div style="font-size:14px;">' + esc(name) + '（' + esc(roomLabel(c.room)) + '）</div></div>' +
-            '<div class="field"><label><span class="req">*</span>退宿日期</label><input type="date" id="coDate" class="input" value="' + today() + '"></div>' +
-            '<div class="field"><label>押金状态</label><select id="coDepositStatus" class="select">' +
+        var body = '<div class="field"><div class="field-label">退宿人员</div><div class="field-value">' + esc(name) + '（' + esc(roomLabel(c.room)) + '）</div></div>' +
+            '<div class="field"><label for="coDate"><span class="req">*</span>退宿日期</label><input type="date" id="coDate" class="input" value="' + today() + '"></div>' +
+            '<div class="field"><label for="coDepositStatus">押金状态</label><select id="coDepositStatus" class="select">' +
             '<option value="0"' + (parseInt(c.deposit_status, 10) === 0 ? ' selected' : '') + '>未收</option>' +
             '<option value="1"' + (parseInt(c.deposit_status, 10) === 1 ? ' selected' : '') + '>已收</option>' +
             '<option value="2"' + (parseInt(c.deposit_status, 10) === 2 ? ' selected' : '') + '>已退</option>' +
             '</select></div>' +
-            '<div class="field" style="margin-bottom:0;"><label>备注</label><textarea id="coRemark" class="textarea" maxlength="255" placeholder="退宿备注（选填）"></textarea></div>';
+            '<div class="field field-last"><label for="coRemark">备注</label><textarea id="coRemark" class="textarea" maxlength="255" placeholder="退宿备注（选填）"></textarea></div>';
         showDialog({
             title: '办理退宿',
             body: body,
             okText: '确认退宿',
             onOk: function () {
                 var date = $('coDate').value;
-                if (!date) { toast('请选择退宿日期'); return true; }
-                if (fmtDate(c.checkin_date) && date < fmtDate(c.checkin_date)) { toast('退宿日期不能早于入住日期'); return true; }
+                if (!date) { toast('请选择退宿日期', 'error'); return true; }
+                if (fmtDate(c.checkin_date) && date < fmtDate(c.checkin_date)) { toast('退宿日期不能早于入住日期', 'error'); return true; }
                 showLoading();
                 return api('POST', '/checkins/' + c.id + '/checkout', {
                     checkout_date: date,
@@ -1325,7 +1451,7 @@
                     remark: $('coRemark').value.trim() || null
                 }).then(function () {
                     hideLoading();
-                    toast('已办理退宿');
+                    toast('已办理退宿', 'success');
                     state.checkin.renderedCount = 0;
                     loadCheckins(true);
                     loadOverview();
@@ -1345,7 +1471,7 @@
             state.fee.renderedCount = 0;
             state.fee.items = [];
             state.feeMap = {};
-            box.innerHTML = '<div class="empty">加载中...</div>';
+            box.innerHTML = skeletonList(4);
         } else {
             state.fee.page++;
         }
@@ -1357,7 +1483,7 @@
             renderFees(reset);
         }).catch(function (err) {
             if (reset) { box.innerHTML = '<div class="empty">' + esc(err.message || '加载失败') + '</div>'; }
-            toast(err.message || '加载失败');
+            toast(err.message || '加载失败', 'error');
         });
     }
 
@@ -1379,13 +1505,13 @@
             var roomNo = f.room ? roomLabel(f.room) : (f.room_id ? ('房间#' + f.room_id) : '-');
             html += '<div class="rec-card">' +
                 '<div class="rec-head">' +
-                    '<div><div class="name" style="display:flex;align-items:center;gap:6px;"><span class="badge ' + (FEE_TYPES_BADGE[typeId] || 'gray') + '">' + esc(FEE_TYPES[typeId] || '其他') + '</span><span class="rec-amount">¥' + money(f.amount) + '<span class="unit">元</span></span> <span class="badge ' + st.cls + '">' + st.text + '</span></div>' +
-                    '<div class="sub" style="font-size:12px;color:#94a3b8;margin-top:4px;">' + esc(residentName) + ' · ' + esc(roomNo) + (f.period ? ' · 周期 ' + esc(f.period) : '') + '</div></div>' +
+                    '<div><div class="name fee-title"><span class="badge ' + (FEE_TYPES_BADGE[typeId] || 'gray') + '">' + esc(FEE_TYPES[typeId] || '其他') + '</span><span class="rec-amount">¥' + money(f.amount) + '<span class="unit">元</span></span> <span class="badge ' + st.cls + '">' + st.text + '</span></div>' +
+                    '<div class="sub fee-sub">' + esc(residentName) + ' · ' + esc(roomNo) + (f.period ? ' · 周期 ' + esc(f.period) : '') + '</div></div>' +
                 '</div>' +
                 '<div class="rec-grid">' +
-                    '<div class="cell"><label>应缴日期</label><span>' + esc(fmtDate(f.due_date) || '-') + '</span></div>' +
-                    '<div class="cell"><label>实缴日期</label><span>' + esc(fmtDate(f.paid_date) || '-') + '</span></div>' +
-                    (f.remark ? '<div class="cell" style="grid-column:1 / -1;"><label>备注</label><span>' + esc(f.remark) + '</span></div>' : '') +
+                    '<div class="cell"><span class="cell-label">应缴日期</span><span class="cell-value">' + esc(fmtDate(f.due_date) || '-') + '</span></div>' +
+                    '<div class="cell"><span class="cell-label">实缴日期</span><span class="cell-value">' + esc(fmtDate(f.paid_date) || '-') + '</span></div>' +
+                    (f.remark ? '<div class="cell cell-full"><span class="cell-label">备注</span><span class="cell-value">' + esc(f.remark) + '</span></div>' : '') +
                 '</div>' +
                 (statusId === 0 ? '<div class="rec-actions"><button type="button" class="btn btn-soft btn-sm" data-act="payFee" data-id="' + f.id + '">标记已缴</button></div>' : '') +
             '</div>';
@@ -1423,16 +1549,16 @@
 
     function openPayDialog(f) {
         var residentName = f.resident ? f.resident.name : '';
-        var body = '<div class="field"><label>费用信息</label><div style="font-size:14px;">' + esc(FEE_TYPES[parseInt(f.type, 10)] || '费用') + ' ¥' + money(f.amount) + (residentName ? ' · ' + esc(residentName) : '') + '</div></div>' +
-            '<div class="field"><label>实缴日期</label><input type="date" id="payDate" class="input" value="' + today() + '"></div>' +
-            '<div class="field" style="margin-bottom:0;"><label>备注</label><textarea id="payRemark" class="textarea" maxlength="255" placeholder="收款备注（选填）"></textarea></div>';
+        var body = '<div class="field"><div class="field-label">费用信息</div><div class="field-value">' + esc(FEE_TYPES[parseInt(f.type, 10)] || '费用') + ' ¥' + money(f.amount) + (residentName ? ' · ' + esc(residentName) : '') + '</div></div>' +
+            '<div class="field"><label for="payDate">实缴日期</label><input type="date" id="payDate" class="input" value="' + today() + '"></div>' +
+            '<div class="field field-last"><label for="payRemark">备注</label><textarea id="payRemark" class="textarea" maxlength="255" placeholder="收款备注（选填）"></textarea></div>';
         showDialog({
             title: '标记已缴',
             body: body,
             okText: '确认收款',
             onOk: function () {
                 var date = $('payDate').value;
-                if (!date) { toast('请选择实缴日期'); return true; }
+                if (!date) { toast('请选择实缴日期', 'error'); return true; }
                 showLoading();
                 return api('POST', '/fees/' + f.id + '/status', {
                     status: 1,
@@ -1440,7 +1566,7 @@
                     remark: $('payRemark').value.trim() || f.remark || null
                 }).then(function () {
                     hideLoading();
-                    toast('已标记为已缴');
+                    toast('已标记为已缴', 'success');
                     state.fee.renderedCount = 0;
                     loadFees(true);
                     loadOverview();
@@ -1460,7 +1586,7 @@
             state.roomList.renderedCount = 0;
             state.roomList.items = [];
             state.roomMap = {};
-            box.innerHTML = '<div class="empty">加载中...</div>';
+            box.innerHTML = skeletonList(4);
         } else {
             state.roomList.page++;
         }
@@ -1471,7 +1597,7 @@
             renderRooms(reset);
         }).catch(function (err) {
             if (reset) { box.innerHTML = '<div class="empty">' + esc(err.message || '加载失败') + '</div>'; }
-            toast(err.message || '加载失败');
+            toast(err.message || '加载失败', 'error');
         });
     }
 
@@ -1488,11 +1614,11 @@
         items.slice(reset ? 0 : state.roomList.renderedCount || 0).forEach(function (r) {
             var occupied = parseInt(r.occupied || 0, 10);
             var capacity = parseInt(r.capacity || 0, 10);
-            html += '<button type="button" class="rec-card room-card" data-room-id="' + r.id + '" style="width:100%;text-align:left;border:none;display:flex;flex-direction:column;">' +
+            html += '<button type="button" class="rec-card room-card" data-room-id="' + r.id + '">' +
                 '<div class="rc-top"><span class="rc-name">' + esc(roomLabel(r)) + (r.name ? ' · ' + esc(r.name) : '') + '</span>' + roomStatusBadge(r.status) + '</div>' +
                 '<div class="rc-meta">' + esc(r.room_type ? r.room_type.name : '未设房型') + ' · 在住 ' + occupied + ' / ' + capacity + ' 人 · ' + esc(genderName(r.gender)) + '</div>' +
                 '<div class="rc-tags"><span class="badge blue">租金 ¥' + money(r.rent) + '</span><span class="badge gray">押金 ¥' + money(r.deposit) + '</span>' +
-                '<span style="margin-left:auto;font-size:12px;color:#1677ff;">查看在住 ›</span></div>' +
+                '<span class="rc-view">查看在住 ›</span></div>' +
             '</button>';
         });
         box.insertAdjacentHTML('beforeend', html);
@@ -1516,12 +1642,12 @@
     });
 
     function openRoomDetail(roomId) {
-        openSheet('房间详情', '<div class="empty">加载中...</div>');
+        openSheet('房间详情', skeletonBlock(6));
         api('GET', '/rooms/' + roomId).then(function (r) {
             var active = r.active_checkins || [];
             var roomItems = r.room_items || [];
             var html = '<div class="detail-block">' +
-                '<h4 style="display:flex;align-items:center;gap:8px;">' + esc(roomLabel(r)) + roomStatusBadge(r.status) + '</h4>' +
+                '<h4 class="detail-title">' + esc(roomLabel(r)) + roomStatusBadge(r.status) + '</h4>' +
                 '<div class="detail-line"><span class="k">所属楼层</span><span>' + esc(floorText(r.floor) || '-') + '</span></div>' +
                 '<div class="detail-line"><span class="k">房型</span><span>' + esc(r.room_type ? r.room_type.name : '-') + '</span></div>' +
                 '<div class="detail-line"><span class="k">在住 / 容量</span><span>' + parseInt(r.occupied || 0, 10) + ' / ' + parseInt(r.capacity || 0, 10) + ' 人' + (r.available_beds !== undefined ? '（空床 ' + parseInt(r.available_beds, 10) + '）' : '') + '</span></div>' +
@@ -1530,7 +1656,7 @@
                 '</div>' +
                 '<div class="detail-block"><h4>在住人员（' + active.length + '）</h4>';
             if (!active.length) {
-                html += '<div class="empty" style="padding:12px 0;">暂无在住人员</div>';
+                html += '<div class="empty empty-sm">暂无在住人员</div>';
             } else {
                 active.forEach(function (c) {
                     var res = c.resident || {};
@@ -1538,12 +1664,12 @@
                     var phone = res.phone || '';
                     html += '<div class="person-row"><div><div class="pr-name">' + esc(nm) + (c.bed_no ? ' <span class="badge blue">' + esc(c.bed_no) + '</span>' : '') + '</div>' +
                         '<div class="pr-sub">入住 ' + esc(fmtDate(c.checkin_date) || '-') + ' · 租金 ¥' + money(c.rent) + '</div></div>' +
-                        (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + '</a>' : '<span style="color:#94a3b8;font-size:12px;">未登记电话</span>') + '</div>';
+                        (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + '</a>' : '<span class="pr-phone-empty">未登记电话</span>') + '</div>';
                 });
             }
             html += '</div><div class="detail-block"><h4>房间物品（' + roomItems.length + '）</h4>';
             if (!roomItems.length) {
-                html += '<div class="empty" style="padding:12px 0;">暂无房间物品记录</div>';
+                html += '<div class="empty empty-sm">暂无房间物品记录</div>';
             } else {
                 roomItems.forEach(function (ri) {
                     var item = ri.item || {};

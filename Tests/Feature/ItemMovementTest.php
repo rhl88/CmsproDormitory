@@ -6,6 +6,8 @@ use App\Apps\CmsproDormitory\Models\Item;
 use App\Apps\CmsproDormitory\Models\ItemCategory;
 use App\Apps\CmsproDormitory\Models\ItemMovement;
 use App\Apps\CmsproDormitory\Models\RoomItem;
+use App\Apps\CmsproDormitory\Services\ItemService;
+use App\Apps\CmsproDormitory\Services\RoomService;
 use App\Apps\CmsproDormitory\Tests\DormitoryTestCase;
 
 /**
@@ -184,5 +186,59 @@ class ItemMovementTest extends DormitoryTestCase
         ])->assertOk();
         $this->postJson('/admin/cmspro/dormitory/api/items/' . $item->id . '/adjust', ['quantity' => -2])->assertOk();
         $this->deleteJson('/admin/cmspro/dormitory/api/items/' . $item->id)->assertOk()->assertJsonPath('code', 0);
+    }
+
+    public function test_disabled_item_cannot_be_assigned_to_room(): void
+    {
+        $floor = $this->makeFloor();
+        $type = $this->makeRoomType();
+        $room = $this->makeRoom((int) $floor->id, (int) $type->id, '503');
+        $item = $this->makeItem('旧空调', 1, ['status' => Item::STATUS_DISABLED]);
+
+        try {
+            app(ItemService::class)->assign((int) $item->id, (int) $room->id, 1, '停用物品测试');
+            $this->fail('停用物品不应允许调入房间');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('已停用', $e->getMessage());
+        }
+
+        $this->assertSame(1, (int) Item::find($item->id)->stock_qty);
+        $this->assertDatabaseMissing('app_cmspro_dormitory_room_items', ['room_id' => $room->id, 'item_id' => $item->id]);
+    }
+
+    public function test_sync_room_items_rolls_back_when_a_later_item_fails(): void
+    {
+        $floor = $this->makeFloor();
+        $type = $this->makeRoomType();
+        $room = $this->makeRoom((int) $floor->id, (int) $type->id, '504');
+        $kept = $this->makeItem('洗衣机', 1);
+        $disabled = $this->makeItem('停用冰箱', 1, ['status' => Item::STATUS_DISABLED]);
+
+        $service = app(RoomService::class);
+        // 先把洗衣机配置进房间（仓库库存 1 → 0）
+        $service->syncRoomItems((int) $room->id, [(int) $kept->id]);
+        $this->assertSame(0, (int) Item::find($kept->id)->stock_qty);
+        $this->assertDatabaseHas('app_cmspro_dormitory_room_items', ['room_id' => $room->id, 'item_id' => $kept->id]);
+
+        $movementCount = \App\Apps\CmsproDormitory\Models\ItemMovement::where('item_id', $kept->id)->count();
+
+        // 取消勾选洗衣机（应先退回仓库）同时勾选停用冰箱（后续校验失败）→ 全部回滚
+        try {
+            $service->syncRoomItems((int) $room->id, [(int) $disabled->id]);
+            $this->fail('停用物品不应允许配置到房间');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('已停用', $e->getMessage());
+        }
+
+        $this->assertSame(0, (int) Item::find($kept->id)->stock_qty);
+        $this->assertDatabaseHas('app_cmspro_dormitory_room_items', [
+            'room_id' => $room->id,
+            'item_id' => $kept->id,
+        ]);
+        $this->assertDatabaseMissing('app_cmspro_dormitory_room_items', [
+            'room_id' => $room->id,
+            'item_id' => $disabled->id,
+        ]);
+        $this->assertSame($movementCount, \App\Apps\CmsproDormitory\Models\ItemMovement::where('item_id', $kept->id)->count());
     }
 }

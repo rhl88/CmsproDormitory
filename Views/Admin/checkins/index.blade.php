@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('Admin/css/reset.css') }}">
     <style>
         .checkout-box { padding: 20px 25px 10px; }
+        .checkout-person { padding: 9px 0; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -235,7 +236,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
         if (!id && !hasPermission('cmspro.dormitory.checkin.create')) { layer.msg('无办理入住权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#checkinTable');
+                table.reload('checkinTable');
             },
             type: 2,
             title: id ? '编辑入住记录' : '办理入住',
@@ -256,7 +257,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
         var todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
 
         var html = '<div class="checkout-box"><form class="layui-form" lay-filter="checkoutForm" id="checkoutForm">'
-            + '<div class="layui-form-item"><label class="layui-form-label">退宿人员</label><div class="layui-input-block"><div style="padding:9px 0;color:#333;">' + escapeHtml(residentName) + '（' + escapeHtml(roomNo) + '）</div></div></div>'
+            + '<div class="layui-form-item"><label class="layui-form-label">退宿人员</label><div class="layui-input-block"><div class="checkout-person">' + escapeHtml(residentName) + '（' + escapeHtml(roomNo) + '）</div></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">退宿日期</label><div class="layui-input-block"><input type="text" name="checkout_date" id="checkoutDate" class="layui-input" value="' + todayStr + '" readonly autocomplete="off"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">押金状态</label><div class="layui-input-block"><select name="deposit_status">'
             + '<option value="0"' + (row.deposit_status === 0 ? ' selected' : '') + '>未收</option>'
@@ -268,7 +269,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
 
         layer.open({
             end: function () {
-                table.reload('#checkinTable');
+                table.reload('checkinTable');
             },
             type: 1,
             title: '办理退宿',

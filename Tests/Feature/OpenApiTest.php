@@ -30,12 +30,7 @@ class OpenApiTest extends DormitoryTestCase
     public function test_login_me_logout_flow(): void
     {
         $username = 'api_login_' . uniqid();
-        AdminUser::create([
-            'username' => $username,
-            'password' => bcrypt('secret123'),
-            'name' => '接口登录管理员',
-            'status' => 1,
-        ]);
+        $this->createSuperAdmin($username, 'secret123');
 
         // 密码错误
         $this->postJson('/api/dormitory/login', [
@@ -70,6 +65,55 @@ class OpenApiTest extends DormitoryTestCase
             ->assertStatus(401)->assertJsonPath('code', 40100);
     }
 
+    public function test_login_rejected_when_admin_has_no_dormitory_permission(): void
+    {
+        $username = 'api_no_perm_' . uniqid();
+        AdminUser::create([
+            'username' => $username,
+            'password' => bcrypt('secret123'),
+            'name' => '无权限管理员',
+            'status' => 1,
+        ]);
+
+        $res = $this->postJson('/api/dormitory/login', [
+            'username' => $username,
+            'password' => 'secret123',
+        ]);
+        $res->assertStatus(401)->assertJsonPath('code', 40001);
+        $this->assertStringContainsString('无宿舍管理权限', (string) $res->json('message'));
+        $this->assertDatabaseMissing('app_cmspro_dormitory_api_tokens', [
+            'admin_id' => AdminUser::where('username', $username)->value('id'),
+        ]);
+    }
+
+    public function test_api_module_permissions_are_enforced(): void
+    {
+        $admin = $this->createAdminWithPermissions(['cmspro.dormitory.floor.view']);
+        $headers = $this->apiHeadersFor($admin->username, 'secret123');
+        $this->makeFloor();
+
+        // 拥有 floor.view 的账号可访问楼层与概览（任一查看权限即可）
+        $this->withHeaders($headers)->getJson('/api/dormitory/floors')
+            ->assertOk()->assertJsonPath('code', 0);
+        $this->withHeaders($headers)->getJson('/api/dormitory/overview')
+            ->assertOk()->assertJsonPath('code', 0);
+
+        // 未授权的模块与写操作被拒
+        $this->withHeaders($headers)->getJson('/api/dormitory/rooms')
+            ->assertStatus(403)->assertJsonPath('code', 40101);
+        $this->withHeaders($headers)->postJson('/api/dormitory/checkins', [])
+            ->assertStatus(403)->assertJsonPath('code', 40101);
+        $this->withHeaders($headers)->getJson('/api/dormitory/logs')
+            ->assertStatus(403)->assertJsonPath('code', 40101);
+        $this->withHeaders($headers)->postJson('/api/dormitory/items/1/stock-in', ['quantity' => 1])
+            ->assertStatus(403)->assertJsonPath('code', 40101);
+
+        // 移除全部宿舍权限后，已签发令牌立即失效
+        $admin->roles()->detach();
+        $this->withHeaders($headers)->getJson('/api/dormitory/floors')
+            ->assertStatus(403)->assertJsonPath('code', 40101);
+    }
+
     public function test_overview_and_readonly_queries(): void
     {
         $headers = $this->apiHeaders();
@@ -78,7 +122,7 @@ class OpenApiTest extends DormitoryTestCase
         $type = $this->makeRoomType();
         $room = $this->makeRoom((int) $floor->id, (int) $type->id, '601');
         $resident = $this->makeResident('赵六', ['phone' => '13700000001']);
-        $this->makeCheckin((int) $resident->id, (int) $room->id);
+        $checkin = $this->makeCheckin((int) $resident->id, (int) $room->id);
         $item = $this->makeItem('洗衣机', 5);
 
         // 概览
@@ -118,6 +162,20 @@ class OpenApiTest extends DormitoryTestCase
         // 入住记录（含退宿字段）
         $checkins = $this->withHeaders($headers)->getJson('/api/dormitory/checkins?status=' . Checkin::STATUS_LIVING);
         $checkins->assertOk()->assertJsonPath('code', 0)->assertJsonPath('data.total', 1);
+
+        // 入住记录详情：关联人员、房间、楼层、房型与费用字段
+        $checkinDetail = $this->withHeaders($headers)->getJson('/api/dormitory/checkins/' . $checkin->id);
+        $checkinDetail->assertOk()->assertJsonPath('code', 0)
+            ->assertJsonPath('data.resident.name', '赵六')
+            ->assertJsonPath('data.resident.phone', '13700000001')
+            ->assertJsonPath('data.room.room_no', '601')
+            ->assertJsonPath('data.room.floor.name', '一楼')
+            ->assertJsonPath('data.room.room_type.name', '双人间')
+            ->assertJsonPath('data.status', Checkin::STATUS_LIVING)
+            ->assertJsonPath('data.deposit_status', Checkin::DEPOSIT_PAID);
+        $this->assertSame('2026-12-01', substr((string) $checkinDetail->json('data.checkin_date'), 0, 10));
+        $this->assertEquals(600, $checkinDetail->json('data.rent'));
+        $this->assertEquals(600, $checkinDetail->json('data.deposit'));
 
         // 物品与流水
         $this->withHeaders($headers)->getJson('/api/dormitory/items')

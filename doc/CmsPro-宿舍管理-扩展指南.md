@@ -49,7 +49,7 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 | `ItemCategoryService` | 物品分类分页、选项、增删改 |
 | `ItemService` | 物品分页、选项、入库 / 调拨 / 房间处理 / 盘点、流水、房间物品 |
 | `LogService` | 变动日志记录 `record()`、分页 `paginate()`、日期区间解析 |
-| `AuthService` | 开放 API 登录签发令牌、注销、管理员资料 |
+| `AuthService` | 开放 API 登录签发令牌、注销、管理员资料；`canAccessDormitory()` 校验管理员是否拥有宿舍管理权限（`super_admin` 或任意 `cmspro.dormitory.` 权限点） |
 
 ### 3.2 公共方法签名（各业务 Service 通用）
 
@@ -121,11 +121,12 @@ try {
 
 适合非 PHP 调用方（小程序 / H5 / 第三方系统），完整接口清单见《使用指南》第六章。要点：
 
-- 登录：`POST /api/dormitory/login`（后台管理员账号密码），取 `data.token`
-- 认证头：`Authorization: Bearer {token}`
+- 登录：`POST /api/dormitory/login`（后台管理员账号密码，须为 `super_admin` 或拥有任意 `cmspro.dormitory.` 权限点，否则 401 / `40001`），取 `data.token`
+- 认证头：`Authorization: Bearer {token}`；业务接口限流 120 次/分钟（登录 5 次/分钟）
+- 权限：每个业务接口经 `dormitory.can` 中间件按模块校验权限点（如 `checkin.create`、`item.stock`、`log.view`），无权或令牌失效后返回 HTTP 403 / `40101`；新增开放 API 路由时须在 `Routes/api.php` 对应路由追加 `->middleware('dormitory.can:cmspro.dormitory.xxx')`
 - 响应：`{code, message, data, timestamp}`，`code=0` 成功
 - 写操作：办理入住 `POST /api/dormitory/checkins`；退宿 `POST /api/dormitory/checkins/{id}/checkout`；快速新增人员 `POST /api/dormitory/residents`（H5 现场登记使用）；费用 `POST /api/dormitory/fees`、`/fees/{id}/status`；物品 `/items/{id}/stock-in|assign|room-action|adjust`
-- H5 移动端：应用内置单页 `/h5/dormitory`（`Routes/h5.php` + `Controllers/H5/H5Controller.php` + `Views/H5/index.blade.php`），不依赖外部 CDN，按需可仿照其方式用开放 API 自建前端页面
+- H5 移动端：应用内置单页 `/h5/dormitory`（`Routes/h5.php` + `Controllers/H5/H5Controller.php` + `Views/H5/index.blade.php`），引用本地 Layui CSS 图标字体（不依赖外部 CDN），含骨架屏、三类 Toast、四档响应式断点与无障碍语义；按需可仿照其方式用开放 API 自建前端页面
 
 ---
 
@@ -186,3 +187,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | 1.0.0 楼栋管理 | 2026-12-23 | 开发团队 | 新增 `Building` 模型与 `BuildingService`（迁移 000014 建 `app_cmspro_dormitory_buildings`）；`FloorService::buildings()` 改由楼栋管理表提供启用楼栋；楼层保存兜底建楼栋；变动日志新增 `building` 模块 |
 | 1.0.0 H5 移动端 | 2026-12-23 | 开发团队 | 新增 H5 单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`），通过开放 API 完成登录、概览、办理入住、记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `H5Test` 用例 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 开发团队 | 新增 `RoomService::syncRoomItems()` 与后台接口 `GET /admin/cmspro/dormitory/api/rooms/item-options`；`RoomController::store/update` 支持 `sync_items` + `item_ids[]`；`ItemService::options()` 增补 `spec` / `category_name` / `status`；房间表单改为双 Tab 并支持物品勾选与库存流水联动 |
+| 1.0.0 验收整改 | 2026-12-25 | 开发团队 | 开放 API 登录校验宿舍权限并新增 `DormitoryApiPermission`（别名 `dormitory.can`）按模块鉴权、业务接口限流 120/1；设置页补齐 `setting.edit` 权限校验；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败抛异常；H5 骨架屏/Toast/响应式/无障碍优化；新增 `Assets/` 与权限、入住详情、停用物品、事务回滚测试 |

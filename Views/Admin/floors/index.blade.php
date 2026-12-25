@@ -200,7 +200,7 @@ layui.use(['table', 'form', 'layer'], function () {
         if (!id && !hasPermission('cmspro.dormitory.floor.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#floorTable');
+                table.reload('floorTable');
             },
             type: 2,
             title: id ? '编辑楼层' : '新增楼层',

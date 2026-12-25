@@ -281,75 +281,77 @@ class RoomService
      */
     public function syncRoomItems(int $roomId, array $itemIds): array
     {
-        $room = Room::find($roomId);
-        if ($room === null) {
-            throw (new ModelNotFoundException())->setModel(Room::class, [$roomId]);
-        }
-
-        $selectedMap = [];
-        foreach ($itemIds as $raw) {
-            $id = (int) $raw;
-            if ($id > 0) {
-                $selectedMap[$id] = true;
+        return DB::transaction(function () use ($roomId, $itemIds): array {
+            $room = Room::find($roomId);
+            if ($room === null) {
+                throw (new ModelNotFoundException())->setModel(Room::class, [$roomId]);
             }
-        }
-        $selectedIds = array_keys($selectedMap);
 
-        if (! empty($selectedIds)) {
-            $foundIds = Item::whereIn('id', $selectedIds)->pluck('id')->map(fn ($v): int => (int) $v)->all();
-            $missing = array_values(array_diff($selectedIds, $foundIds));
-            if (! empty($missing)) {
-                throw new \InvalidArgumentException('所选房间物品不存在（ID：' . implode('、', $missing) . '）');
+            $selectedMap = [];
+            foreach ($itemIds as $raw) {
+                $id = (int) $raw;
+                if ($id > 0) {
+                    $selectedMap[$id] = true;
+                }
             }
-        }
+            $selectedIds = array_keys($selectedMap);
 
-        $existing = RoomItem::where('room_id', $roomId)->get()->keyBy('item_id');
+            if (! empty($selectedIds)) {
+                $foundIds = Item::whereIn('id', $selectedIds)->pluck('id')->map(fn ($v): int => (int) $v)->all();
+                $missing = array_values(array_diff($selectedIds, $foundIds));
+                if (! empty($missing)) {
+                    throw new \InvalidArgumentException('所选房间物品不存在（ID：' . implode('、', $missing) . '）');
+                }
+            }
 
-        $added = [];
-        $removed = [];
+            $existing = RoomItem::where('room_id', $roomId)->get()->keyBy('item_id');
 
-        // 取消勾选：全部退回仓库
-        foreach ($existing as $itemId => $roomItem) {
-            if (! in_array((int) $itemId, $selectedIds, true)) {
-                $this->itemService->roomAction(
-                    (int) $itemId,
+            $added = [];
+            $removed = [];
+
+            // 取消勾选：全部退回仓库
+            foreach ($existing as $itemId => $roomItem) {
+                if (! in_array((int) $itemId, $selectedIds, true)) {
+                    $this->itemService->roomAction(
+                        (int) $itemId,
+                        $roomId,
+                        (int) $roomItem->quantity,
+                        ItemMovement::TYPE_RETURN,
+                        '房间表单取消勾选，退回仓库'
+                    );
+                    $removed[] = (int) $itemId;
+                }
+            }
+
+            // 新勾选：从仓库调入 1 件
+            foreach ($selectedIds as $itemId) {
+                if ($existing->has($itemId)) {
+                    continue;
+                }
+
+                $item = Item::find($itemId);
+                if ($item === null) {
+                    throw new \InvalidArgumentException('所选房间物品不存在');
+                }
+                if ((int) $item->status !== Item::STATUS_ENABLED) {
+                    throw new \InvalidArgumentException('物品「' . $item->name . '」已停用，无法配置到房间');
+                }
+
+                $this->itemService->assign($itemId, $roomId, 1, '房间表单勾选配置');
+                $added[] = $itemId;
+            }
+
+            if (! empty($added) || ! empty($removed)) {
+                $this->logService->record(
+                    'room',
+                    'items',
                     $roomId,
-                    (int) $roomItem->quantity,
-                    ItemMovement::TYPE_RETURN,
-                    '房间表单取消勾选，退回仓库'
+                    '房间物品配置：新增 ' . count($added) . ' 项，退回 ' . count($removed) . ' 项'
                 );
-                $removed[] = (int) $itemId;
-            }
-        }
-
-        // 新勾选：从仓库调入 1 件
-        foreach ($selectedIds as $itemId) {
-            if ($existing->has($itemId)) {
-                continue;
             }
 
-            $item = Item::find($itemId);
-            if ($item === null) {
-                throw new \InvalidArgumentException('所选房间物品不存在');
-            }
-            if ((int) $item->status !== Item::STATUS_ENABLED) {
-                throw new \InvalidArgumentException('物品「' . $item->name . '」已停用，无法配置到房间');
-            }
-
-            $this->itemService->assign($itemId, $roomId, 1, '房间表单勾选配置');
-            $added[] = $itemId;
-        }
-
-        if (! empty($added) || ! empty($removed)) {
-            $this->logService->record(
-                'room',
-                'items',
-                $roomId,
-                '房间物品配置：新增 ' . count($added) . ' 项，退回 ' . count($removed) . ' 项'
-            );
-        }
-
-        return ['added' => count($added), 'removed' => count($removed)];
+            return ['added' => count($added), 'removed' => count($removed)];
+        });
     }
 
     /**

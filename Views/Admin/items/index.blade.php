@@ -12,14 +12,14 @@
     <style>
         .action-box { padding: 20px 25px 10px; }
         .action-box .layui-form-item { margin-bottom: 15px; }
-        .action-box .layui-form-label { width: 90px; padding: 9px 10px 9px 0; white-space: nowrap; }
+        .action-box .layui-form-label { width: 90px; padding: 9px 0; margin-right: 10px; box-sizing: border-box; text-align: left; white-space: nowrap; }
         .action-box .layui-input-block { margin-left: 100px; }
         .action-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
         .mv-table { width: 100%; border-collapse: collapse; }
         .mv-table th, .mv-table td { border: 1px solid #e6e6e6; padding: 7px 8px; font-size: 13px; text-align: left; }
-        .mv-table th { background: #fafafa; font-weight: 500; }
+        .mv-table th { background: whitesmoke; font-weight: 500; }
         .mv-wrap { padding: 15px; max-height: 520px; overflow-y: auto; }
-        .mv-empty { color: #999; padding: 20px 0; text-align: center; }
+        .mv-empty { color: #5f5f5f; padding: 20px 0; text-align: center; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -98,6 +98,15 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
     var $ = layui.$;
 
     form.render();
+
+    // 字段提示：名称右侧问号图标悬停展示 layer.tips
+    $(document).on('mouseenter', '.field-tips', function () {
+        var $icon = $(this);
+        if (!$icon.attr('data-tips')) { return; }
+        layer.tips($icon.attr('data-tips'), $icon, { tips: [1, '#5f5f5f'], time: 8000, maxWidth: 320 });
+    }).on('mouseleave', '.field-tips', function () {
+        layer.closeAll('tips');
+    });
 
     $.ajaxSetup({
         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
@@ -205,7 +214,7 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
                     if (hasPermission('cmspro.dormitory.item.update')) {
                         html += '<a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>';
                     }
-                    html += '<a class="layui-btn layui-btn-xs layui-btn-primary item-more-btn" data-id="' + d.id + '">更多<i class="layui-icon layui-icon-down" style="font-size:10px;margin-left:2px;"></i></a>';
+                    html += '<a class="layui-btn layui-btn-xs layui-btn-primary item-more-btn" data-id="' + d.id + '">更多</a>';
                     return html;
                 }
             }
@@ -236,7 +245,7 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
         if (!id && !hasPermission('cmspro.dormitory.item.create')) { layer.msg('无新增权限', { icon: 2 }); return; }
         layer.open({
             end: function () {
-                table.reload('#itemTable');
+                table.reload('itemTable');
             },
             type: 2,
             title: id ? '编辑物品' : '新增物品',
@@ -267,16 +276,13 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
                 + '<option value="return">退回仓库</option><option value="repair">报修</option><option value="scrap">报废</option><option value="lost">丢失</option>'
                 + '</select></div></div>';
         }
-        html += '<div class="layui-form-item"><label class="layui-form-label">' + (action === 'adjust' ? '调整数量' : '数量') + '</label><div class="layui-input-block"><input type="number" name="quantity" class="layui-input" min="' + (action === 'adjust' ? '-999999' : '1') + '" value="1" autocomplete="off"></div></div>';
-        if (action === 'adjust') {
-            html += '<div class="layui-form-item"><label class="layui-form-label">方向</label><div class="layui-input-block" style="line-height:38px;color:#666;">增加填正数，减少填负数（不改动房间在用量）</div></div>';
-        }
+        html += '<div class="layui-form-item"><label class="layui-form-label">' + (action === 'adjust' ? '调整数量' : '数量') + (action === 'adjust' ? '<i class="layui-icon layui-icon-tips field-tips" data-tips="增加填正数，减少填负数（不改动房间在用量）"></i>' : '') + '</label><div class="layui-input-block"><input type="number" name="quantity" class="layui-input" min="' + (action === 'adjust' ? '-999999' : '1') + '" value="1" autocomplete="off"></div></div>';
         html += '<div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-block"><textarea name="remark" class="layui-textarea" rows="2" maxlength="255" placeholder="请输入备注（选填）"></textarea></div></div>';
         html += '</form></div>';
 
         layer.open({
             end: function () {
-                table.reload('#itemTable');
+                table.reload('itemTable');
             },
             type: 1,
             title: meta.title,
@@ -362,7 +368,7 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
             html += '</div>';
             layer.open({
                 end: function () {
-                    table.reload('#itemTable');
+                    table.reload('itemTable');
                 },
                 type: 1,
                 title: '出入库流水 - ' + escapeHtml(row.name),
