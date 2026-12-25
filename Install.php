@@ -41,6 +41,9 @@ class Install
         'token_expire_hours',
         'auto_room_status',
         'low_stock_warn',
+        'access_mode',
+        'access_path',
+        'access_domain',
     ];
 
     public function install(): void

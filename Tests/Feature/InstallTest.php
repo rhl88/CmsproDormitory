@@ -22,7 +22,7 @@ class InstallTest extends DormitoryTestCase
         foreach (($manifest['config_groups'] ?? []) as $group) {
             $expectedItems += count($group['items'] ?? []);
         }
-        $this->assertSame(4, $expectedItems, 'manifest 应包含 4 个配置项');
+        $this->assertSame(7, $expectedItems, 'manifest 应包含 7 个配置项');
 
         $install = new Install();
         $install->install();

@@ -14,6 +14,17 @@
         .layui-input-block { margin-left: 145px; }
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
+        .h5-preview-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            max-width: 720px; padding: 8px 14px; box-sizing: border-box;
+            border: 1px solid #cfe6ff; border-radius: 6px;
+            background: #f4f9ff; color: #1677ff;
+            font-size: 13px; line-height: 20px; text-decoration: none;
+            word-break: break-all; transition: background .2s, border-color .2s, color .2s;
+        }
+        .h5-preview-link:hover { background: #eaf4ff; border-color: #9dccff; color: #0b63ce; }
+        .h5-preview-link i { flex: none; font-size: 14px; }
+        .h5-preview-link span { min-width: 0; }
         /* 底部固定保存栏：始终贴底，内容区留出底部间距（U57） */
         .bottom-bar {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
@@ -38,6 +49,7 @@
                         <li class="layui-this">基础设置</li>
                         <li>入住设置</li>
                         <li>物品设置</li>
+                        <li>H5设置</li>
                     </ul>
                     <div class="layui-tab-content">
 
@@ -91,6 +103,41 @@
                             </div>
                         </div>
 
+                        {{-- Tab 4：H5设置 --}}
+                        <div class="layui-tab-item">
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">H5预览<i class="layui-icon layui-icon-tips field-tips" data-tips="点击地址在新窗口打开宿舍 H5 首页；访问模式与路径/域名变化后地址自动更新"></i></label>
+                                <div class="layui-input-block">
+                                    <a class="h5-preview-link" id="h5-preview-link"
+                                       data-default-base="{{ rtrim(url('/'), '/') }}/"
+                                       data-default-path="{{ $defaultH5Path }}"
+                                       href="{{ $h5BaseUrl }}" target="_blank" rel="noopener noreferrer">
+                                        <i class="fa fa-external-link"></i>
+                                        <span id="h5-preview-url">{{ $h5BaseUrl }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="layui-form-item">
+                                <label class="layui-form-label">访问模式<i class="layui-icon layui-icon-tips field-tips" data-tips="路径访问：通过站点下的访问路径打开 H5；域名绑定：通过独立域名直接打开 H5。切换并保存后，H5 链接立即按新地址生效"></i></label>
+                                <div class="layui-input-block">
+                                    <input type="radio" name="access_mode" value="path" title="路径访问" lay-filter="accessMode" checked>
+                                    <input type="radio" name="access_mode" value="domain" title="域名绑定" lay-filter="accessMode">
+                                </div>
+                            </div>
+                            <div class="layui-form-item" id="accessModePathRow">
+                                <label class="layui-form-label">访问路径<i class="layui-icon layui-icon-tips field-tips" data-tips="路径访问模式下的 H5 路径前缀，默认 h5/dormitory；只填相对路径，不带域名、协议与首尾斜杠；不能以 admin 或 api 开头"></i></label>
+                                <div class="layui-input-block">
+                                    <input type="text" id="access_path" class="layui-input" autocomplete="off" placeholder="如 h5/dormitory" style="max-width:420px;">
+                                </div>
+                            </div>
+                            <div class="layui-form-item" id="accessModeDomainRow" style="display:none;">
+                                <label class="layui-form-label">绑定域名<i class="layui-icon layui-icon-tips field-tips" data-tips="域名绑定模式下填写后可用该域名直接访问 H5 首页；只填域名，不带 http:// 和路径，多个域名用英文逗号分隔"></i></label>
+                                <div class="layui-input-block">
+                                    <input type="text" id="access_domain" class="layui-input" autocomplete="off" placeholder="例如 h5.example.com，多个域名用逗号分隔" style="max-width:420px;">
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </form>
@@ -100,7 +147,7 @@
 
 {{-- 固定底部保存栏 --}}
 <div class="bottom-bar">
-    <span class="save-scope-tip">提示：保存将对「基础设置 / 入住设置 / 物品设置」全部分页的配置统一生效</span>
+    <span class="save-scope-tip">提示：保存将对「基础设置 / 入住设置 / 物品设置 / H5设置」全部分页的配置统一生效</span>
     <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="saveBtn">
         <i class="layui-icon layui-icon-ok"></i> 保存设置
     </button>
@@ -150,6 +197,72 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
 
     var switchFields = ['auto_room_status'];
     var originalData = {};
+    var defaultH5Base = @json(rtrim(url('/'), '/') . '/');
+    var defaultH5Path = @json($defaultH5Path);
+
+    function normalizePath(value) {
+        var path = String(value || '').trim();
+        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) {
+            try {
+                path = new URL(path).pathname;
+            } catch (e) {
+                path = path.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+            }
+        }
+        path = path.split('?')[0].split('#')[0].replace(/\\/g, '/');
+        path = path.replace(/\/+/g, '/').replace(/^\/+|\/+$/g, '');
+        return path.replace(/[^A-Za-z0-9._~\-/]/g, '').replace(/^\/+|\/+$/g, '');
+    }
+
+    function normalizeDomain(value) {
+        var parts = String(value || '').trim().split(/[\s,，;；]+/);
+        var list = [];
+        parts.forEach(function (part) {
+            var host = String(part || '').trim().toLowerCase()
+                .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+                .replace(/[/?#].*$/, '')
+                .replace(/^\.+|\.+$/g, '');
+            if (!host || !/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d+)?$/i.test(host)) { return; }
+            if (list.indexOf(host) === -1) { list.push(host); }
+        });
+        return list.join(',');
+    }
+
+    function currentAccessMode() {
+        return $('input[name="access_mode"]:checked').val() || 'path';
+    }
+
+    function updateH5Preview() {
+        var link = $('#h5-preview-link');
+        var text = $('#h5-preview-url');
+        var mode = currentAccessMode();
+        var domain = normalizeDomain($('#access_domain').val());
+
+        if (mode === 'domain' && domain) {
+            var domainUrl = 'https://' + domain.split(',')[0] + '/';
+            link.attr('href', domainUrl);
+            text.text(domainUrl);
+            return;
+        }
+
+        var path = normalizePath($('#access_path').val()) || defaultH5Path;
+        var origin = window.location.origin;
+        try { origin = new URL(defaultH5Base, window.location.origin).origin; } catch (e) {}
+        var pathUrl = origin + '/' + path;
+        link.attr('href', pathUrl);
+        text.text(pathUrl);
+    }
+
+    function applyAccessMode() {
+        var mode = currentAccessMode();
+        $('#accessModePathRow').toggle(mode === 'path');
+        $('#accessModeDomainRow').toggle(mode === 'domain');
+        updateH5Preview();
+    }
+
+    form.on('radio(accessMode)', applyAccessMode);
+    $('#access_domain').on('input', updateH5Preview);
+    $('#access_path').on('input', updateH5Preview);
 
     function loadSettings() {
         $.get('/admin/cmspro/dormitory/api/settings', function (res) {
@@ -165,7 +278,12 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
                 low_stock_warn: d.low_stock_warn,
                 auto_room_status: String(d.auto_room_status) === '1'
             });
+            var accessMode = d.access_mode === 'domain' ? 'domain' : 'path';
+            $('input[name="access_mode"][value="' + accessMode + '"]').prop('checked', true);
+            $('#access_path').val(d.access_path || defaultH5Path);
+            $('#access_domain').val(d.access_domain || '');
             form.render();
+            applyAccessMode();
         });
     }
 
@@ -181,10 +299,23 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
         if (isNaN(expire) || expire < 0) { layer.msg('令牌有效期不能为负数', { icon: 2 }); return; }
         if (isNaN(warn) || warn < 0) { layer.msg('库存预警值不能为负数', { icon: 2 }); return; }
 
+        var accessMode = currentAccessMode();
+        var accessPath = normalizePath($('#access_path').val());
+        var accessDomain = normalizeDomain($('#access_domain').val());
+        $('#access_path').val(accessPath || defaultH5Path);
+        $('#access_domain').val(accessDomain);
+        updateH5Preview();
+        if (accessMode === 'domain' && !accessDomain) { layer.msg('域名绑定模式下请填写绑定域名', { icon: 2 }); return; }
+        if (accessMode === 'path' && !accessPath) { layer.msg('路径访问模式下请填写访问路径', { icon: 2 }); return; }
+        if (accessMode === 'path' && /^(admin|api)(\/|$)/i.test(accessPath)) { layer.msg('访问路径不能以 admin 或 api 开头', { icon: 2 }); return; }
+
         var payload = {
             per_page: perPage,
             token_expire_hours: expire,
-            low_stock_warn: warn
+            low_stock_warn: warn,
+            access_mode: accessMode,
+            access_path: accessPath || defaultH5Path,
+            access_domain: accessDomain
         };
         switchFields.forEach(function (field) {
             payload[field] = $('input[name="' + field + '"]').is(':checked') ? 1 : 0;
@@ -234,7 +365,12 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
             low_stock_warn: originalData.low_stock_warn,
             auto_room_status: String(originalData.auto_room_status) === '1'
         });
+        var accessMode = originalData.access_mode === 'domain' ? 'domain' : 'path';
+        $('input[name="access_mode"][value="' + accessMode + '"]').prop('checked', true);
+        $('#access_path').val(originalData.access_path || defaultH5Path);
+        $('#access_domain').val(originalData.access_domain || '');
         form.render();
+        applyAccessMode();
     });
 });
 </script>

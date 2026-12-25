@@ -2,6 +2,7 @@
 
 namespace App\Apps\CmsproDormitory\Controllers\Admin;
 
+use App\Apps\CmsproDormitory\Services\H5AccessService;
 use App\Models\ConfigGroup;
 use App\Models\ConfigItem;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,9 @@ class SettingController extends AdminBaseController
         'token_expire_hours',
         'auto_room_status',
         'low_stock_warn',
+        'access_mode',
+        'access_path',
+        'access_domain',
     ];
 
     /**
@@ -49,7 +53,12 @@ class SettingController extends AdminBaseController
             return $this->deny();
         }
 
-        return view('cmspro.dormitory::Admin.settings.index');
+        $access = app(H5AccessService::class);
+
+        return view('cmspro.dormitory::Admin.settings.index', [
+            'h5BaseUrl' => $access->previewUrl(request()->getSchemeAndHttpHost()),
+            'defaultH5Path' => H5AccessService::DEFAULT_H5_PATH,
+        ]);
     }
 
     public function getSettings(): JsonResponse
@@ -62,6 +71,11 @@ class SettingController extends AdminBaseController
         foreach (self::ALLOWED_KEYS as $key) {
             $settings[$key] = (string) cmspro_dormitory_config($key, '');
         }
+
+        $access = app(H5AccessService::class);
+        $settings['access_mode'] = $access->accessMode();
+        $settings['access_path'] = $access->accessPath();
+        $settings['access_domain'] = $access->normalizeDomain($settings['access_domain']);
 
         return response()->json(['code' => 0, 'message' => 'success', 'data' => $settings]);
     }
@@ -77,6 +91,9 @@ class SettingController extends AdminBaseController
             'token_expire_hours' => ['required', 'integer', 'min:0', 'max:87600'],
             'auto_room_status' => ['nullable'],
             'low_stock_warn' => ['required', 'integer', 'min:0', 'max:999999'],
+            'access_mode' => ['nullable', 'string', 'in:path,domain'],
+            'access_path' => ['nullable', 'string', 'max:120'],
+            'access_domain' => ['nullable', 'string', 'max:255'],
         ], [
             'per_page.required' => '请填写每页条数',
             'per_page.min' => '每页条数需在 1-100 之间',
@@ -85,7 +102,37 @@ class SettingController extends AdminBaseController
             'token_expire_hours.min' => '令牌有效期不能为负数',
             'low_stock_warn.required' => '请填写库存预警值',
             'low_stock_warn.min' => '库存预警值不能为负数',
+            'access_mode.in' => '访问模式仅支持路径访问或域名绑定',
         ]);
+
+        $access = app(H5AccessService::class);
+        if ($request->hasAny(['access_mode', 'access_path', 'access_domain'])) {
+            $mode = (string) $request->input('access_mode', $access->accessMode());
+            if (! in_array($mode, [H5AccessService::MODE_PATH, H5AccessService::MODE_DOMAIN], true)) {
+                return response()->json(['code' => 40001, 'message' => '访问模式仅支持路径访问或域名绑定'], 422);
+            }
+
+            $path = $request->has('access_path')
+                ? $access->normalizePath((string) $request->input('access_path', ''))
+                : $access->accessPath();
+            $domain = $request->has('access_domain')
+                ? $access->normalizeDomain((string) $request->input('access_domain', ''))
+                : $access->normalizeDomain($access->get('access_domain', ''));
+
+            if ($mode === H5AccessService::MODE_PATH && $path === '') {
+                return response()->json(['code' => 40001, 'message' => '路径访问模式下请填写访问路径'], 422);
+            }
+            if ($mode === H5AccessService::MODE_PATH && preg_match('#^(admin|api)(/|$)#i', $path) === 1) {
+                return response()->json(['code' => 40001, 'message' => '访问路径不能以 admin 或 api 开头'], 422);
+            }
+            if ($mode === H5AccessService::MODE_DOMAIN && $domain === '') {
+                return response()->json(['code' => 40001, 'message' => '域名绑定模式下请填写绑定域名'], 422);
+            }
+
+            $validated['access_mode'] = $mode;
+            $validated['access_path'] = $path !== '' ? $path : H5AccessService::DEFAULT_H5_PATH;
+            $validated['access_domain'] = $domain;
+        }
 
         foreach (self::SWITCH_KEYS as $key) {
             $validated[$key] = $this->normalizeSwitch($validated[$key] ?? null);
@@ -121,7 +168,7 @@ class SettingController extends AdminBaseController
             return;
         }
 
-        $groupId = $groupMap[$key] ?? 0;
+        $groupId = $groupMap[$key] ?? $this->ensureConfigGroupForItem($key);
         if ($groupId <= 0) {
             Log::warning('[cmspro.dormitory][setting] 配置项所属分组未找到，跳过补建：' . $code);
 
@@ -171,6 +218,52 @@ class SettingController extends AdminBaseController
         }
 
         return $map;
+    }
+
+    /**
+     * 配置项所属分组在数据库中缺失时（如应用旧版本未执行升级脚本），
+     * 按 manifest 定义补建分组，保证新配置项仍可正常保存。
+     */
+    protected function ensureConfigGroupForItem(string $key): int
+    {
+        $manifestPath = base_path(self::APP_PATH . '/manifest.json');
+        if (! file_exists($manifestPath)) {
+            return 0;
+        }
+
+        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+        if (! is_array($manifest)) {
+            return 0;
+        }
+
+        foreach (($manifest['config_groups'] ?? []) as $groupIndex => $group) {
+            $items = $group['items'] ?? [];
+            foreach ($items as $item) {
+                if (($item['name'] ?? '') !== $key) {
+                    continue;
+                }
+                $groupName = (string) ($group['name'] ?? '');
+                if ($groupName === '') {
+                    return 0;
+                }
+                $groupCode = self::CONFIG_PREFIX . $groupName;
+                $existing = ConfigGroup::where('code', $groupCode)->first();
+                if ($existing !== null) {
+                    return (int) $existing->id;
+                }
+                $created = ConfigGroup::create([
+                    'code' => $groupCode,
+                    'name' => (string) ($group['title'] ?? $groupName),
+                    'app_id' => self::APP_ID,
+                    'sort' => (int) $groupIndex,
+                    'status' => 1,
+                ]);
+
+                return (int) $created->id;
+            }
+        }
+
+        return 0;
     }
 
     /**

@@ -1,10 +1,23 @@
+@php
+    $webosMobile = $webosMobile ?? false;
+    $webosAdmin = $webosAdmin ?? null;
+    $wmAsset = $webosMobile
+        ? (string) (@filemtime(base_path('public/apps/cmspro.webos/js/webos-mobile.js')) ?: '2.3.85')
+        : '';
+    $wmIcons = $webosMobile ? asset('apps/cmspro.webos/images/webos-mobile-icons.svg') : '';
+@endphp
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1677ff">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>宿舍管理 · 移动端</title>
+    @if($webosMobile)
+    <script src="{{ asset('apps/cmspro.webos/js/webos-theme-init.js') }}?v={{ $wmAsset }}"></script>
+    <link rel="stylesheet" href="{{ asset('apps/cmspro.webos/css/webos-mobile.css') }}?v={{ $wmAsset }}">
+    @endif
     <link rel="stylesheet" href="/CmsProUi/component/layui/css/layui.css">
     <style>
         :root {
@@ -407,12 +420,31 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
         }
+        @if($webosMobile)
+        /* WebOS 移动端外壳适配：沿用 wm-* 设计令牌，隐藏重复的应用头部，导航由 wm-navbar 承载 */
+        body.webos-mobile { background: var(--wm-canvas, #f4f7fa); }
+        body.webos-mobile .app-header { display: none; }
+        body.webos-mobile .app { min-height: calc(100vh - 56px); }
+        body.webos-mobile .tabbar { background: rgba(255, 255, 255, .96); }
+        @endif
     </style>
 </head>
-<body>
+<body class="{{ $webosMobile ? 'webos-mobile' : '' }}">
+@if($webosMobile)
+<div class="wm-page">
+    <div class="wm-navbar">
+        <button type="button" class="wm-navbar__btn" id="btnExit" aria-label="返回桌面">
+            <svg class="wm-ico" aria-hidden="true"><use href="{{ $wmIcons }}#wm-i-back"/></svg>
+        </button>
+        <div class="wm-navbar__title">宿舍管理</div>
+        <a class="wm-navbar__btn" href="{{ url('/admin/cmspro/dormitory/checkins') }}" target="_blank" rel="noopener" aria-label="桌面版">
+            <svg class="wm-ico" aria-hidden="true"><use href="{{ $wmIcons }}#wm-i-monitor"/></svg>
+        </a>
+    </div>
+@endif
 
 <!-- 登录页 -->
-<section id="loginView" class="login-view">
+<section id="loginView" class="login-view {{ $webosMobile ? 'hidden' : '' }}">
     <div class="login-brand">
         <div class="login-logo" aria-hidden="true"><i class="layui-icon layui-icon-home"></i></div>
         <h1>宿舍管理</h1>
@@ -438,7 +470,7 @@
 </section>
 
 <!-- 主应用 -->
-<div id="mainApp" class="app hidden">
+<div id="mainApp" class="app {{ $webosMobile ? '' : 'hidden' }}">
     <header class="app-header">
         <div class="header-row">
             <div>
@@ -615,12 +647,12 @@
             </div>
             <div class="card">
                 <div class="list-row"><span>应用</span><span class="value">宿舍管理</span></div>
-                <div class="list-row"><span>终端</span><span class="value">H5 移动端</span></div>
+                <div class="list-row"><span>终端</span><span class="value">{{ $webosMobile ? 'WebOS 移动端' : 'H5 移动端' }}</span></div>
                 <div class="list-row"><span>版本</span><span class="value">v1.0.0</span></div>
             </div>
             <div class="card">
                 <button type="button" id="btnRefreshAll" class="btn btn-ghost btn-block mb-10">刷新数据</button>
-                <button type="button" id="btnLogout" class="btn btn-danger btn-block">退出登录</button>
+                <button type="button" id="btnLogout" class="btn btn-danger btn-block {{ $webosMobile ? 'hidden' : '' }}">退出登录</button>
             </div>
         </section>
     </main>
@@ -671,16 +703,23 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="loading" class="loading hidden" aria-hidden="true"><span class="spinner"></span></div>
 
+@if($webosMobile)
+</div>
+<script src="{{ asset('apps/cmspro.webos/js/webos-mobile.js') }}?v={{ $wmAsset }}"></script>
+@endif
 <script>
 (function () {
     'use strict';
 
     var TOKEN_KEY = 'dormitory_h5_token';
     var ADMIN_KEY = 'dormitory_h5_admin';
+    var WEBOS_MOBILE = @json($webosMobile);
+    var WEBOS_ADMIN = @json($webosAdmin);
+    var CSRF_TOKEN = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
     var state = {
-        token: localStorage.getItem(TOKEN_KEY) || '',
-        admin: null,
+        token: WEBOS_MOBILE ? '' : (localStorage.getItem(TOKEN_KEY) || ''),
+        admin: WEBOS_MOBILE ? (WEBOS_ADMIN || { name: '管理员', username: '' }) : null,
         tab: 'home',
         resident: null,
         room: null,
@@ -693,7 +732,9 @@
         roomMap: {}
     };
 
-    try { state.admin = JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'); } catch (e) { state.admin = null; }
+    if (!WEBOS_MOBILE) {
+        try { state.admin = JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'); } catch (e) { state.admin = null; }
+    }
 
     var $ = function (id) { return document.getElementById(id); };
 
@@ -804,10 +845,16 @@
 
     function api(method, path, data, opts) {
         opts = opts || {};
-        var headers = { 'Accept': 'application/json' };
-        if (state.token && !opts.noAuth) { headers['Authorization'] = 'Bearer ' + state.token; }
-        var init = { method: method, headers: headers };
-        var url = '/api/dormitory' + path;
+        var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        var base = '/api/dormitory';
+        if (WEBOS_MOBILE) {
+            base = '/admin/cmspro/dormitory/api';
+            headers['X-CSRF-TOKEN'] = CSRF_TOKEN;
+        } else if (state.token && !opts.noAuth) {
+            headers['Authorization'] = 'Bearer ' + state.token;
+        }
+        var init = { method: method, headers: headers, credentials: 'same-origin' };
+        var url = base + path;
         if (data && method !== 'GET') {
             headers['Content-Type'] = 'application/json';
             init.body = JSON.stringify(data);
@@ -823,13 +870,17 @@
         }
         return fetch(url, init).then(function (res) {
             return res.json().catch(function () { return {}; }).then(function (json) {
-                if (res.status === 401 && !opts.noAuth) {
+                if (res.status === 401) {
+                    if (WEBOS_MOBILE) {
+                        location.href = '/admin/login?redirect=' + encodeURIComponent(location.pathname + location.search);
+                        throw new Error('登录已过期，请重新登录');
+                    }
                     clearAuth();
                     showLogin();
                     throw new Error(json.message || '登录已过期，请重新登录');
                 }
                 if (!res.ok || json.code !== 0) {
-                    var msg = json.message || '请求失败';
+                    var msg = json.message || json.msg || '请求失败';
                     if (json.data && typeof json.data === 'object') {
                         var keys = Object.keys(json.data);
                         if (keys.length) {
@@ -837,9 +888,19 @@
                             if (Array.isArray(first) && first.length) { msg = first[0]; }
                         }
                     }
+                    if (json.errors && typeof json.errors === 'object') {
+                        var errKeys = Object.keys(json.errors);
+                        if (errKeys.length && Array.isArray(json.errors[errKeys[0]]) && json.errors[errKeys[0]].length) {
+                            msg = json.errors[errKeys[0]][0];
+                        }
+                    }
                     throw new Error(msg);
                 }
-                return json.data;
+                var payload = json.data;
+                if (WEBOS_MOBILE && Array.isArray(payload)) {
+                    return { items: payload, total: parseInt(json.count || payload.length, 10) };
+                }
+                return payload;
             });
         });
     }
@@ -853,6 +914,10 @@
     }
 
     function showLogin() {
+        if (WEBOS_MOBILE) {
+            location.href = '/admin/login?redirect=' + encodeURIComponent(location.pathname + location.search);
+            return;
+        }
         $('mainApp').classList.add('hidden');
         $('loginView').classList.remove('hidden');
         closeSheet();
@@ -963,7 +1028,7 @@
 
     /* ========== 首页概览 ========== */
     function loadOverview() {
-        if (!state.token) { return; }
+        if (!WEBOS_MOBILE && !state.token) { return; }
         api('GET', '/overview').then(function (d) {
             var rooms = d.rooms || {};
             var beds = d.beds || {};
@@ -1683,9 +1748,32 @@
         });
     }
 
+    /* ========== WebOS 移动端壳集成 ========== */
+    function initWebosShell() {
+        if ($('btnExit')) {
+            $('btnExit').addEventListener('click', function () {
+                if (window.WM && WM.shell) { WM.shell.exit('/admin/cmspro/webos/mobile'); return; }
+                location.href = @json(url('/admin/cmspro/dormitory/checkins'));
+            });
+        }
+        if (window.WM && WM.viewportGuard) {
+            WM.viewportGuard({ url: @json(url('/admin/cmspro/dormitory/checkins')) });
+        }
+        if (window.WM && WM.shell && WM.shell.active && WM.shell.active()) {
+            WM.shell.navbar(true, '宿舍管理');
+            WM.shell.title('宿舍管理');
+        }
+    }
+
     /* ========== 初始化 ========== */
     function boot() {
         resetCheckinForm();
+        if (WEBOS_MOBILE) {
+            state.admin = WEBOS_ADMIN || { name: '管理员', username: '' };
+            showMain();
+            initWebosShell();
+            return;
+        }
         if (state.token) {
             api('GET', '/me').then(function (admin) {
                 state.admin = admin;

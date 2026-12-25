@@ -2,6 +2,7 @@
 
 namespace App\Apps\CmsproDormitory;
 
+use App\Apps\CmsproDormitory\Services\H5AccessService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 
@@ -106,8 +107,35 @@ class ServiceProvider extends BaseServiceProvider
             ->middleware(['dormitory.json'])
             ->group(base_path(self::APP_PATH . '/Routes/api.php'));
 
-        // H5 移动端单页（公开访问，数据交互走开放 API）
-        Route::prefix('h5/dormitory')
+        $this->registerHomeRoutes();
+    }
+
+    /**
+     * H5 前端路由：
+     * - domain 模式：由框架 AppServiceProvider 提前按域名注册（此处仅作兜底）；
+     * - path 模式：按后台配置的访问路径前缀注册，默认 h5/dormitory。
+     */
+    protected function registerHomeRoutes(): void
+    {
+        $access = $this->app->make(H5AccessService::class);
+
+        if ($access->accessMode() === H5AccessService::MODE_DOMAIN) {
+            $domains = $access->domains();
+            if (empty($domains) || $this->app->bound('domain_routes_registered.' . self::APP_ID)) {
+                return;
+            }
+
+            foreach ($domains as $host) {
+                Route::domain($host)
+                    ->middleware(['web'])
+                    ->namespace('App\Apps\CmsproDormitory\Controllers\Home')
+                    ->group(base_path(self::APP_PATH . '/Routes/home.php'));
+            }
+
+            return;
+        }
+
+        Route::prefix($access->accessPath())
             ->namespace('App\Apps\CmsproDormitory\Controllers\H5')
             ->middleware(['web'])
             ->group(base_path(self::APP_PATH . '/Routes/h5.php'));

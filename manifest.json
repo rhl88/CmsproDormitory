@@ -13,6 +13,14 @@
     "providers": [
         "ServiceProvider"
     ],
+    "mobile": {
+        "support": true,
+        "entry": "/admin/cmspro/dormitory/mobile",
+        "phone": true,
+        "pad": true,
+        "ui": "wm",
+        "note": "已适配 WebOS 移动端：概览、办理入住、入住记录与退宿、费用记录与标记已缴、房间列表与详情；复用应用既有后台 api/* 与后台会话，页面自带 wm-navbar"
+    },
     "install": "Install",
     "menus": [
         {
@@ -145,6 +153,33 @@
                     "type": "number",
                     "value": "0",
                     "tips": "仓库库存低于该值时列表标红预警，0 表示不预警"
+                }
+            ]
+        },
+        {
+            "name": "h5_settings",
+            "title": "H5设置",
+            "items": [
+                {
+                    "name": "access_mode",
+                    "title": "访问模式",
+                    "type": "text",
+                    "value": "path",
+                    "tips": "路径访问：通过站点下的访问路径打开 H5；域名绑定：通过独立域名直接打开 H5"
+                },
+                {
+                    "name": "access_path",
+                    "title": "访问路径",
+                    "type": "text",
+                    "value": "h5/dormitory",
+                    "tips": "路径访问模式下的 H5 路径前缀，默认 h5/dormitory；只填相对路径，不带域名、协议与首尾斜杠"
+                },
+                {
+                    "name": "access_domain",
+                    "title": "绑定域名",
+                    "type": "text",
+                    "value": "",
+                    "tips": "域名绑定模式下填写，只填域名不带 http:// 和路径，多个域名用英文逗号分隔"
                 }
             ]
         }

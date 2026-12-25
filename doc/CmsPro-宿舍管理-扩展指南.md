@@ -50,6 +50,8 @@ if (class_exists(\App\Apps\CmsproDormitory\Services\CheckinService::class)) {
 | `ItemService` | 物品分页、选项、入库 / 调拨 / 房间处理 / 盘点、流水、房间物品 |
 | `LogService` | 变动日志记录 `record()`、分页 `paginate()`、日期区间解析 |
 | `AuthService` | 开放 API 登录签发令牌、注销、管理员资料；`canAccessDormitory()` 校验管理员是否拥有宿舍管理权限（`super_admin` 或任意 `cmspro.dormitory.` 权限点） |
+| `OverviewService` | 概览统计 `summary()`：楼层/房型/房间各状态数量、床位总数/在用/可用、人员总数/在住/正常、物品种类/库存/房间在用/低库存、费用未收与已收金额；供开放 API 概览与 WebOS 移动端概览共用 |
+| `H5AccessService` | H5 访问配置读取与规范化：`accessMode()`（`path`/`domain`）、`accessPath()`（默认 `h5/dormitory`）、`accessDomain()`、`domains()`、`previewUrl(?string $origin)`、`normalizePath()`、`normalizeDomain()` |
 
 ### 3.2 公共方法签名（各业务 Service 通用）
 
@@ -189,3 +191,4 @@ $warn = (int) cmspro_dormitory_config('low_stock_warn', 0);
 | 1.0.0 房间物品勾选 | 2026-12-23 | 开发团队 | 新增 `RoomService::syncRoomItems()` 与后台接口 `GET /admin/cmspro/dormitory/api/rooms/item-options`；`RoomController::store/update` 支持 `sync_items` + `item_ids[]`；`ItemService::options()` 增补 `spec` / `category_name` / `status`；房间表单改为双 Tab 并支持物品勾选与库存流水联动 |
 | 1.0.0 验收整改 | 2026-12-25 | 开发团队 | 开放 API 登录校验宿舍权限并新增 `DormitoryApiPermission`（别名 `dormitory.can`）按模块鉴权、业务接口限流 120/1；设置页补齐 `setting.edit` 权限校验；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败抛异常；H5 骨架屏/Toast/响应式/无障碍优化；新增 `Assets/` 与权限、入住详情、停用物品、事务回滚测试 |
 | 1.0.0 验收整改（下拉与搜索） | 2026-12-25 | 开发团队 | 后台视图按 U39/U63/U64/U65 全量整改：所有 `<select>` 统一 Layui 渲染（无 `lay-ignore`），动态填充后 `form.render('select', ...)`，选房/选房型联动改 `form.on('select(...)')`；短下拉容器固定 120px；11 个列表页搜索表单单行 flex 不换行；AJAX 错误回调解析 `responseText`；新增回归测试（9 个 Feature 文件 52 用例 / 1380 断言）；后续修复搜索行 `overflow-x: auto` 裁剪 Layui 下拉选项问题，改为 `overflow: visible`（断言 1402） |
+| 1.0.0 H5 访问设置与 WebOS 移动端 | 2026-12-25 | 开发团队 | 新增 `H5AccessService`（H5 访问模式/路径/域名规范化与预览地址）、`Controllers/Home/H5Controller` + `Routes/home.php`（域名绑定根路径入口）；`manifest.json` 新增 `h5_settings` 配置组与 `mobile` 声明，`Install` 配置键与 `Config/dormitory.php` 补齐默认值；`ServiceProvider` 按配置动态注册 H5 路由；`SettingController` 支持 H5 配置校验规范化与缺失配置组补建；新增 `OverviewService` 供开放 API 与移动端概览共用；新增 `Controllers/Admin/MobileController`（`/mobile`、`/api/overview`）与 `FeeController::updateStatus()`（`POST /api/fees/{id}/status`）；H5 视图支持 `webosMobile` 模式（WebOS 移动壳、后台会话与后台 API 适配）；新增 `H5AccessAndMobileTest` 8 用例 |

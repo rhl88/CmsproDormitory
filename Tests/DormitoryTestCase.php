@@ -42,7 +42,7 @@ abstract class DormitoryTestCase extends TestCase
     protected function tearDown(): void
     {
         // 清理应用配置缓存，避免用例间串扰
-        foreach (['per_page', 'token_expire_hours', 'auto_room_status', 'low_stock_warn'] as $key) {
+        foreach (['per_page', 'token_expire_hours', 'auto_room_status', 'low_stock_warn', 'access_mode', 'access_path', 'access_domain'] as $key) {
             Cache::forget('cmspro_dormitory:config:' . $key);
         }
 

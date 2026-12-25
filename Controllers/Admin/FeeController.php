@@ -97,6 +97,42 @@ class FeeController extends AdminBaseController
         }
     }
 
+    /**
+     * 更新收款状态（WebOS 移动端标记已缴复用）
+     */
+    public function updateStatus(Request $request, $id): JsonResponse
+    {
+        $id = (int) $id;
+        if (! $this->hasPermission('cmspro.dormitory.fee.update')) {
+            return $this->deny();
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'integer', 'in:0,1,2'],
+            'paid_date' => ['nullable', 'date_format:Y-m-d'],
+            'remark' => ['nullable', 'string', 'max:255'],
+        ], [
+            'status.required' => '请选择收款状态',
+            'status.in' => '收款状态仅支持未收、已收、已退',
+        ]);
+
+        $payload = ['status' => (int) $validated['status']];
+        if (! empty($validated['paid_date'])) {
+            $payload['paid_date'] = $validated['paid_date'];
+        }
+        if (array_key_exists('remark', $validated)) {
+            $payload['remark'] = $validated['remark'];
+        }
+
+        try {
+            $fee = $this->feeService->update($id, $payload);
+
+            return $this->ok($fee->toArray(), '状态已更新');
+        } catch (\Throwable $e) {
+            return $this->failed($e, '费用状态更新异常');
+        }
+    }
+
     public function destroy($id): JsonResponse
     {
         $id = (int) $id;

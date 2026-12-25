@@ -21,6 +21,7 @@ use App\Apps\CmsproDormitory\Controllers\Admin\ItemCategoryController;
 use App\Apps\CmsproDormitory\Controllers\Admin\ItemController;
 use App\Apps\CmsproDormitory\Controllers\Admin\LogController;
 use App\Apps\CmsproDormitory\Controllers\Admin\MovementController;
+use App\Apps\CmsproDormitory\Controllers\Admin\MobileController;
 use App\Apps\CmsproDormitory\Controllers\Admin\ResidentController;
 use App\Apps\CmsproDormitory\Controllers\Admin\RoomController;
 use App\Apps\CmsproDormitory\Controllers\Admin\RoomTypeController;
@@ -61,6 +62,9 @@ Route::get('/movements', [MovementController::class, 'index'])->name('movements.
 Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
 
 Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+
+// WebOS 移动端入口（复用后台会话与既有 api/* 接口）
+Route::get('/mobile', [MobileController::class, 'index'])->name('mobile.index');
 
 // ══ 二、数据接口路由（返回 JSON）══════════════════════════════
 Route::prefix('api')->name('api.')->group(function () {
@@ -125,6 +129,7 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::post('/fees/batch-delete', [FeeController::class, 'batchDelete'])->name('fees.batchDelete');
     Route::get('/fees/{id}', [FeeController::class, 'show'])->whereNumber('id')->name('fees.show');
     Route::put('/fees/{id}', [FeeController::class, 'update'])->whereNumber('id')->name('fees.update');
+    Route::post('/fees/{id}/status', [FeeController::class, 'updateStatus'])->whereNumber('id')->name('fees.status');
     Route::delete('/fees/{id}', [FeeController::class, 'destroy'])->whereNumber('id')->name('fees.destroy');
 
     // ── 物品分类 ──
@@ -159,4 +164,7 @@ Route::prefix('api')->name('api.')->group(function () {
     // ── 应用设置 ──
     Route::get('/settings', [SettingController::class, 'getSettings'])->name('settings.get');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+
+    // ── WebOS 移动端概览 ──
+    Route::get('/overview', [MobileController::class, 'overview'])->name('overview');
 });

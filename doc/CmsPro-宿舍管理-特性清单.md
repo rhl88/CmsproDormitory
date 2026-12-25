@@ -26,14 +26,15 @@
 |---|------|------|---------|
 | 9 | 后台管理端（admin） | 中间件 `['web','auth:admin','permission:admin']`，前缀 `/admin/cmspro/dormitory` | `Routes/admin.php` / `Controllers/Admin/` |
 | 10 | 开放 API（OpenAPI） | 无 web 会话与 CSRF，前缀 `/api/dormitory`，Bearer Token 认证（`dormitory.auth`） | `Routes/api.php` / `Controllers/Api/` / `Middleware/DormitoryApiAuth.php` |
-| 10.1 | H5 移动端 | 单页移动端应用，公开访问（`web` 中间件，无需后台会话），前缀 `/h5/dormitory`；页面内用管理员账号登录开放 API 获取 Bearer Token（localStorage 持久化），提供首页概览、办理入住、入住/费用/房间记录查询、退宿、标记已缴与快速新增人员 | `Routes/h5.php` / `Controllers/H5/H5Controller.php` / `Views/H5/index.blade.php` |
+| 10.1 | H5 移动端 | 单页移动端应用，公开访问（`web` 中间件，无需后台会话），默认前缀 `/h5/dormitory`（支持后台「H5设置」切换路径访问或域名绑定）；页面内用管理员账号登录开放 API 获取 Bearer Token（localStorage 持久化），提供首页概览、办理入住、入住/费用/房间记录查询、退宿、标记已缴与快速新增人员 | `Routes/h5.php` / `Controllers/H5/H5Controller.php` / `Views/H5/index.blade.php` |
+| 10.2 | WebOS 移动端 | 后台入口 `/admin/cmspro/dormitory/mobile`（需 `checkin.view` 或 `manage` 权限），复用 H5 单页视图并开启 `webosMobile` 模式：加载 `webos-theme-init.js`、`webos-mobile.css`、`webos-mobile.js` 与 `wm-navbar`（返回桌面 / 桌面版），隐藏 H5 登录页与退出按钮，直接使用当前后台管理员会话与后台 `api/*` 接口；`manifest.json` 顶层声明 `mobile.support=true`、`entry=/admin/cmspro/dormitory/mobile`、`phone/pad=true`、`ui=wm`，供 WebOS 移动端应用目录识别 | `Controllers/Admin/MobileController.php` / `Routes/admin.php` / `Views/H5/index.blade.php` / `manifest.json` |
 
 ## 三、路由系统
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
 | 11 | 路由文件按端拆分 | `admin.php`（后台页面+数据接口）、`api.php`（开放 API）与 `h5.php`（H5 移动端）分离 | `Routes/` |
-| 11.1 | H5 路由注册 | `ServiceProvider::registerRoutes()` 以 `h5/dormitory` 前缀 + `['web']` 中间件加载 `Routes/h5.php`，`GET /h5/dormitory` 返回移动端视图 | `ServiceProvider.php` / `Routes/h5.php` |
+| 11.1 | H5 路由注册 | `ServiceProvider::registerHomeRoutes()` 按 `H5AccessService` 读取后台「H5设置」：路径模式按访问路径（默认 `h5/dormitory`）+ `['web']` 中间件加载 `Routes/h5.php`；域名绑定模式按绑定域名注册 `Routes/home.php`，由 `Controllers/Home/H5Controller` 返回同一个 H5 视图（框架 `AppServiceProvider` 提前注册时由 `domain_routes_registered.cmspro.dormitory` 避免重复） | `ServiceProvider.php` / `Routes/h5.php` / `Routes/home.php` / `Controllers/Home/H5Controller.php` / `Services/H5AccessService.php` |
 | 12 | 页面/接口分离 | 页面路由挂根路径返回 Blade 视图，数据接口统一挂 `api/` 子前缀 | `Routes/admin.php` |
 | 13 | 路由参数约束 | `{id}` 一律 `whereNumber('id')` 约束 | `Routes/admin.php` / `Routes/api.php` |
 | 14 | 登录限流 | `POST /api/dormitory/login` 挂 `throttle:5,1`；登录成功后业务接口组挂 `throttle:120,1` | `Routes/api.php` |
@@ -114,7 +115,7 @@
 | 26 | 配置缓存清理 | 保存设置或升级后调用 `cmspro_dormitory_forget_config_cache()` | `Controllers/Admin/SettingController.php` / `Install::clearAppCache()` |
 | 27 | 设置保存白名单 | 只处理 `ALLOWED_KEYS` 中的键，switch 字段归一化为 `'1'/'0'`，ConfigItem 不存在时按 manifest 配置组补建 | `Controllers/Admin/SettingController.php` |
 
-### 6.1 配置项（3 个配置组 / 4 个配置项）
+### 6.1 配置项（4 个配置组 / 7 个配置项）
 
 | 配置组（name / title） | 配置项 | 默认值 | 说明 |
 |------|------|------|------|
@@ -122,6 +123,9 @@
 | | `token_expire_hours` | 168 | 开放 API 令牌有效期（小时），0 表示永不过期 |
 | `checkin_settings` / 入住设置 | `auto_room_status` | 1 | 联动房态：入住置为在住、退宿无人员时置为空闲 |
 | `item_settings` / 物品设置 | `low_stock_warn` | 0 | 库存预警值，仓库库存低于该值时预警，0 表示不预警 |
+| `h5_settings` / H5设置 | `access_mode` | `path` | H5 访问模式：`path` 路径访问 / `domain` 域名绑定 |
+| | `access_path` | `h5/dormitory` | 路径访问模式下的相对路径（自动去首尾斜杠，禁止 `admin/`、`api/` 开头） |
+| | `access_domain` | 空 | 域名绑定模式下的域名，可逗号分隔多个；保存时自动去协议/路径/端口冗余并转小写 |
 
 ## 七、权限系统
 
@@ -156,7 +160,7 @@
 | 35 | Layui table 配置 | `skin:false` + 完整 `page` 对象 + `request:{pageName:'page',limitName:'per_page'}` + `parseData` | `Views/Admin/*/index.blade.php` |
 | 36 | 弹窗规范 | `shade:[0.5,'#000']`、`shadeClose:false`、`closeBtn:1`、显式 `area` | `Views/Admin/*/index.blade.php` |
 | 37 | 表单页模式 A | 完整 HTML + 固定底部保存栏 + 标签 ≤5 汉字 + 字段说明仅通过 `field-tips` 悬停 `layer.tips` 承载 | `Views/Admin/*/form.blade.php` |
-| 38 | 设置页 | 顶部三 Tab（基础/入住/物品）+ 固定底栏 + `.pear-container{padding-bottom:70px}` | `Views/Admin/settings/index.blade.php` |
+| 38 | 设置页 | 顶部四 Tab（基础 / 入住 / 物品 / H5设置）+ 固定底栏 + `.pear-container{padding-bottom:70px}`；H5设置 Tab 含 H5 预览链接、访问模式单选（Layui 渲染）、访问路径、绑定域名，按模式显隐字段并实时刷新预览地址 | `Views/Admin/settings/index.blade.php` |
 | 38.1 | 房间表单双 Tab 布局 | 顶部「房间信息」「房间物品」两个 Tab，房间新增/编辑弹窗 `area: ['1020px', '500px']`；房间信息 Tab 保持所在楼层/所属房型/房间号、房间名称/可住人数/性别限制、房态/排序、面积/租金/押金分组同行（`layui-col-md4`）与备注整行；房间物品 Tab 按物品分类分组卡片勾选（显示房间在用/在库库存徽标，仓库无库存或已停用不可选，编辑时回显已配置物品），保存时按勾选差异同步 `room_items`：新勾选从仓库调入 1 件并写 `assign` 流水，取消勾选将房间内该物品全部退回仓库并写 `return` 流水（接口 `/admin/cmspro/dormitory/api/rooms/item-options`，提交带 `sync_items=1` 与 `item_ids[]`，库存不足整单回滚） | `Views/Admin/rooms/form.blade.php` / `Views/Admin/rooms/index.blade.php` / `Controllers/Admin/RoomController.php` / `Services/RoomService.php` |
 | 38.2 | 人员表单布局 | 姓名与性别两列同行（`layui-col-md6`，弹窗宽 1020px 时生效），其余字段两列、备注整行；人员新增/编辑弹窗 `area` 1020px × 490px | `Views/Admin/residents/form.blade.php` / `Views/Admin/residents/index.blade.php` |
 | 38.3 | 入住列表列宽对齐 | 入住登记表「房间」列使用 `minWidth: 160`（不固定 `width`），由 Layui 按容器宽度分配剩余宽度，避免宽屏下表头被拉伸而数据列保持固定宽导致错位 | `Views/Admin/checkins/index.blade.php` |
@@ -170,6 +174,7 @@
 | 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；所有下拉统一 Layui 渲染，不使用 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
 | 40.1 | H5 移动端视图 | 单文件移动端 SPA：引用本地 Layui CSS 图标字体（`/CmsProUi/component/layui/css/layui.css`，不依赖外部 CDN），无内联 `style`、无内联 SVG/emoji（图标统一 Layui `layui-icon`）；登录页（账号密码换令牌）、底部四 Tab（首页/入住/记录/我的）、首页概览与当前在住、办理入住（人员/房间底部弹层选择器带搜索、按人员性别过滤可入住房间、自动带出租金押金、现场新增人员）、记录（入住记录搜索/状态筛选/退宿、费用记录筛选/标记已缴、房间列表与详情弹层展示在住人员及房间物品）；四档响应式断点（<360 / 360–767 / ≥768 / ≥1024，内容区 640px 居中，1/2/3/4 列）；首屏与加载使用骨架屏，Toast 支持 success/error/info（图标+配色+同文案 800ms 防抖），触控目标 ≥44×44px、相邻可点击间距 ≥8px、输入框字号 16px、清晰焦点环、弹层/对话框 ARIA 语义与 `prefers-reduced-motion` 降动效 | `Views/H5/index.blade.php` |
+| 40.2 | WebOS 移动端视图 | 同一份 H5 视图在 `$webosMobile=true` 时切换为 WebOS 移动壳模式：引入 `webos-theme-init.js`、`webos-mobile.css`、`webos-mobile.js`，顶部输出 `wm-page` + `wm-navbar`（返回桌面 `WM.shell.exit('/admin/cmspro/webos/mobile')`、桌面版链接），隐藏登录页/退出按钮与重复 `.app-header`；`api()` 改走 `/admin/cmspro/dormitory/api` 并携带 CSRF 与同源 Cookie，把后台 Layui 列表响应 `{data:[...],count}` 归一化为 `{items,total}`，401 跳转 `/admin/login?redirect=…`；`boot()` 跳过令牌登录流程，直接用当前管理员进入主界面；集成 `WM.viewportGuard` 宽视口回桌面 | `Views/H5/index.blade.php` / `Controllers/Admin/MobileController.php` |
 
 ## 十一、菜单系统
 
@@ -183,13 +188,14 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 52 个用例（1380 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），10 个 Feature 测试文件 61 个用例（1470 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、房间表单物品勾选与库存联动、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载、H5 移动端闭环 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
 | 46.1 | H5 移动端 | H5 页面公开访问与移动端结构渲染；开放 API `POST /residents` 现场新增人员、未登录 401、校验 422；「新增人员 → 入住 → 人员筛选变化 → 概览/房间详情 → 记录查询 → 退宿」闭环；费用创建/标记已缴/按状态与关键词查询、房间列表与详情 | `Tests/Feature/H5Test.php` |
 | 46.2 | 房间物品勾选同步 | 房间表单双 Tab 与弹层 1020px × 500px 渲染断言；`rooms/item-options` 返回物品规格/分类/状态；新增房间勾选物品扣减仓库库存并写入调拨流水、普通编辑不改动物品、取消勾选退回仓库与流水、全部取消清空；库存不足 / 不存在 / 停用物品 422 且房间新增整体回滚 | `Tests/Feature/FloorRoomResidentTest.php` / `Tests/Feature/PageSettingLogTest.php` |
 | 46.3 | 验收整改回归 | 开放 API 登录拒绝无宿舍权限管理员（401/40001）、单模块权限访问其他模块与写接口被拒（403/40101）、移除角色权限后令牌立即失效；设置页 `index/getSettings/update` 无 `setting.edit` 返回 403/40101；`ItemService::assign()` 拒绝停用物品；`RoomService::syncRoomItems()` 中途失败时退回动作整体回滚；后台与开放 API 入住详情均断言人员/房间/楼层/房型关联与租金押金字段 | `Tests/Feature/OpenApiTest.php` / `Tests/Feature/PageSettingLogTest.php` / `Tests/Feature/ItemMovementTest.php` / `Tests/Feature/CheckinFeeTest.php` |
+| 46.4 | H5 访问设置与 WebOS 移动端 | 设置页包含「H5设置」Tab；H5 访问配置默认值、保存规范化（路径去首尾斜杠/域名去协议路径转小写）与校验（路径模式必填且禁 `admin`/`api`、域名模式必填）；`H5AccessService` 路径/域名/预览地址规范化；`manifest.json` 声明 H5 配置组与 `mobile`；WebOS 移动页渲染 `wm-navbar` 并复用后台 API；无权限管理员 403；移动端概览接口与费用状态接口可用。注：自定义路径/域名切换后的实际路由重注册、WebOS 桌面入口展示与浏览器点击交互需人工验证 | `Tests/Feature/H5AccessAndMobileTest.php` / `Tests/Feature/InstallTest.php` |
 
 运行命令：`php artisan test app/Apps/CmsproDormitory/Tests`
 
@@ -215,3 +221,5 @@
 | 1.0.0 人员列表列宽调整 | 2026-12-25 | 人员列表「姓名」列固定宽度 100px（满足 5 个汉字显示），「当前房间」列宽度由 150px 放宽至 300px |
 | 1.0.0 入住列表列宽调整 | 2026-12-25 | 入住列表「房间」列自适应最小宽度由 160px 放宽至 220px |
 | 1.0.0 房间列表列对齐 | 2026-12-25 | 房间列表「楼层」列改为 `minWidth: 300` 自适应列吸收剩余宽度，修复全固定列宽时表头与数据列错位 |
+| 1.0.0 H5 访问设置 | 2026-12-25 | 新增 `H5AccessService`、`Controllers/Home/H5Controller`、`Routes/home.php`；`manifest.json` 新增 `h5_settings` 配置组（`access_mode`/`access_path`/`access_domain`，默认路径 `/h5/dormitory`）与 `mobile` 声明；设置页新增「H5设置」Tab（预览链接、访问模式、访问路径、绑定域名），`ServiceProvider` 按配置动态注册路径/域名 H5 路由，`SettingController` 支持校验规范化与缺失配置组补建；`Install` 配置键与 `Config/dormitory.php` 补齐默认值 |
+| 1.0.0 WebOS 移动端 | 2026-12-25 | 新增 `OverviewService` 抽取概览统计口径，`OverviewController` 改为委托；新增 `Controllers/Admin/MobileController`（`/mobile` 入口、`/api/overview`）与 `FeeController::updateStatus()`（`POST /api/fees/{id}/status`）；H5 视图新增 `webosMobile` 模式（WebOS 移动壳资源与 `wm-navbar`、后台会话与后台 API 适配、401 跳后台登录、概览不依赖 Bearer Token）；新增 `H5AccessAndMobileTest` 8 用例，测试合计 10 个 Feature 文件 61 用例 / 1470 断言 |
