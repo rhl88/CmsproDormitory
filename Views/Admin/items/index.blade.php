@@ -14,7 +14,6 @@
         .action-box .layui-form-item { margin-bottom: 15px; }
         .action-box .layui-form-label { width: 90px; padding: 9px 0; margin-right: 10px; box-sizing: border-box; text-align: left; white-space: nowrap; }
         .action-box .layui-input-block { margin-left: 100px; }
-        .action-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
         .mv-table { width: 100%; border-collapse: collapse; }
         .mv-table th, .mv-table td { border: 1px solid #e6e6e6; padding: 7px 8px; font-size: 13px; text-align: left; }
         .mv-table th { background: whitesmoke; font-weight: 500; }
@@ -272,7 +271,7 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
             html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block"><select name="room_id" id="actionRoom" lay-search><option value="">请选择房间</option></select></div></div>';
         }
         if (action === 'roomAction') {
-            html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block"><select name="type" lay-ignore class="action-select">'
+            html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block"><select name="type">'
                 + '<option value="return">退回仓库</option><option value="repair">报修</option><option value="scrap">报废</option><option value="lost">丢失</option>'
                 + '</select></div></div>';
         }

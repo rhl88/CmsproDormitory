@@ -159,6 +159,11 @@ class PageSettingLogTest extends DormitoryTestCase
         // 调入房间 / 房间物品处理的房间下拉支持搜索（lay-search），选项异步填充后重新渲染
         $this->assertStringContainsString('<select name="room_id" id="actionRoom" lay-search>', $html);
         $this->assertStringContainsString("form.render('select', 'actionForm')", $html);
+
+        // 房间物品处理「处理方式」为静态选项下拉，必须经 Layui 渲染，不得误加 lay-ignore
+        $this->assertStringContainsString('<select name="type">', $html);
+        $this->assertStringNotContainsString('<select name="type" lay-ignore', $html);
+        $this->assertStringContainsString("form.render(null, 'actionForm')", $html);
     }
 
     public function test_item_form_modal_height(): void
