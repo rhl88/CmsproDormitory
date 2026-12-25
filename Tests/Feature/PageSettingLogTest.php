@@ -236,7 +236,7 @@ class PageSettingLogTest extends DormitoryTestCase
     {
         $html = (string) $this->get('/admin/cmspro/dormitory/checkins')->assertOk()->getContent();
         // 房间列不设固定宽度，由 Layui 按容器分配剩余宽度，避免宽屏下表头拉伸而数据列不拉伸导致错位
-        $this->assertStringContainsString("field: 'room', title: '房间', minWidth: 160", $html);
+        $this->assertStringContainsString("field: 'room', title: '房间', minWidth: 220", $html);
         $this->assertStringNotContainsString("field: 'room', title: '房间', width:", $html);
     }
 

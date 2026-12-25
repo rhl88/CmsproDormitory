@@ -161,7 +161,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
                 templet: function (d) { return escapeHtml(d.resident && d.resident.phone ? d.resident.phone : '-'); }
             },
             {
-                field: 'room', title: '房间', minWidth: 160,
+                field: 'room', title: '房间', minWidth: 220,
                 templet: function (d) {
                     if (!d.room) { return '-'; }
                     var f = d.room.floor ? ((d.room.floor.building ? d.room.floor.building + ' ' : '') + d.room.floor.name) : '';
