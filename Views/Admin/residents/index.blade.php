@@ -124,7 +124,7 @@ layui.use(['table', 'form', 'layer'], function () {
         cols: [[
             { type: 'checkbox' },
             { field: 'id', title: 'ID', width: 70, sort: true },
-            { field: 'name', title: '姓名', minWidth: 100 },
+            { field: 'name', title: '姓名', width: 100 },
             {
                 field: 'gender', title: '性别', width: 70,
                 templet: function (d) { return d.gender === 1 ? '男' : (d.gender === 2 ? '女' : '未知'); }
@@ -133,7 +133,7 @@ layui.use(['table', 'form', 'layer'], function () {
             { field: 'id_card', title: '证件号', width: 180 },
             { field: 'org', title: '所属单位', minWidth: 130 },
             {
-                field: 'room_name', title: '当前房间', width: 150,
+                field: 'room_name', title: '当前房间', width: 300,
                 templet: function (d) {
                     if (d.in_room === 1) {
                         return '<span class="layui-badge layui-bg-blue">在住</span> ' + (d.room_name || '');
