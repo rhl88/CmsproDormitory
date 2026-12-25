@@ -179,13 +179,13 @@ layui.use(['table', 'form', 'layer'], function () {
             { type: 'checkbox' },
             { field: 'id', title: 'ID', width: 70, sort: true },
             {
-                field: 'floor', title: '楼层', width: 150,
+                field: 'floor', title: '楼层', width: 300,
                 templet: function (d) {
                     if (!d.floor) { return '-'; }
                     return escapeHtml((d.floor.building ? d.floor.building + ' ' : '') + d.floor.name);
                 }
             },
-            { field: 'room_no', title: '房间号', minWidth: 100 },
+            { field: 'room_no', title: '房间号', width: 90 },
             {
                 field: 'room_type', title: '房型', width: 110,
                 templet: function (d) { return d.room_type ? escapeHtml(d.room_type.name) : '-'; }
