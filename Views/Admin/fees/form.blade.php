@@ -32,7 +32,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">入住记录<i class="layui-icon layui-icon-tips field-tips" data-tips="关联一条入住记录后，自动补全人员与房间；关联后优先以入住记录为准"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 180px;">
                     <select name="checkin_id" id="checkinSelect" lay-search>
                         <option value="">不关联入住记录（选填）</option>
                     </select>
@@ -42,7 +42,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">入住人员<i class="layui-icon layui-icon-tips field-tips" data-tips="未关联入住记录时，选择费用所属人员；关联入住记录后可不填"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 180px;">
                     <select name="resident_id" id="residentSelect" lay-search>
                         <option value="">请选择人员（选填）</option>
                     </select>
@@ -52,7 +52,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">房间<i class="layui-icon layui-icon-tips field-tips" data-tips="未关联入住记录时，选择费用所属房间（选填，与人员至少填一项）"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 180px;">
                     <select name="room_id" id="roomSelect" lay-search>
                         <option value="">请选择房间（选填）</option>
                     </select>
@@ -62,7 +62,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>费用类型<i class="layui-icon layui-icon-tips field-tips" data-tips="押金、租金、水电或其他费用"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 120px;">
                     <select name="type" lay-verify="required">
                         <option value="1">押金</option>
                         <option value="2" selected>租金</option>
@@ -107,7 +107,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">缴费状态<i class="layui-icon layui-icon-tips field-tips" data-tips="未缴：尚未收款；已缴：已收款；已退：押金等已退还"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 120px;">
                     <select name="status">
                         <option value="0">未缴</option>
                         <option value="1">已缴</option>
@@ -264,6 +264,9 @@ layui.use(['form', 'layer', 'laydate'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });

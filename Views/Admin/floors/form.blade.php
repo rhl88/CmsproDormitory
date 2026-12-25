@@ -40,7 +40,7 @@
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>所属楼栋<i class="layui-icon layui-icon-tips field-tips" data-tips="从楼栋管理中选择所属楼栋；如需新增或维护楼栋，请到楼层列表页点击「楼栋管理」"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 180px;">
                     <select name="building" lay-search lay-verify="required">
                         <option value="">请选择楼栋</option>
                         @foreach ($buildings as $b)
@@ -190,6 +190,9 @@ layui.use(['form', 'layer'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });

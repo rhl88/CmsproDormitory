@@ -31,7 +31,6 @@
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
-        .form-select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
 
         /* 房间物品 Tab */
         .room-items-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 9px 12px; background: whitesmoke; border: 1px solid #e6e6e6; border-radius: 4px; }
@@ -79,8 +78,8 @@
             <div class="layui-col-md4 layui-col-sm12">
                 <div class="layui-form-item">
                     <label class="layui-form-label"><span class="required-mark">*</span>所属楼层<i class="layui-icon layui-icon-tips field-tips" data-tips="房间所在的楼栋与楼层，需先在「楼层管理」中创建"></i></label>
-                    <div class="layui-input-block">
-                        <select name="floor_id" id="floorSelect" class="form-select" lay-ignore>
+                    <div class="layui-input-block" style="width: 180px;">
+                        <select name="floor_id" id="floorSelect" lay-filter="floorSelect" lay-search>
                             <option value="">请选择楼层</option>
                         </select>
                     </div>
@@ -89,8 +88,8 @@
             <div class="layui-col-md4 layui-col-sm12">
                 <div class="layui-form-item">
                     <label class="layui-form-label"><span class="required-mark">*</span>所属房型<i class="layui-icon layui-icon-tips field-tips" data-tips="房间的房型（单间/双人间等），选择后自动带出可住人数与默认租金押金"></i></label>
-                    <div class="layui-input-block">
-                        <select name="room_type_id" id="roomTypeSelect" class="form-select" lay-ignore>
+                    <div class="layui-input-block" style="width: 180px;">
+                        <select name="room_type_id" id="roomTypeSelect" lay-filter="roomTypeSelect" lay-search>
                             <option value="">请选择房型</option>
                         </select>
                     </div>
@@ -124,7 +123,7 @@
             <div class="layui-col-md4 layui-col-sm12">
                 <div class="layui-form-item">
                     <label class="layui-form-label">性别限制<i class="layui-icon layui-icon-tips field-tips" data-tips="限制入住人员性别，办理入住时校验入住人性别是否匹配；不限则不做校验"></i></label>
-                    <div class="layui-input-block">
+                    <div class="layui-input-block" style="width: 120px;">
                         <select name="gender">
                             <option value="0">不限</option>
                             <option value="1">男生</option>
@@ -137,7 +136,7 @@
             <div class="layui-col-md4 layui-col-sm12">
                 <div class="layui-form-item">
                     <label class="layui-form-label">房态<i class="layui-icon layui-icon-tips field-tips" data-tips="空闲/在住由入住退宿自动联动（需开启「联动房态」设置）；手工可设为维修或停用，维修/停用房间不可办理入住"></i></label>
-                    <div class="layui-input-block">
+                    <div class="layui-input-block" style="width: 120px;">
                         <select name="status">
                             <option value="0">空闲</option>
                             <option value="1">在住</option>
@@ -271,6 +270,7 @@ layui.use(['form', 'layer', 'element'], function () {
             html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>';
         });
         $(selector).html(html);
+        form.render('select', 'roomForm');
     }
 
     function updateRoomItemCount() {
@@ -476,10 +476,10 @@ layui.use(['form', 'layer', 'element'], function () {
         tryFillDetail();
     });
 
-    // 选择房型时带出默认容量与租金押金（编辑回填期间不覆盖）
-    $('#roomTypeSelect').on('change', function () {
+    // 选择房型时带出默认容量与租金押金（Layui 渲染后的下拉通过 select 事件触发；编辑回填期间不覆盖）
+    form.on('select(roomTypeSelect)', function (obj) {
         if (detailLoaded) { return; }
-        var tid = String($(this).val());
+        var tid = String(obj.value);
         for (var i = 0; i < roomTypes.length; i++) {
             if (String(roomTypes[i].id) === tid) {
                 var rt = roomTypes[i];
@@ -545,6 +545,9 @@ layui.use(['form', 'layer', 'element'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });

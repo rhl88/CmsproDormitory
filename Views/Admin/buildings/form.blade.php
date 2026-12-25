@@ -161,6 +161,9 @@ layui.use(['form', 'layer'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });

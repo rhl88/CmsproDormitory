@@ -24,49 +24,39 @@
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
-            <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-row layui-col-space10">
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="keyword" placeholder="房间号 / 房间名称" class="layui-input" autocomplete="off">
-                        </div>
+            <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                    <div class="layui-input-inline" style="width: 180px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="keyword" placeholder="房间号 / 房间名称" class="layui-input" autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="floor_id" id="searchFloor" lay-ignore>
-                                <option value="">全部楼层</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 160px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="floor_id" id="searchFloor" lay-search>
+                            <option value="">全部楼层</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="room_type_id" id="searchRoomType" lay-ignore>
-                                <option value="">全部房型</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 160px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="room_type_id" id="searchRoomType" lay-search>
+                            <option value="">全部房型</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="status">
-                                <option value="">全部房态</option>
-                                <option value="0">空闲</option>
-                                <option value="1">在住</option>
-                                <option value="2">维修</option>
-                                <option value="3">停用</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 120px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="status">
+                            <option value="">全部房态</option>
+                            <option value="0">空闲</option>
+                            <option value="1">在住</option>
+                            <option value="2">维修</option>
+                            <option value="3">停用</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="gender">
-                                <option value="">全部性别</option>
-                                <option value="0">不限</option>
-                                <option value="1">男生</option>
-                                <option value="2">女生</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 120px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="gender">
+                            <option value="">全部性别</option>
+                            <option value="0">不限</option>
+                            <option value="1">男生</option>
+                            <option value="2">女生</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                    <div style="flex: 0 0 auto; display: flex; gap: 10px;">
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
@@ -136,12 +126,13 @@ layui.use(['table', 'form', 'layer'], function () {
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // 搜索区楼层 / 房型下拉（动态填充，lay-ignore 原生渲染）
+    // 搜索区楼层 / 房型下拉（Layui 渲染，动态填充后重新渲染）
     $.get('/admin/cmspro/dormitory/api/floors/options', function (res) {
         if (res.code === 0 && res.data) {
             var html = '<option value="">全部楼层</option>';
             res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
             $('#searchFloor').html(html);
+            form.render('select', 'searchForm');
         }
     });
     $.get('/admin/cmspro/dormitory/api/room-types/options', function (res) {
@@ -149,6 +140,7 @@ layui.use(['table', 'form', 'layer'], function () {
             var html = '<option value="">全部房型</option>';
             res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
             $('#searchRoomType').html(html);
+            form.render('select', 'searchForm');
         }
     });
 
@@ -251,6 +243,7 @@ layui.use(['table', 'form', 'layer'], function () {
 
     $('#btnReset').on('click', function () {
         setTimeout(function () {
+            form.render('select', 'searchForm');
             table.reload('roomTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
     });
@@ -370,6 +363,9 @@ layui.use(['table', 'form', 'layer'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });
@@ -405,6 +401,9 @@ layui.use(['table', 'form', 'layer'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });

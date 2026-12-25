@@ -1,6 +1,6 @@
 # 宿舍管理 · 特性清单
 
-> 版本：1.0.0 | 更新日期：2026-12-23
+> 版本：1.0.0 | 更新日期：2026-12-25
 > 应用版本：1.0.0 | 应用 ID：`cmspro.dormitory`
 
 > 本文档系统整理本应用覆盖的 CmsPro v5 框架特性，并标注对应实现位置，作为应用开发与二次开发的官方参考。
@@ -164,7 +164,10 @@
 | 38.5 | 费用表单布局 | 新增/编辑费用记录弹窗 1020px × 490px；入住记录/入住人员/房间改为 `lay-search` 可搜索下拉（AJAX 填充后 `form.render('select')` 重建）；入住记录/入住人员/房间、费用类型/金额/周期、应缴日期/实缴日期/缴费状态各三列同行，备注整行 | `Views/Admin/fees/form.blade.php` / `Views/Admin/fees/index.blade.php` |
 | 38.6 | 物品弹窗高度 | 新增/编辑物品弹窗 `area` 620px × 490px（宽度不变，表单内容超出时内部滚动） | `Views/Admin/items/index.blade.php` |
 | 38.7 | 物品操作下拉 | 操作列「更多」改为 Layui `dropdown` 点击下拉菜单（调入房间/房间物品处理/盘点调整/查看出入库流水/删除物品，按权限过滤），不再弹层；调入房间、房间物品处理弹窗的房间下拉改为 `lay-search` 可搜索下拉（选项填充后重新渲染） | `Views/Admin/items/index.blade.php` |
-| 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；动态 select 加 `lay-ignore` | `Views/Admin/**` |
+| 38.8 | 下拉统一 Layui 渲染（U39/U63） | 后台全部 `<select>`（含静态与 AJAX 动态填充选项、弹层内下拉）统一由 Layui 渲染，全视图禁止 `lay-ignore`；动态填充后调用 `form.render('select', 表单过滤器)` 重新渲染；房型/选房联动改用 `form.on('select(...)')`；搜索类长下拉加 `lay-search`；重置按钮触发后重新渲染搜索区下拉 | `Views/Admin/**` |
+| 38.9 | 短下拉宽度与单行搜索（U64/U65） | 下拉显示文案 ≤5 汉字时容器固定 `width: 120px`（押金状态、费用类型、缴费状态、性别、房态、状态、物品处理方式等），>5 汉字或动态下拉按内容 150–180px（搜索区 160px）；11 个后台列表页搜索表单统一改为单行 flex（`flex-wrap: nowrap`，必要时横向滚动），筛选项与查询/重置按钮同行不换行，楼层页「楼栋管理」按钮固定最右侧 | `Views/Admin/**` |
+| 38.10 | 错误提示解析（I4） | 后台全部 AJAX `error` 回调在 `xhr.responseJSON` 缺失时解析 `xhr.responseText` 中的 JSON `message`/`msg`，避免仅显示硬编码兜底文案 | `Views/Admin/**` |
+| 39 | Blade 转义 | `<script type="text/html">` 块用 `@verbatim ... @endverbatim` 包裹；所有下拉统一 Layui 渲染，不使用 `lay-ignore` | `Views/Admin/**` |
 | 40 | 公共权限脚本 | 引入 `admin.partials.permission-script`，统一 `$.ajaxSetup` 处理 CSRF 与 401 | `Views/Admin/**` |
 | 40.1 | H5 移动端视图 | 单文件移动端 SPA：引用本地 Layui CSS 图标字体（`/CmsProUi/component/layui/css/layui.css`，不依赖外部 CDN），无内联 `style`、无内联 SVG/emoji（图标统一 Layui `layui-icon`）；登录页（账号密码换令牌）、底部四 Tab（首页/入住/记录/我的）、首页概览与当前在住、办理入住（人员/房间底部弹层选择器带搜索、按人员性别过滤可入住房间、自动带出租金押金、现场新增人员）、记录（入住记录搜索/状态筛选/退宿、费用记录筛选/标记已缴、房间列表与详情弹层展示在住人员及房间物品）；四档响应式断点（<360 / 360–767 / ≥768 / ≥1024，内容区 640px 居中，1/2/3/4 列）；首屏与加载使用骨架屏，Toast 支持 success/error/info（图标+配色+同文案 800ms 防抖），触控目标 ≥44×44px、相邻可点击间距 ≥8px、输入框字号 16px、清晰焦点环、弹层/对话框 ARIA 语义与 `prefers-reduced-motion` 降动效 | `Views/H5/index.blade.php` |
 
@@ -180,7 +183,7 @@
 
 | # | 特性 | 说明 | 实现位置 |
 |---|------|------|---------|
-| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 51 个用例（1269 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
+| 43 | 应用级测试 | 基类 `DormitoryTestCase`（SQLite 内存库 + 手动注册 ServiceProvider + 超级管理员登录），9 个 Feature 测试文件 52 个用例（1380 断言） | `Tests/DormitoryTestCase.php` / `Tests/Feature/` |
 | 44 | 覆盖范围 | 后台 CRUD、入住退宿房态联动、费用记录、房间表单物品勾选与库存联动、物品出入库/调拨/盘点、页面渲染、设置保存、日志查询、开放 API 认证与读写、安装/卸载、H5 移动端闭环 | `Tests/Feature/*Test.php` |
 | 45 | 验收回归 | 开放 API 普通 POST 强制 JSON 校验、后台/API 写接口校验矩阵（必填置空/类型错误 422 不落库、更新校验原记录不变、合法空值走默认）、选项与详情派生字段、剩余更新/删除/批量删除写接口、基础字段新列存在与默认值 | `Tests/Feature/AcceptanceRegressionTest.php` |
 | 46 | 楼栋管理 | 楼栋增删改查（重名/必填校验、改名同步楼层、有楼层引用拒绝删除）、列表 `floors_count`、启用选项、楼层页楼栋管理入口与楼层表单楼栋下拉渲染、楼层保存仅接受已有楼栋、日志按 building 模块筛选 | `Tests/Feature/BuildingTest.php` |
@@ -207,3 +210,4 @@
 | 1.0.0 H5 移动端 | 2026-12-23 | 新增 H5 移动端单页 `/h5/dormitory`（`Routes/h5.php`、`Controllers/H5/H5Controller.php`、`Views/H5/index.blade.php`）：管理员登录、首页概览、办理入住（人员/房间搜索选择、现场新增人员）、入住/费用/房间记录查询、退宿与标记已缴；开放 API 新增 `POST /api/dormitory/residents` 快速新增人员；新增 `Tests/Feature/H5Test.php` 4 个用例 |
 | 1.0.0 验收整改 | 2026-12-25 | 修复验收报告 2 个严重（开放 API 权限绕过、设置页无权限校验）+ 20 个强制项 + 建议项：新增 `DormitoryApiPermission` 中间件按模块校验权限、开放 API 业务接口限流 120/1、`AuthService` 登录校验宿舍权限；后台多视图色板/Layui Tab/checkbox/字段说明/弹窗高度/表格对齐与下拉搜索修正；H5 骨架屏、三类 Toast、四档断点、44px 触控、焦点可见性、ARIA 与本地 Layui 图标改造；`RoomService::syncRoomItems()` 事务化、`ItemService::assign()` 拒绝停用物品、`Install` 迁移失败中止；新增 `Assets/`；测试增至 9 个 Feature 文件 51 用例 / 1269 断言并同步文档 |
 | 1.0.0 房间物品勾选 | 2026-12-23 | 房间新增/编辑弹层高度调整为 1020px × 500px；房间表单改为「房间信息」「房间物品」双 Tab，房间物品按分类分组卡片勾选并展示库存徽标；新增 `rooms/item-options` 接口与 `RoomService::syncRoomItems()`，保存时勾选差异与 `room_items`、仓库库存及出入库流水联动；`ItemService::options()` 增补 `spec` / `category_name` / `status`；`FloorRoomResidentTest` 新增库存联动用例 |
+| 1.0.0 验收整改（下拉与搜索） | 2026-12-25 | 按新验收清单 U39/U63/U64/U65 全量整改：后台 7 个视图移除 13 处 `lay-ignore`（11 个下拉全部 Layui 渲染），动态填充后统一 `form.render('select', ...)`，房型/选房联动改为 `form.on('select(...)')`；短文案下拉容器固定 120px、长下拉/搜索下拉 150–180px；11 个列表页搜索表单改为单行 flex 不换行；29 处 AJAX 错误回调补充解析 `xhr.responseText`；新增回归测试，测试增至 9 个 Feature 文件 52 用例 / 1380 断言 |

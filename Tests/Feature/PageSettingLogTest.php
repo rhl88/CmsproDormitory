@@ -289,6 +289,61 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertGreaterThanOrEqual(1, (int) $kw->json('count'));
     }
 
+    public function test_admin_selects_layui_rendered_and_search_forms_single_row(): void
+    {
+        $adminDir = dirname(__DIR__, 2) . '/Views/Admin';
+        $files = glob($adminDir . '/*/*.blade.php');
+        $this->assertNotEmpty($files);
+
+        foreach ($files as $file) {
+            $content = (string) file_get_contents($file);
+            $name = basename(dirname($file)) . '/' . basename($file);
+
+            // U39/U63：所有下拉统一 Layui 渲染，禁止 lay-ignore
+            $this->assertStringNotContainsString('lay-ignore', $content, $name . ' 仍存在 lay-ignore');
+
+            // I4：AJAX 错误回调需解析 xhr.responseText 中的 message
+            if (strpos($content, 'xhr.responseJSON') !== false) {
+                $this->assertStringContainsString('responseText', $content, $name . ' 错误回调未解析 responseText');
+            }
+        }
+
+        // 11 个列表页搜索表单：单行 flex 不换行、无多列栅格、含 searchForm 过滤器且重置时重新渲染下拉
+        $listPages = [
+            'buildings/index.blade.php', 'checkins/index.blade.php', 'fees/index.blade.php', 'floors/index.blade.php',
+            'item-categories/index.blade.php', 'items/index.blade.php', 'logs/index.blade.php', 'movements/index.blade.php',
+            'residents/index.blade.php', 'room-types/index.blade.php', 'rooms/index.blade.php',
+        ];
+        foreach ($listPages as $page) {
+            $html = (string) $this->get('/admin/cmspro/dormitory/' . dirname($page))->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('/<form[^>]*lay-filter="searchForm"[^>]*id="searchForm"[\s\S]*?<\/form>/', $html, $page . ' 缺少 searchForm 过滤器');
+            preg_match('/<form[^>]*id="searchForm"[\s\S]*?<\/form>/', $html, $m);
+            $form = $m[0] ?? '';
+            $this->assertStringContainsString('flex-wrap: nowrap', $form, $page . ' 搜索表单未单行不换行');
+            $this->assertStringNotContainsString('layui-col-md', $form, $page . ' 搜索表单仍使用多列栅格');
+            $this->assertStringContainsString("form.render('select', 'searchForm')", $html, $page . ' 未重新渲染搜索区下拉');
+        }
+
+        // U64：≤5 汉字短下拉容器固定 120px
+        $shortSelectFiles = ['checkins/form.blade.php', 'fees/form.blade.php', 'items/index.blade.php', 'residents/form.blade.php', 'rooms/form.blade.php'];
+        foreach ($shortSelectFiles as $file) {
+            $content = (string) file_get_contents($adminDir . '/' . $file);
+            $this->assertStringContainsString('style="width: 120px;"', $content, $file . ' 缺少 120px 短下拉容器');
+        }
+
+        // U39：动态填充选项后必须重新渲染 Layui 下拉（长下拉/联动）
+        $checkinForm = (string) $this->get('/admin/cmspro/dormitory/checkins/form')->assertOk()->getContent();
+        $this->assertStringContainsString("form.render('select', 'checkinForm')", $checkinForm);
+        $this->assertStringContainsString("form.on('select(roomSelect)'", $checkinForm);
+        $roomForm = (string) $this->get('/admin/cmspro/dormitory/rooms/form')->assertOk()->getContent();
+        $this->assertStringContainsString("form.render('select', 'roomForm')", $roomForm);
+        $this->assertStringContainsString("form.on('select(roomTypeSelect)'", $roomForm);
+        $itemsHtml = (string) $this->get('/admin/cmspro/dormitory/items')->assertOk()->getContent();
+        $this->assertStringContainsString("form.render('select', 'searchForm')", $itemsHtml);
+        $movementsHtml = (string) $this->get('/admin/cmspro/dormitory/movements')->assertOk()->getContent();
+        $this->assertStringContainsString("form.render('select', 'searchForm')", $movementsHtml);
+    }
+
     public function test_settings_require_setting_edit_permission(): void
     {
         $admin = $this->createAdminWithPermissions(['cmspro.dormitory.floor.view']);

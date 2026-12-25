@@ -15,35 +15,29 @@
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
-            <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-row layui-col-space10">
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="keyword" placeholder="操作摘要 / 操作人" class="layui-input" autocomplete="off">
-                        </div>
+            <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                    <div class="layui-input-inline" style="width: 200px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="keyword" placeholder="操作摘要 / 操作人" class="layui-input" autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="module">
-                                <option value="">全部模块</option>
-                                <option value="building">楼栋</option>
-                                <option value="floor">楼层</option>
-                                <option value="roomtype">房型</option>
-                                <option value="room">房间</option>
-                                <option value="resident">人员</option>
-                                <option value="checkin">入住</option>
-                                <option value="fee">费用</option>
-                                <option value="itemcategory">物品分类</option>
-                                <option value="item">物品</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 120px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="module">
+                            <option value="">全部模块</option>
+                            <option value="building">楼栋</option>
+                            <option value="floor">楼层</option>
+                            <option value="roomtype">房型</option>
+                            <option value="room">房间</option>
+                            <option value="resident">人员</option>
+                            <option value="checkin">入住</option>
+                            <option value="fee">费用</option>
+                            <option value="itemcategory">物品分类</option>
+                            <option value="item">物品</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="date_range" id="dateRange" placeholder="时间范围" class="layui-input" readonly autocomplete="off">
-                        </div>
+                    <div class="layui-input-inline" style="width: 220px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="date_range" id="dateRange" placeholder="时间范围" class="layui-input" readonly autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                    <div style="flex: 0 0 auto; display: flex; gap: 10px;">
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
@@ -146,6 +140,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
 
     $('#btnReset').on('click', function () {
         setTimeout(function () {
+            form.render('select', 'searchForm');
             table.reload('logTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
     });

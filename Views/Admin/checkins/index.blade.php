@@ -19,40 +19,32 @@
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
-            <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-row layui-col-space10">
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="keyword" placeholder="姓名 / 电话 / 房间号" class="layui-input" autocomplete="off">
-                        </div>
+            <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                    <div class="layui-input-inline" style="width: 200px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="keyword" placeholder="姓名 / 电话 / 房间号" class="layui-input" autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="floor_id" id="searchFloor" lay-ignore>
-                                <option value="">全部楼层</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 160px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="floor_id" id="searchFloor" lay-search>
+                            <option value="">全部楼层</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="status">
-                                <option value="">全部入住状态</option>
-                                <option value="1">在住</option>
-                                <option value="2">已退宿</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 150px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="status">
+                            <option value="">全部入住状态</option>
+                            <option value="1">在住</option>
+                            <option value="2">已退宿</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="deposit_status">
-                                <option value="">全部押金状态</option>
-                                <option value="0">未收</option>
-                                <option value="1">已收</option>
-                                <option value="2">已退</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 150px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="deposit_status">
+                            <option value="">全部押金状态</option>
+                            <option value="0">未收</option>
+                            <option value="1">已收</option>
+                            <option value="2">已退</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                    <div style="flex: 0 0 auto; display: flex; gap: 10px;">
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
@@ -128,6 +120,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
             var html = '<option value="">全部楼层</option>';
             res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
             $('#searchFloor').html(html);
+            form.render('select', 'searchForm');
         }
     });
 
@@ -227,6 +220,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
 
     $('#btnReset').on('click', function () {
         setTimeout(function () {
+            form.render('select', 'searchForm');
             table.reload('checkinTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
     });
@@ -259,7 +253,7 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
         var html = '<div class="checkout-box"><form class="layui-form" lay-filter="checkoutForm" id="checkoutForm">'
             + '<div class="layui-form-item"><label class="layui-form-label">退宿人员</label><div class="layui-input-block"><div class="checkout-person">' + escapeHtml(residentName) + '（' + escapeHtml(roomNo) + '）</div></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">退宿日期</label><div class="layui-input-block"><input type="text" name="checkout_date" id="checkoutDate" class="layui-input" value="' + todayStr + '" readonly autocomplete="off"></div></div>'
-            + '<div class="layui-form-item"><label class="layui-form-label">押金状态</label><div class="layui-input-block"><select name="deposit_status">'
+            + '<div class="layui-form-item"><label class="layui-form-label">押金状态</label><div class="layui-input-block" style="width: 120px;"><select name="deposit_status">'
             + '<option value="0"' + (row.deposit_status === 0 ? ' selected' : '') + '>未收</option>'
             + '<option value="1"' + (row.deposit_status === 1 ? ' selected' : '') + '>已收</option>'
             + '<option value="2"' + (row.deposit_status === 2 ? ' selected' : '') + '>已退</option>'
@@ -308,6 +302,9 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '退宿失败', { icon: 2 });
                     }
                 });
@@ -343,6 +340,9 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });
@@ -378,6 +378,9 @@ layui.use(['table', 'form', 'layer', 'laydate'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });

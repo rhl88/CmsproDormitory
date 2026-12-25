@@ -34,8 +34,8 @@
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>入住人员<i class="layui-icon layui-icon-tips field-tips" data-tips="从人员资料中选择入住人；需先维护好人员资料，状态停用或已在住的人员不可重复办理"></i></label>
-                <div class="layui-input-block">
-                    <select name="resident_id" id="residentSelect" class="form-select" lay-ignore>
+                <div class="layui-input-block" style="width: 180px;">
+                    <select name="resident_id" id="residentSelect" lay-filter="residentSelect" lay-search>
                         <option value="">请选择入住人员</option>
                     </select>
                 </div>
@@ -44,8 +44,8 @@
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label"><span class="required-mark">*</span>入住房间<i class="layui-icon layui-icon-tips field-tips" data-tips="仅列出空闲或在住且未满员的房间；维修/停用、已满或性别限制不匹配的房间不可办理入住"></i></label>
-                <div class="layui-input-block">
-                    <select name="room_id" id="roomSelect" class="form-select" lay-ignore>
+                <div class="layui-input-block" style="width: 180px;">
+                    <select name="room_id" id="roomSelect" lay-filter="roomSelect" lay-search>
                         <option value="">请选择入住房间</option>
                     </select>
                 </div>
@@ -94,7 +94,7 @@
         <div class="layui-col-md4 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">押金状态<i class="layui-icon layui-icon-tips field-tips" data-tips="押金是否已收取，退宿时可将状态改为已退"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 120px;">
                     <select name="deposit_status">
                         <option value="0">未收</option>
                         <option value="1">已收</option>
@@ -178,6 +178,7 @@ layui.use(['form', 'layer', 'laydate'], function () {
             html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>';
         });
         $(selector).html(html);
+        form.render('select', 'checkinForm');
     }
 
     var loaded = 0;
@@ -237,10 +238,10 @@ layui.use(['form', 'layer', 'laydate'], function () {
         });
     }
 
-    // 选择房间后带出租金/押金默认值
-    $('#roomSelect').on('change', function () {
+    // 选择房间后带出租金/押金默认值（Layui 渲染后的下拉通过 select 事件触发）
+    form.on('select(roomSelect)', function (obj) {
         if (detailLoaded) { return; }
-        var rid = String($(this).val());
+        var rid = String(obj.value);
         for (var i = 0; i < rooms.length; i++) {
             if (String(rooms[i].id) === rid) {
                 $('input[name="rent"]').val(rooms[i].rent || 0);
@@ -292,6 +293,9 @@ layui.use(['form', 'layer', 'laydate'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2, time: 2500 });
             }
         });

@@ -26,38 +26,30 @@
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
-            <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-row layui-col-space10">
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="keyword" placeholder="物品名称 / 编码 / 规格" class="layui-input" autocomplete="off">
-                        </div>
+            <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                    <div class="layui-input-inline" style="width: 180px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="keyword" placeholder="物品名称 / 编码 / 规格" class="layui-input" autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="category_id" id="searchCategory" lay-ignore>
-                                <option value="">全部物品分类</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 160px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="category_id" id="searchCategory" lay-search>
+                            <option value="">全部物品分类</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="low_stock">
-                                <option value="">全部库存</option>
-                                <option value="1">仅看低库存预警</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 160px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="low_stock">
+                            <option value="">全部库存</option>
+                            <option value="1">仅看低库存预警</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="status">
-                                <option value="">全部状态</option>
-                                <option value="1">启用</option>
-                                <option value="0">停用</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 120px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="status">
+                            <option value="">全部状态</option>
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                    <div style="flex: 0 0 auto; display: flex; gap: 10px;">
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
@@ -137,12 +129,13 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // 搜索区物品分类下拉（动态填充，lay-ignore 原生渲染）
+    // 搜索区物品分类下拉（Layui 渲染，动态填充后重新渲染）
     $.get('/admin/cmspro/dormitory/api/item-categories/options', function (res) {
         if (res.code === 0 && res.data) {
             var html = '<option value="">全部物品分类</option>';
             res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
             $('#searchCategory').html(html);
+            form.render('select', 'searchForm');
         }
     });
 
@@ -235,6 +228,7 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
 
     $('#btnReset').on('click', function () {
         setTimeout(function () {
+            form.render('select', 'searchForm');
             table.reload('itemTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
     });
@@ -268,10 +262,10 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
 
         var html = '<div class="action-box"><form class="layui-form" lay-filter="actionForm" id="actionForm">';
         if (action === 'assign' || action === 'roomAction') {
-            html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block"><select name="room_id" id="actionRoom" lay-search><option value="">请选择房间</option></select></div></div>';
+            html += '<div class="layui-form-item"><label class="layui-form-label">房间</label><div class="layui-input-block" style="width: 180px;"><select name="room_id" id="actionRoom" lay-search><option value="">请选择房间</option></select></div></div>';
         }
         if (action === 'roomAction') {
-            html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block"><select name="type">'
+            html += '<div class="layui-form-item"><label class="layui-form-label">处理方式</label><div class="layui-input-block" style="width: 120px;"><select name="type">'
                 + '<option value="return">退回仓库</option><option value="repair">报修</option><option value="scrap">报废</option><option value="lost">丢失</option>'
                 + '</select></div></div>';
         }
@@ -337,6 +331,9 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '操作失败', { icon: 2, time: 2500 });
                     }
                 });
@@ -380,7 +377,11 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
         }).fail(function (xhr) {
             layer.close(loadIdx);
             if (xhr && xhr.status === 401) { return; }
-            layer.msg('加载失败', { icon: 2 });
+            var res = xhr.responseJSON || {};
+            if (!res.message && !res.msg && xhr.responseText) {
+                try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+            }
+            layer.msg(res.message || res.msg || '加载失败', { icon: 2 });
         });
     }
 
@@ -459,6 +460,9 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
                     layer.close(loadIdx);
                     if (xhr.status === 401) { return; }
                     var res = xhr.responseJSON || {};
+                    if (!res.message && !res.msg && xhr.responseText) {
+                        try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                    }
                     layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                 }
             });
@@ -494,6 +498,9 @@ layui.use(['table', 'form', 'layer', 'dropdown'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });

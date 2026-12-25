@@ -213,6 +213,9 @@ layui.use(['form', 'layer', 'element', 'jquery'], function () {
                 $btn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 var err = res.message || res.msg || '保存失败';
                 if (res.errors) {
                     var first = Object.keys(res.errors)[0];

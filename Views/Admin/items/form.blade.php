@@ -22,7 +22,6 @@
         .field-tips { font-size: 14px; color: #5f5f5f; cursor: help; margin-left: 4px; vertical-align: middle; }
         .field-tips:hover { color: #1e9fff; }
         .required-mark { color: #ff5722; }
-        .form-select { width: 320px; height: 38px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 2px; background: #fff; }
     </style>
     @include('admin.partials.permission-script')
 </head>
@@ -33,8 +32,8 @@
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">物品分类<i class="layui-icon layui-icon-tips field-tips" data-tips="物品所属分类，如电器、家具、遥控器等，可在「物品分类」中自定义维护"></i></label>
-                <div class="layui-input-block">
-                    <select name="category_id" id="categorySelect" class="form-select" lay-ignore>
+                <div class="layui-input-block" style="width: 180px;">
+                    <select name="category_id" id="categorySelect" lay-filter="categorySelect" lay-search>
                         <option value="">请选择物品分类（选填）</option>
                     </select>
                 </div>
@@ -190,6 +189,7 @@ layui.use(['form', 'layer'], function () {
             var html = '<option value="">请选择物品分类（选填）</option>';
             res.data.forEach(function (item) { html += '<option value="' + item.id + '">' + escapeHtml(item.label) + '</option>'; });
             $('#categorySelect').html(html);
+            form.render('select', 'itemForm');
         }
         tryFillDetail();
     });
@@ -238,6 +238,9 @@ layui.use(['form', 'layer'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });

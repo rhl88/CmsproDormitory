@@ -15,35 +15,29 @@
 <div class="pear-container">
     <div class="layui-card">
         <div class="layui-card-body">
-            <form class="layui-form" id="searchForm" onsubmit="return false;">
-                <div class="layui-row layui-col-space10">
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <input type="text" name="keyword" placeholder="姓名 / 电话 / 周期 / 备注" class="layui-input" autocomplete="off">
-                        </div>
+            <form class="layui-form" lay-filter="searchForm" id="searchForm" onsubmit="return false;">
+                <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; overflow-x: auto;">
+                    <div class="layui-input-inline" style="width: 200px; margin-right: 0; flex: 0 0 auto;">
+                        <input type="text" name="keyword" placeholder="姓名 / 电话 / 周期 / 备注" class="layui-input" autocomplete="off">
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="type">
-                                <option value="">全部费用类型</option>
-                                <option value="1">押金</option>
-                                <option value="2">租金</option>
-                                <option value="3">水电</option>
-                                <option value="4">其他</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 150px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="type">
+                            <option value="">全部费用类型</option>
+                            <option value="1">押金</option>
+                            <option value="2">租金</option>
+                            <option value="3">水电</option>
+                            <option value="4">其他</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
-                        <div class="layui-input-inline" style="width:100%;">
-                            <select name="status">
-                                <option value="">全部缴费状态</option>
-                                <option value="0">未缴</option>
-                                <option value="1">已缴</option>
-                                <option value="2">已退</option>
-                            </select>
-                        </div>
+                    <div class="layui-input-inline" style="width: 150px; margin-right: 0; flex: 0 0 auto;">
+                        <select name="status">
+                            <option value="">全部缴费状态</option>
+                            <option value="0">未缴</option>
+                            <option value="1">已缴</option>
+                            <option value="2">已退</option>
+                        </select>
                     </div>
-                    <div class="layui-col-md3 layui-col-sm6 layui-col-xs12">
+                    <div style="flex: 0 0 auto; display: flex; gap: 10px;">
                         <button type="button" class="layui-btn layui-btn-md" id="btnSearch"><i class="layui-icon layui-icon-search"></i> 查询</button>
                         <button type="reset" class="layui-btn layui-btn-md layui-btn-primary" id="btnReset"><i class="layui-icon layui-icon-refresh"></i> 重置</button>
                     </div>
@@ -203,6 +197,7 @@ layui.use(['table', 'form', 'layer'], function () {
 
     $('#btnReset').on('click', function () {
         setTimeout(function () {
+            form.render('select', 'searchForm');
             table.reload('feeTable', { where: currentWhere(), page: { curr: 1 } });
         }, 0);
     });
@@ -252,6 +247,9 @@ layui.use(['table', 'form', 'layer'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });
@@ -285,6 +283,9 @@ layui.use(['table', 'form', 'layer'], function () {
                         layer.close(loadIdx);
                         if (xhr.status === 401) { return; }
                         var res = xhr.responseJSON || {};
+                        if (!res.message && !res.msg && xhr.responseText) {
+                            try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                        }
                         layer.msg(res.message || res.msg || '删除失败', { icon: 2 });
                     }
                 });

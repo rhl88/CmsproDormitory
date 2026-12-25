@@ -40,7 +40,7 @@
         <div class="layui-col-md6 layui-col-sm12">
             <div class="layui-form-item">
                 <label class="layui-form-label">性别<i class="layui-icon layui-icon-tips field-tips" data-tips="性别信息，办理入住时会与房间的性别限制做校验"></i></label>
-                <div class="layui-input-block">
+                <div class="layui-input-block" style="width: 120px;">
                     <select name="gender">
                         <option value="0">未知</option>
                         <option value="1">男</option>
@@ -210,6 +210,9 @@ layui.use(['form', 'layer'], function () {
                 $submitBtn.removeClass('layui-btn-disabled').prop('disabled', false);
                 if (xhr.status === 401) { return; }
                 var res = xhr.responseJSON || {};
+                if (!res.message && !res.msg && xhr.responseText) {
+                    try { res = JSON.parse(xhr.responseText) || res; } catch (e) {}
+                }
                 layer.msg(res.message || res.msg || '保存失败', { icon: 2 });
             }
         });
