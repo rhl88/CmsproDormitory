@@ -179,7 +179,7 @@ layui.use(['table', 'form', 'layer'], function () {
             { type: 'checkbox' },
             { field: 'id', title: 'ID', width: 70, sort: true },
             {
-                field: 'floor', title: '楼层', width: 300,
+                field: 'floor', title: '楼层', minWidth: 300,
                 templet: function (d) {
                     if (!d.floor) { return '-'; }
                     return escapeHtml((d.floor.building ? d.floor.building + ' ' : '') + d.floor.name);

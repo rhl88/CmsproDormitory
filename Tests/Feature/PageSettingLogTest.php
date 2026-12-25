@@ -240,6 +240,15 @@ class PageSettingLogTest extends DormitoryTestCase
         $this->assertStringNotContainsString("field: 'room', title: '房间', width:", $html);
     }
 
+    public function test_room_table_uses_flexible_floor_column(): void
+    {
+        $html = (string) $this->get('/admin/cmspro/dormitory/rooms')->assertOk()->getContent();
+        // 楼层列使用自适应最小宽度，避免全固定列宽在宽屏下表头与数据列错位
+        $this->assertStringContainsString("field: 'floor', title: '楼层', minWidth: 300", $html);
+        $this->assertStringNotContainsString("field: 'floor', title: '楼层', width:", $html);
+        $this->assertStringContainsString("field: 'room_no', title: '房间号', width: 90", $html);
+    }
+
     public function test_resident_form_layout_and_modal_size(): void
     {
         $form = (string) $this->get('/admin/cmspro/dormitory/residents/form')->assertOk()->getContent();
